@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" class="booting">
+<head>
+  <meta charset="utf-8"><base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("ha-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <meta name="description" content="YouTube SEO, channel growth, monetization preparation and organic digital marketing services by Hossain Ali.">
+  <meta property="og:type" content="website"><meta property="og:title" content="Hossain Ali | YouTube SEO & Digital Marketing Specialist"><meta property="og:description" content="YouTube SEO, channel growth, monetization preparation and organic marketing."><meta property="og:image" content="assets/hossain-ali-profile.webp"><meta property="og:url" content="/"><link rel="canonical" href="/">
+  <title>Hossain Ali | YouTube SEO & Digital Marketing Specialist</title>
+  <script type="application/ld+json" id="site-schema">{"@context":"https://schema.org","@type":"Person","name":"Hossain Ali","jobTitle":"YouTube SEO & Digital Marketing Specialist"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" id="favicon" href="assets/hossain-ali-profile.webp">
+  <script src="config.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261215">
+  <link rel="stylesheet" href="theme.css?v=20261215">
+  <link rel="stylesheet" href="premium.css?v=20261215">
+  <link rel="stylesheet" href="testimonials.css?v=20261215">
+  <link rel="stylesheet" href="credentials.css?v=20261215">
+</head>
+<body>
+  <div class="preloader" id="preloader" aria-hidden="true"><div class="preloader-ring"><img class="brand-photo" alt=""></div><strong class="boot-name"></strong></div>
+  <div id="site-shell">
+    <header class="site-header" id="site-header">
+      <div class="header-inner container">
+        <a class="brand" href="/" aria-label="Home">
+          <img class="brand-mark brand-photo" id="brand-mark" alt="Hossain Ali">
+          <span class="brand-copy"><span class="brand-line"><strong id="brand-name">Hossain Ali</strong><span class="name-badge" id="name-badge" hidden><i></i><b></b></span></span><small id="brand-tagline">Digital Marketing Expert</small></span>
+        </a>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="/" data-nav="home">Home</a>
+          <a href="/about" data-nav="about">About Me</a>
+          <div id="custom-nav-links" style="display:contents"></div>
+          <div class="nav-dropdown" id="services-dropdown">
+            <button class="nav-dropdown-toggle" type="button" aria-expanded="false">Services <span class="chevron">⌄</span></button>
+            <div class="dropdown-menu" id="services-menu"></div>
+          </div>
+          <a href="/portfolio" data-nav="portfolio">Portfolio</a>
+          <a href="/testimonials" data-nav="testimonials">Testimonials</a>
+          <a href="/blog" data-nav="blog">Blog</a>
+          <a href="/contact" data-nav="contact">Contact</a>
+        </nav>
+        <a class="header-cta" href="/#fx-audit"><span class="send-icon">➤</span><span id="header-cta-label">Free Channel Audit</span></a>
+      </div>
+    </header>
+
+    <main id="app-main" tabindex="-1">
+      
+    </main>
+
+    <footer class="site-footer" id="site-footer">
+      <div class="container footer-main">
+        <div class="footer-brand">
+          <a class="brand footer-brand-link" href="/"><img class="brand-mark brand-photo" alt="Hossain Ali"><span class="brand-copy"><strong class="footer-brand-name">Hossain Ali</strong><small class="footer-brand-tagline">Digital Marketing Expert</small></span></a>
+          <p id="footer-intro">Helping creators and businesses build sustainable YouTube growth through SEO, strategy and organic marketing.</p>
+          <div class="social-list" id="footer-socials"></div>
+        </div>
+        <div><h3>Explore</h3><div class="footer-links"><a href="/about" id="footer-nav-about">About Me</a><a href="/services" id="footer-nav-services">Services</a><a href="/portfolio" id="footer-nav-portfolio">Portfolio</a><a href="/blog" id="footer-nav-blog">Blog</a><div id="footer-custom-links"></div><a href="/hire" id="footer-hire">Hire Me</a></div></div>
+        <div><h3>YouTube Services</h3><div class="footer-links" id="footer-service-links"></div></div>
+        <div><h3>Get in Touch</h3><div class="footer-contact" id="footer-contact"></div><a class="footer-book" href="/consultation">Book a consultation <span>↗</span></a></div>
+      </div>
+      <div class="footer-bottom"><div class="container"><span id="copyright-text">© 2026 Hossain Ali. All rights reserved.</span><div><a href="/privacy" id="footer-privacy">Privacy Policy</a><a href="/terms" id="footer-terms">Terms & Conditions</a><a href="admin.html" class="admin-shortcut">Admin</a></div></div></div>
+    </footer>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script>
+  /* paint the current brand photo before anything else loads */
+  (function(){var b={},live=window.SITE_CONFIG&&window.SITE_CONFIG.SUPABASE_URL;
+    try{b=JSON.parse(localStorage.getItem('ha-brand'))||{};if(!live){var m=JSON.parse(localStorage.getItem('ha_site_main'));if(m&&m.brand)b={logo:m.brand.logoUrl,name:m.brand.name}}}catch(e){}
+    var logo=b.logo||(live?'':'assets/hossain-ali-profile.webp');
+    if(logo){document.querySelectorAll('.brand-photo').forEach(function(i){i.src=logo});document.getElementById('favicon').href=logo}
+    document.querySelector('.boot-name').textContent=b.name||'Hossain Ali';
+    setTimeout(function(){document.documentElement.classList.remove('booting')},8000);
+  })();
+  </script>
+  <script type="module" src="app.js?v=20261215"></script>
+</body>
+</html>
