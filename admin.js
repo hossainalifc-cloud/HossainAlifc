@@ -3,7 +3,7 @@ import {getSupabase,loadAdminContent,saveDraft,publishSite,uploadMedia,adminSign
 import {ICON_NAMES} from './extras.js?v=20261215';
 import {upgradeContent} from './upgrade.js?v=20261215';
 import {createListEditor,attachUploaders} from './admin-lists.js?v=20261215';
-import {createExtras,askModal,confirmModal} from './admin-extra.js?v=20261215';
+import {createExtras,askModal,confirmModal} from './admin-extra.js?v=20261229';
 import {createPortfolioEditor} from './admin-portfolio.js?v=20261215';
 import {createTestimonialsEditor} from './admin-testimonials.js?v=20261215';
 import {createCredentialsEditor} from './admin-credentials.js?v=20261215';

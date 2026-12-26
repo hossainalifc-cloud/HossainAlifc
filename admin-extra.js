@@ -115,7 +115,7 @@ export function createExtras(ctx) {
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  const table_ok = (t, v) => t === 'reviews' && v === 'approved' ? 'Approved & published — this review now shows in Testimonials on your website.' : t === 'reviews' && v === 'pending' ? 'Unpublished — the review is hidden from your website again.' : '';
+  const table_ok = (t, v) => t === 'reviews' && v === 'approved' ? 'Approved & published — moved out of the Inbox to Testimonials & Reviews → From visitors.' : t === 'reviews' && v === 'pending' ? 'Unpublished — the review is hidden from your website again.' : '';
   function rowHtml(r) {
     const t = r._table, statuses = STATUSES[t], name = r.name || r.client || 'Unknown';
     let body = '';
@@ -139,24 +139,27 @@ export function createExtras(ctx) {
     if (!box) return;
     const st = {kind: 'all', status: 'all', q: '', rows: []};
     box.innerHTML = '<div class="empty-admin">Loading…</div>';
+    /* Approved reviews are finished work: they live in Testimonials & Reviews -> From visitors, not in the Inbox. */
+    const inInbox = r => !(r._table === 'reviews' && r.status === 'approved');
     const draw = () => {
       const q = st.q.trim().toLowerCase();
-      const shown = st.rows.filter(r => (st.kind === 'all' || r._kind === st.kind) && (st.status === 'all' || r.status === st.status) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
-      const counts = k => st.rows.filter(r => k === 'all' || r._kind === k).length;
-      const pending = st.rows.filter(r => ['new', 'pending'].includes(r.status)).length;
-      const kinds = ['all', ...new Set(st.rows.map(r => r._kind)), ...tables.map(t => t === 'leads' ? ['inquiry', 'hire'] : t === 'bookings' ? ['booking'] : ['review']).flat()].filter((v, i, a) => a.indexOf(v) === i);
+      const rows = st.rows.filter(inInbox);
+      const shown = rows.filter(r => (st.kind === 'all' || r._kind === st.kind) && (st.status === 'all' || r.status === st.status) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
+      const counts = k => rows.filter(r => k === 'all' || r._kind === k).length;
+      const pending = rows.filter(r => ['new', 'pending'].includes(r.status)).length;
+      const kinds = ['all', ...new Set(rows.map(r => r._kind)), ...tables.map(t => t === 'leads' ? ['inquiry', 'hire'] : t === 'bookings' ? ['booking'] : ['review']).flat()].filter((v, i, a) => a.indexOf(v) === i);
       box.innerHTML = `${tabs ? `<div class="inbox-tabs">${kinds.map(k => `<button class="tab ${st.kind === k ? 'active' : ''}" data-kind="${k}">${k === 'all' ? 'All' : PLURAL[k]} <span>${counts(k)}</span></button>`).join('')}</div>` : ''}
-      <div class="inbox-tools"><input type="search" placeholder="Search name, email, message…" value="${esc(st.q)}" id="inbox-q"><select id="inbox-status"><option value="all">Any status</option>${[...new Set(Object.values(STATUSES).flat())].map(s => `<option ${st.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn secondary" id="inbox-csv" type="button">Export CSV</button><span class="inbox-count">${shown.length} shown · ${pending} need attention</span></div>
+      <div class="inbox-tools"><input type="search" placeholder="Search name, email, message…" value="${esc(st.q)}" id="inbox-q"><select id="inbox-status"><option value="all">Any status</option>${[...new Set(Object.values(STATUSES).flat())].filter(s => s !== 'approved').map(s => `<option ${st.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn secondary" id="inbox-csv" type="button">Export CSV</button><span class="inbox-count">${shown.length} shown · ${pending} need attention</span></div>
       <div class="inbox-list">${shown.length ? shown.map(rowHtml).join('') : '<div class="empty-admin">Nothing here yet. New inquiries, hire requests, bookings and reviews will appear here.</div>'}</div>`;
     };
     const reload = async () => { try { st.rows = await loadAllRows(tables); draw(); } catch (e) { box.innerHTML = `<div class="message error">${esc(e.message)}</div>`; } };
     box.onclick = async e => {
       const kind = e.target.closest('[data-kind]'); if (kind) { st.kind = kind.dataset.kind; draw(); return; }
-      if (e.target.closest('#inbox-csv')) { csvDownload(st.rows.filter(r => (st.kind === 'all' || r._kind === st.kind) && (st.status === 'all' || r.status === st.status))); return; }
+      if (e.target.closest('#inbox-csv')) { csvDownload(st.rows.filter(inInbox).filter(r => (st.kind === 'all' || r._kind === st.kind) && (st.status === 'all' || r.status === st.status))); return; }
       const btn = e.target.closest('[data-act]'); const item = e.target.closest('.inbox-item'); if (!btn || !item) return;
       const table = item.dataset.table, id = item.dataset.id, act = btn.dataset.act, row = st.rows.find(r => r.id === id);
       try {
-        if (act === 'status') { await updateRow(table, id, {status: btn.dataset.value}); row.status = btn.dataset.value; draw(); ctx.notice(table === 'reviews' && btn.dataset.value === 'approved' ? 'Approved & published — this review now shows in Testimonials on your website.' : table === 'reviews' && btn.dataset.value === 'pending' ? 'Unpublished — the review is hidden from your website again.' : `Marked ${btn.dataset.value}.`); }
+        if (act === 'status') { await updateRow(table, id, {status: btn.dataset.value}); row.status = btn.dataset.value; draw(); ctx.notice(table === 'reviews' && btn.dataset.value === 'approved' ? 'Approved & published — moved out of the Inbox to Testimonials & Reviews → From visitors.' : table === 'reviews' && btn.dataset.value === 'pending' ? 'Unpublished — the review is hidden from your website again.' : `Marked ${btn.dataset.value}.`); }
         if (act === 'note-toggle') { const n = $('.inbox-note', item); n.hidden = !n.hidden; }
         if (act === 'note-save') { const v = $('.inbox-note textarea', item).value; await updateRow(table, id, {admin_note: v}); row.admin_note = v; draw(); ctx.notice('Note saved.'); }
         if (act === 'delete') { if (await confirmModal({title: 'Delete this item permanently?', text: `${row.name || row.client || 'This item'} will be removed from your inbox. This cannot be undone.`})) { await deleteRow(table, id); st.rows = st.rows.filter(r => r.id !== id); draw(); ctx.notice('Deleted.'); } }
