@@ -15,6 +15,8 @@ function timeline(row) {
 const wrap = (t, d) => ((t % d) + d) % d;
 const move = (s, px) => { s.time = wrap(s.time + px * s.msPerPx, s.duration); s.anim.currentTime = s.time; }; /* px > 0 = leftwards */
 
+/* Admin -> Slider Speed, 100 = normal */
+const power = () => Math.min(3, Math.max(0.3, (Number(document.documentElement.dataset.swipePower) || 100) / 100));
 function stop() { if (live) { cancelAnimationFrame(live.raf); live = null; } }
 
 document.addEventListener('pointerdown', e => {
@@ -51,14 +53,17 @@ function release(e) {
   s.row.addEventListener('click', block, {capture: true, once: true});
   setTimeout(() => s.row.removeEventListener('click', block, {capture: true}), 50);
   const [t0, x0] = s.samples[0], dt = (performance.now() - t0) / 1000;
-  s.speed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, dt > 0 ? (x0 - e.clientX) / dt * BOOST : 0));
+  s.speed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, dt > 0 ? (x0 - e.clientX) / dt * BOOST * power() : 0));
   let last = performance.now();
+  /* the tools row also stops under a mouse; all three then wait there until it leaves */
+  const resting = () => matchMedia('(hover: hover)').matches && s.row.matches(':hover');
   const spin = now => {
     if (live !== s) return;
     const step = Math.min(0.05, (now - last) / 1000); last = now;
-    s.speed = s.base + (s.speed - s.base) * Math.exp(-step / FRICTION);
+    const target = resting() ? 0 : s.base;
+    s.speed = target + (s.speed - target) * Math.exp(-step / FRICTION);
     move(s, s.speed * step);
-    if (Math.abs(s.speed - s.base) > 3) s.raf = requestAnimationFrame(spin); else live = null;
+    if (Math.abs(s.speed - target) > 3) s.raf = requestAnimationFrame(spin); else live = null;
   };
   s.raf = requestAnimationFrame(spin);
 }

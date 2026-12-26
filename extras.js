@@ -186,6 +186,8 @@ export function homeExtras(s) {
     const row = (t.items || []).filter(i => i.name && i.enabled !== false).map(i => `<button type="button" class="tool-chip" data-tool="${esc(i.name)}" data-note="${esc(i.note)}">${i.iconUrl ? `<img src="${esc(i.iconUrl)}" alt="" width="20" height="20" loading="lazy" decoding="async">` : ''}${esc(i.name)}</button>`).join('');
     const rowClone = row.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
     q('.stats-wrap')?.insertAdjacentHTML('afterend', `<section class="fx-tools" id="fx-tools" aria-label="${esc(t.title || 'Tools I use')}"><div class="fx-tools-title">${esc(t.title || 'Tools I use')}</div><div class="marquee"><div class="marquee-track" style="--marquee-time:${Number(t.speed) || 40}s">${row}${rowClone}${rowClone}${rowClone}</div></div></section>`);
+    const px = Number(s.extras?.sliders?.toolsSpeed), track = q('#fx-tools .marquee-track');
+    if (px > 0 && track?.offsetWidth) track.style.setProperty('--marquee-time', (track.offsetWidth / 4 / px).toFixed(1) + 's');
   }
   /* How I work */
   const h = e.howItWorks || {};

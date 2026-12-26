@@ -92,5 +92,6 @@ html.tm-lock{overflow:hidden}
 @media(max-width:1024px){#home-testimonials,.tm-wrap{--tm-h:214px}}
 @media(max-width:640px){#home-testimonials,.tm-wrap{--tm-h:220px}.tm-rate-big .tm-stars-lg{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.tm-card,.tm-card:hover{transform:none}.tm-modal.open .tm-rate-big .tm-stars i.on{animation:none}}
-/* keep moving under a resting mouse or finger; it stops only while held, or while a review is open */
-.tm-wrap:not(.tm-paused):not(.tm-offscreen) .tm-marquee:not(:has(:focus-visible)) .tm-track{animation-play-state:running}
+/* a resting mouse stops the row; it moves again when the mouse leaves. Touch screens never stay stuck. */
+@media(hover:hover){.tm-wrap:not(.tm-paused):not(.tm-offscreen) .tm-marquee:not(:hover):not(:has(:focus-visible)) .tm-track{animation-play-state:running}}
+@media(hover:none){.tm-wrap:not(.tm-paused):not(.tm-offscreen) .tm-marquee:not(:has(:focus-visible)) .tm-track{animation-play-state:running}}

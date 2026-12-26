@@ -1,4 +1,4 @@
-import './carousel-drag.js?v=20261226';
+import './carousel-drag.js?v=20261228';
 import {DEFAULT_SITE} from './site-data.js?v=20261215';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
 import {upgradeContent} from './upgrade.js?v=20261215';
@@ -302,7 +302,7 @@ if(cached?.result?.content){
 }else{
   try{const live=await fetchLive();useContent(live.result);if(live.reviews)remoteReviews=live.reviews;saveCache(live);}catch(e){console.warn('Could not load live content; showing default content.',e);site=structuredClone(DEFAULT_SITE);}
 }
-if(!/[?&]ha_measure=1/.test(location.search))applyDesignOverrides(site);renderDropdown();setBrand();mountChrome(site);
+if(!/[?&]ha_measure=1/.test(location.search))applyDesignOverrides(site);document.documentElement.dataset.swipePower=site.extras?.sliders?.swipePower||100;renderDropdown();setBrand();mountChrome(site);
 /* remember the brand so the next reload paints the right photo immediately */
 try{localStorage.setItem('ha-brand',JSON.stringify({logo:site.brand.logoUrl,name:site.brand.name,tagline:site.brand.tagline}));}catch(e){}
 try{await route();}finally{document.documentElement.classList.remove('booting');}
