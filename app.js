@@ -1,3 +1,4 @@
+import './carousel-drag.js?v=20261226';
 import {DEFAULT_SITE} from './site-data.js?v=20261215';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
 import {upgradeContent} from './upgrade.js?v=20261215';

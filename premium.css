@@ -347,3 +347,9 @@ button.fx-tip.open:after{animation:shine .8s ease}
   #app-main .about-preview .about-image{max-height:210px;width:auto;margin-inline:auto}
 }
 @media(max-width:600px){ #app-main .project-card.pc .pc-body>:not(h3):not(.pc-link){display:none} }
+
+/* ===== Swipeable moving rows ===== */
+.marquee,.tm-marquee,.cr-marquee{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.marquee.dragging,.marquee.dragging *,.tm-marquee.dragging,.tm-marquee.dragging *,.cr-marquee.dragging,.cr-marquee.dragging *{cursor:grabbing}
+/* touch screens keep a "hover" after a tap: do not let that freeze the tools row */
+@media(hover:none){.marquee:not(.paused) .marquee-track{animation-play-state:running}}
