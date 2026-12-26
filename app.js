@@ -278,8 +278,29 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/#"]');
 window.addEventListener('popstate',route);window.addEventListener('scroll',()=>$('#site-header').classList.toggle('scrolled',window.scrollY>35));
 $('#app-main').addEventListener('click',e=>{const play=e.target.closest('[data-youtube-play]');if(play){e.preventDefault();openYouTubeModal(play.dataset.youtubePlay,play.dataset.videoTitle||'Client Video Review');return;}const f=e.target.closest('[data-filter]');if(f){const val=f.dataset.filter;markFilter(f);const g=document.getElementById('portfolio-grid');if(g){resetGridFilter(g,val);if(site.extras.filterStyle.animate!==false)[...g.children].forEach((card,i)=>card.animate([{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:450,delay:Math.min(i,8)*70,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}));}}});
 
-try{const result=await loadSiteContent(DEFAULT_SITE);previewDraft=!!result.draft;site=mergeDefaults(DEFAULT_SITE,upgradeContent(result.content));const version=Number(result.content?.meta?.contentVersion||0);if(version<3){const known=new Set((site.services||[]).map(x=>x.id));for(const child of DEFAULT_SITE.services.filter(x=>x.parentId))if(!known.has(child.id))site.services.push(structuredClone(child));site.meta={...(site.meta||{}),contentVersion:4};}remoteContent=result.remote;}catch(e){console.warn('Could not load live content; showing default content.',e);site=structuredClone(DEFAULT_SITE);}
-try{const sb=await getSupabase();if(sb){const {data}=await sb.from('public_approved_reviews').select('*').order('created_at',{ascending:false}).limit(500);if(data)remoteReviews=data;}else remoteReviews=localApprovedReviews();}catch(e){}
+/* Fast reload: paint from the copy saved on the last visit, then check for newer content in the background. */
+const CACHE_KEY='ha-content-cache';
+const canCache=!!window.SITE_CONFIG?.SUPABASE_URL&&!/[?&](preview|ha_measure)=/.test(location.search);
+let cached=null;
+if(canCache){try{cached=JSON.parse(localStorage.getItem(CACHE_KEY));}catch(e){}}
+async function fetchReviews(){try{const sb=await getSupabase();if(!sb)return localApprovedReviews();const {data}=await sb.from('public_approved_reviews').select('*').order('created_at',{ascending:false}).limit(500);return data||null;}catch(e){return null;}}
+async function fetchLive(){const [result,reviews]=await Promise.all([loadSiteContent(DEFAULT_SITE),fetchReviews()]);return {result,reviews};}
+function saveCache(live){if(!canCache||!live.result.remote)return;try{localStorage.setItem(CACHE_KEY,JSON.stringify(live));}catch(e){}}
+function useContent(result){previewDraft=!!result.draft;site=mergeDefaults(DEFAULT_SITE,upgradeContent(structuredClone(result.content)));const version=Number(result.content?.meta?.contentVersion||0);if(version<3){const known=new Set((site.services||[]).map(x=>x.id));for(const child of DEFAULT_SITE.services.filter(x=>x.parentId))if(!known.has(child.id))site.services.push(structuredClone(child));site.meta={...(site.meta||{}),contentVersion:4};}remoteContent=result.remote;}
+if(cached?.result?.content){
+  useContent(cached.result);if(cached.reviews)remoteReviews=cached.reviews;
+  fetchLive().then(live=>{
+    if(!live.reviews)live.reviews=cached.reviews;
+    if(JSON.stringify(live)===JSON.stringify(cached))return;
+    saveCache(live);
+    /* Something changed since the last visit: refresh once, but never while the visitor is busy on the page. */
+    const busy=scrollY>100||[...document.querySelectorAll('input,textarea')].some(f=>f.value&&f.type!=='hidden'&&f.type!=='checkbox'&&f.type!=='radio');
+    let last=0;try{last=Number(sessionStorage.getItem('ha-refreshed'))||0;}catch(e){}
+    if(!busy&&Date.now()-last>30000){try{sessionStorage.setItem('ha-refreshed',String(Date.now()));}catch(e){return;}location.reload();}
+  }).catch(e=>console.warn('Could not refresh live content; showing the saved copy.',e));
+}else{
+  try{const live=await fetchLive();useContent(live.result);if(live.reviews)remoteReviews=live.reviews;saveCache(live);}catch(e){console.warn('Could not load live content; showing default content.',e);site=structuredClone(DEFAULT_SITE);}
+}
 if(!/[?&]ha_measure=1/.test(location.search))applyDesignOverrides(site);renderDropdown();setBrand();mountChrome(site);
 /* remember the brand so the next reload paints the right photo immediately */
 try{localStorage.setItem('ha-brand',JSON.stringify({logo:site.brand.logoUrl,name:site.brand.name,tagline:site.brand.tagline}));}catch(e){}
