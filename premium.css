@@ -139,7 +139,7 @@ button.tool-chip{display:inline-flex;align-items:center;gap:9px;cursor:pointer;f
 .name-badge i:after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--avail,#22c55e);animation:ripple 1.6s ease-out infinite}
 .name-badge b{font:700 1em Inter,sans-serif;color:var(--text);letter-spacing:.01em}
 @media(min-width:901px) and (max-width:1320px){.name-badge b{display:none}.name-badge{padding:6px}}
-@media(max-width:389px){.name-badge b{display:none}.name-badge{padding:6px}}
+@media(max-width:419px){.name-badge b{display:none}.name-badge{padding:6px}}
 
 /* ---- v2.2 hero backdrop + smaller board ---- */
 .hx{padding:118px 0 120px}
@@ -294,3 +294,56 @@ button.fx-tip.open:after{animation:shine .8s ease}
 .fx-tools{padding-top:22px}
 .stats-wrap.stats-merged+.fx-tools{padding-top:30px}
 @media(max-width:700px){.stats-wrap.stats-merged+.fx-tools{padding-top:22px}}
+
+/* ===== Phone layout: compact and tidy (screens up to 600px only) ===== */
+@media(max-width:600px){
+  .section{padding-block:40px!important}
+  .section-head,.fx-head{margin-bottom:22px!important}
+  #app-main .section-head h2,#app-main .fx-head h2{font-size:25px;line-height:1.2;margin-bottom:8px}
+  #app-main .section-head p,#app-main .fx-head p{font-size:14px;line-height:1.55}
+  .page-hero{padding-block:30px 26px!important}
+  #app-main .page-hero h1{font-size:28px;line-height:1.15}
+
+  /* hero */
+  #app-main .hx{padding:88px 0 56px}
+  #app-main .hx h1{font-size:34px;line-height:1.1;margin-block:10px 14px}
+  #app-main .hx-by{font-size:11px;margin-bottom:8px}
+  #app-main .hx-lede{font-size:14.5px;line-height:1.6;border-left:0;padding-left:0;margin-bottom:18px}
+  #app-main .hx-actions{flex-direction:row;flex-wrap:wrap;gap:10px}
+  #app-main .hx-actions .btn{width:auto;flex:1 1 40%;padding:12px 10px;font-size:13px}
+  #app-main .hx-actions .btn:first-child{flex-basis:100%}
+  #app-main .hx-points{gap:6px;margin-top:14px}
+  #app-main .hx-points>*{font-size:11px;padding:6px 10px}
+  .hx-board{padding:12px!important}
+  .hx-meters{display:none!important}
+
+  /* stats strip */
+  #app-main .stats-bar{padding:8px}
+  #app-main .stats-bar .stat-item{padding:8px 6px;min-height:0}
+
+  /* cards */
+  #app-main .service-card,#app-main .why-card,#app-main .fx-card{padding:18px}
+  #app-main .why-grid,#app-main .fx-grid,#app-main .svc-grid{gap:10px}
+  #app-main .service-card h3,#app-main .why-card h3,#app-main .fx-card h3{font-size:16px;margin-block:6px}
+  #app-main .service-card p,#app-main .why-card p,#app-main .fx-card p{font-size:13px;line-height:1.5}
+
+  /* portfolio: two per row */
+  #app-main .project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #app-main .project-grid .project-card h3{font-size:13px;line-height:1.3}
+  #app-main .project-grid .project-card p{display:none}
+
+  /* footer */
+  .footer-main{padding-block:28px!important;gap:20px!important}
+}
+@media(max-width:600px){
+  /* stats must sit below the video card, not on top of it */
+  #app-main .stats-wrap.stats-merged{margin-top:0!important;padding-top:4px}
+  #app-main .hx{padding-bottom:20px}
+  #app-main button.fx-tip{padding:12px 14px;min-height:0;font-size:13px;line-height:1.4}
+  #app-main button.fx-tip *{font-size:13px}
+  #app-main .fx-grid-3{gap:8px}
+  #app-main .service-card>:first-child{width:36px;height:36px;margin-bottom:8px}
+  #app-main .why-card>:first-child{font-size:20px;margin-bottom:4px}
+  #app-main .about-preview .about-image{max-height:210px;width:auto;margin-inline:auto}
+}
+@media(max-width:600px){ #app-main .project-card.pc .pc-body>:not(h3):not(.pc-link){display:none} }
