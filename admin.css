@@ -305,3 +305,6 @@
 .cl-pv-link{font-size:13px;font-weight:800;color:#7fd36f;margin-top:4px}
 .cl-pv-card.faq h3{font-size:16px}
 @media(max-width:1100px){.cl-prevcol{position:static}.cl-counts-3{grid-template-columns:repeat(3,1fr)}}
+
+/* the private note stays closed until its button is pressed */
+.inbox-note[hidden]{display:none}
