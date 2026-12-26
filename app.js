@@ -1,3 +1,4 @@
+import {applyPhoneFold} from './phone-fold.js?v=20261230';
 import './carousel-drag.js?v=20261228';
 import {DEFAULT_SITE} from './site-data.js?v=20261215';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
@@ -305,6 +306,7 @@ if(cached?.result?.content){
 if(!/[?&]ha_measure=1/.test(location.search))applyDesignOverrides(site);document.documentElement.dataset.swipePower=site.extras?.sliders?.swipePower||100;renderDropdown();setBrand();mountChrome(site);
 /* remember the brand so the next reload paints the right photo immediately */
 try{localStorage.setItem('ha-brand',JSON.stringify({logo:site.brand.logoUrl,name:site.brand.name,tagline:site.brand.tagline}));}catch(e){}
-try{await route();}finally{document.documentElement.classList.remove('booting');}
+const foldNow=()=>applyPhoneFold(site.extras?.phoneFold);new MutationObserver(foldNow).observe(document.querySelector('#app-main'),{childList:true,subtree:true});
+try{await route();foldNow();}finally{document.documentElement.classList.remove('booting');}
 /* Admin-defined text replacements for built-in labels (no effect unless set in Admin → Button & Fixed Texts). */
 {const map=site.textOverrides||{};if(Object.keys(map).some(k=>map[k])){const fix=n=>{const t=n.nodeValue.trim();if(t&&Object.prototype.hasOwnProperty.call(map,t)&&map[t])n.nodeValue=n.nodeValue.replace(t,()=>map[t]);};const apply=r=>{if(r.nodeType===3)return fix(r);const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())fix(n);};apply(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(apply))).observe(document.body,{childList:true,subtree:true});}}

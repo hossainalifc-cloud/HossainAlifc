@@ -32,4 +32,16 @@ if(siteUrl){
   rw('robots.txt',t=>t.replace(/^Sitemap:.*\r?\n?/mi,''));
   console.warn('WARNING: SITE_URL is not set, so no sitemap.xml was published and social-preview links stay relative. Set SITE_URL=https://your-domain before going live.');
 }
-console.log('Static website built to dist/');
+/* Add every service, project and published article to the sitemap, so search engines can find them. */
+(async()=>{
+  const map=path.join(out,'sitemap.xml');
+  if(siteUrl&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&fs.existsSync(map))try{
+    const res=await fetch(cfg.SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/site_content?id=eq.main&select=content',{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+cfg.SUPABASE_ANON_KEY},signal:AbortSignal.timeout(8000)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const c=(await res.json())[0]?.content||{};
+    const pages=[...(c.services||[]).filter(s=>s.published!==false&&!s.parentId).map(s=>'/services/'+encodeURIComponent(s.id)),...(c.portfolio||[]).filter(p=>p.status==='published').map(p=>'/portfolio/'+encodeURIComponent(p.id)),...(c.blog||[]).filter(p=>p.status==='published').map(p=>'/blog/'+encodeURIComponent(p.id))];
+    fs.writeFileSync(map,fs.readFileSync(map,'utf8').replace('</urlset>',pages.map(p=>'  <url><loc>'+siteUrl+p+'</loc></url>\n').join('')+'</urlset>'));
+    console.log('Sitemap: added '+pages.length+' pages.');
+  }catch(e){console.warn('Sitemap kept without extra pages:',e.message);}
+  console.log('Static website built to dist/');
+})();

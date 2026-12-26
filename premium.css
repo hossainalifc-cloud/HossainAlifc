@@ -353,3 +353,15 @@ button.fx-tip.open:after{animation:shine .8s ease}
 .marquee.dragging,.marquee.dragging *,.tm-marquee.dragging,.tm-marquee.dragging *,.cr-marquee.dragging,.cr-marquee.dragging *{cursor:grabbing}
 /* touch screens keep a "hover" after a tap: do not let that freeze the tools row */
 @media(hover:none){.marquee:not(.paused) .marquee-track{animation-play-state:running}}
+
+/* ===== Phone: folded home sections (tap the heading) ===== */
+@media(max-width:600px){
+  #app-main .section.ph-fold:not(.ph-open){padding-block:14px!important}
+  #app-main .ph-fold [data-fold]{position:relative;cursor:pointer;padding-right:46px;text-align:left}
+  #app-main .ph-fold:not(.ph-open) [data-fold]{margin-bottom:0!important}
+  #app-main .ph-fold:not(.ph-open) [data-fold] p{display:none}
+  #app-main .ph-fold [data-fold]::after{content:"+";position:absolute;right:0;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:700 20px/1 Inter,sans-serif;color:var(--accent)}
+  #app-main .ph-fold.ph-open [data-fold]::after{content:"−"}
+  #app-main .ph-fold:not(.ph-open) [data-fold] h2{font-size:20px;margin:2px 0 0}
+  #app-main .ph-fold:not(.ph-open)>.container>:not(.section-head):not(.fx-head){display:none!important}
+}
