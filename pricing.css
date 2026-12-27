@@ -88,3 +88,6 @@ body:has(.od-light) .site-header{background:var(--bg)}
 /* Back button at the top of inner pages */
 .site-back{display:block;width:fit-content;margin:0 0 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 13px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;text-align:left}
 .site-back:hover{border-color:var(--accent);color:var(--accent)}
+
+/* payment logos uploaded in Admin -> Payment methods */
+.od-method img{width:40px;height:28px;flex:none;object-fit:contain;background:#fff;border-radius:5px;padding:2px}

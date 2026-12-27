@@ -1,4 +1,4 @@
-import {amount, money, quoteFor, clampQty, DEFAULT_PRICING} from './pricing.js?v=20270104';
+import {amount, money, quoteFor, clampQty, DEFAULT_PRICING} from './pricing.js?v=20270105';
 /* Order page (/order?package=…). Packages: site.offers. Payment methods: site.extras.payMethods.
    Niches, add-ons and texts: site.orderForm (Admin -> Order Page). */
 export const DEFAULT_ORDER = {
@@ -32,6 +32,7 @@ export function totals(offer, qty, addons, tiers) {
 const config = site => ({...DEFAULT_ORDER, ...(site.orderForm || {})});
 const offers = site => (site.offers || []).filter(o => o.published !== false && o.name);
 const methods = site => (site.extras?.paySettings?.enabled === false ? [] : (site.extras?.payMethods || []).filter(m => m.enabled !== false && m.name));
+const dot = m => `<i style="background:${/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#8a8a96'}"></i>`;
 const field = (label, input, full) => `<div class="field${full ? ' full' : ''}"><label>${label}</label>${input}</div>`;
 
 /* The cart lives in this browser tab, so it survives going to step 2 and back. */
@@ -117,7 +118,7 @@ export function bindOrderPage(site, submitLead) {
       ${field('Niche', `<select name="niche"><option value="">Choose your niche</option>${(c.niches || []).map(n => `<option${n === d.niche ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
       ${field('Goal / note (optional)', `<textarea name="note" rows="3" maxlength="1200">${v('note')}</textarea>`, true)}
     </div></div>
-    ${pay.length ? `<div class="form-card"><h2>${esc(c.payTitle)}</h2><p class="od-desc">${esc(c.payIntro)}</p><div class="od-pay">${pay.map(m => `<label class="od-method"><input type="radio" name="pay" value="${esc(m.name)}"${m.name === chosen ? ' checked' : ''}><i style="background:${/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#8a8a96'}"></i><span><b>${esc(m.name)}</b><small>${esc(m.type)}</small></span></label>`).join('')}</div>${c.payNote ? `<p class="od-hint">${esc(c.payNote)}</p>` : ''}</div>` : ''}
+    ${pay.length ? `<div class="form-card"><h2>${esc(c.payTitle)}</h2><p class="od-desc">${esc(c.payIntro)}</p><div class="od-pay">${pay.map(m => `<label class="od-method"><input type="radio" name="pay" value="${esc(m.name)}"${m.name === chosen ? ' checked' : ''}>${m.logoUrl ? `<img src="${esc(m.logoUrl)}" alt="">` : dot(m)}<span><b>${esc(m.name)}</b><small>${esc(m.type)}</small></span></label>`).join('')}</div>${c.payNote ? `<p class="od-hint">${esc(c.payNote)}</p>` : ''}</div>` : ''}
     </div><aside class="od-summary">${summary()}</aside>`;
   };
 
@@ -128,6 +129,8 @@ export function bindOrderPage(site, submitLead) {
     }
     root.innerHTML = details ? `<form id="order-form" class="od-grid">${detailsStep()}</form>` : `<div class="od-grid">${cartStep()}</div>`;
     if (details) bindForm();
+    /* a logo that cannot be loaded falls back to the colour dot */
+    root.querySelectorAll('.od-method img').forEach(img => img.addEventListener('error', () => { const m = methods(site).find(x => x.name === img.closest('label').querySelector('input').value); img.outerHTML = dot(m); }, {once: true}));
   };
   const update = () => { saveCart(cart); draw(); };
 
