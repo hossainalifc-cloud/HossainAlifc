@@ -1,9 +1,10 @@
-import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270102';
-import {DEFAULT_ORDER} from './order.js?v=20270102';
+import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270103';
+import {DEFAULT_ORDER} from './order.js?v=20270103';
 export const DEFAULT_SITE = {
   offers: DEFAULT_OFFERS,
   pricing: DEFAULT_PRICING,
   orderForm: DEFAULT_ORDER,
+  backButton: {enabled: true, label: 'Back'},
   brand: {
     name: "Hossain Ali",
     tagline: "Digital Marketing Expert",

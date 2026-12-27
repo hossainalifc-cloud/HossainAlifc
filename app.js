@@ -1,10 +1,10 @@
-import {pricingSection} from './pricing.js?v=20270102';
-import {orderPage,bindOrderPage} from './order.js?v=20270102';
+import {pricingSection} from './pricing.js?v=20270103';
+import {orderPage,bindOrderPage} from './order.js?v=20270103';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270102';
+import {DEFAULT_SITE} from './site-data.js?v=20270103';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
-import {upgradeContent} from './upgrade.js?v=20270102';
+import {upgradeContent} from './upgrade.js?v=20270103';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';
@@ -224,8 +224,8 @@ function renderHire(){
   $('#hire-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),msg=$('#hire-message');try{const result=await submitLead({name:f.get('name'),email:f.get('email'),service:f.get('service'),budget:f.get('budget'),details:`[HIRE REQUEST]\n${f.get('details')}${document.querySelector('.pay-card.on')?`\n\nPreferred payment method: ${document.querySelector('.pay-card.on').dataset.name}`:''}`});msg.className='form-success';msg.textContent=result.local?(c.contactPreviewSaved||'Preview mode: this request is saved in this browser only. Connect Supabase to receive live inquiries.'):(c.hireSuccess||'Thank you. Your hire request has been received.');form.reset();document.querySelector('.pay-card.on')?.classList.remove('on');}catch(err){msg.className='form-error';msg.textContent=err.message;}});
 }
 function renderOrder(){
-  navState('');const o=site.orderForm||{};
-  app.innerHTML=`${pageHero('Order',o.title||'Complete your order',o.intro||'')}${orderPage(site,new URLSearchParams(location.search).get('package'))}`;
+  navState('');
+  app.innerHTML=orderPage(site);
   bindOrderPage(site,submitLead);
 }
 function renderContact(){
@@ -273,13 +273,24 @@ function applySeo(){
   if(page){document.title=page.title;for(const [sel,val] of [['meta[name="description"]',page.description],['meta[property="og:title"]',page.title],['meta[property="og:description"]',page.description]]){const m=document.querySelector(sel);if(m)m.content=val;}}
   const schema=document.querySelector('#site-schema');if(schema)schema.textContent=JSON.stringify(structuredData(site,location.pathname,SITE_ORIGIN));
 }
+/* Back button on every page. On the home page it returns to where you jumped from, or to the top. */
+const homeJumps=[];
+const isHome=()=>{const p=location.pathname;return p==='/'||p==='/index.html';};
+const backBtn=document.createElement('button');backBtn.type='button';backBtn.className='site-back';backBtn.hidden=true;document.body.appendChild(backBtn);
+function syncBack(){const c=site.backButton||{};backBtn.textContent='← '+(c.label||'Back');backBtn.hidden=c.enabled===false||(isHome()&&!homeJumps.length&&window.scrollY<600);}
+backBtn.addEventListener('click',()=>{
+  if(isHome()){window.scrollTo({top:homeJumps.pop()||0,behavior:'smooth'});return;}
+  if(window.__back){window.__back();return;}
+  if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.assign('/');
+});
+window.addEventListener('scroll',syncBack,{passive:true});
 async function route(){
   unmountTestimonials();unmountCredentials();
   const parts=location.pathname.split('/').filter(Boolean).map(decodeURIComponent);const path=parts[0]||'home';const param=parts[1]||'';
   document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));$('#main-nav').classList.remove('open');$('#mobile-menu-toggle').setAttribute('aria-expanded','false');
   if(path==='home'||!path)renderHome();else if(path==='about')renderAbout();else if(path==='services'&&param)renderServiceDetail(param,parts[2]||'');else if(path==='services')renderServices();else if(path==='portfolio'&&param)renderProjectDetail(param);else if(path==='portfolio')renderPortfolio();else if(path==='testimonials')await renderTestimonials();else if(path==='courses'&&param)renderCourses(param);else if(path==='courses')renderCourses();else if(path==='pages'&&param)renderCustomPage(param);else if(path==='blog'&&param)renderArticle(param);else if(path==='blog')renderBlog();else if(path==='contact')renderContact();else if(path==='hire')renderHire();else if(path==='order')renderOrder();else if(path==='consultation')await renderBooking();else if(path==='privacy'||path==='terms')renderLegal(path);else renderHome();
   setBrand();ensureLegacyLinks();if(path==='courses')navState('courses');document.querySelectorAll('[data-custom-page]').forEach(a=>a.classList.toggle('active',path==='pages'&&a.dataset.customPage===param));initMotion();if(path==='home'||!path){document.title=site.seo?.title||`${site.brand.name} | YouTube SEO`;const m=document.querySelector('meta[name="description"]');if(m)m.content=site.seo?.description||'';const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=document.title;const ogDesc=document.querySelector('meta[property="og:description"]');if(ogDesc)ogDesc.content=site.seo?.description||'';}const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=SITE_ORIGIN+window.location.pathname;const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.content=SITE_ORIGIN+window.location.pathname;if(location.hash){const anchor=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(anchor)setTimeout(()=>anchor.scrollIntoView({behavior:'smooth',block:'start'}),60);else window.scrollTo({top:0,behavior:'smooth'});}else window.scrollTo({top:0,behavior:'smooth'});
-  applySeo();
+  applySeo();syncBack();
 }
 
 $('#mobile-menu-toggle').addEventListener('click',()=>{const open=$('#main-nav').classList.toggle('open');$('#mobile-menu-toggle').setAttribute('aria-expanded',String(open));});
@@ -291,7 +302,7 @@ servicesDropdown.addEventListener('mouseleave',()=>{if(window.matchMedia('(hover
 servicesDropdown.addEventListener('focusin',()=>setServicesDropdown(true));
 servicesDropdown.addEventListener('focusout',e=>{if(!servicesDropdown.contains(e.relatedTarget))setServicesDropdown(false);});
 document.addEventListener('click',e=>{if(!e.target.closest('#services-dropdown')){if(servicesDropdown.contains(document.activeElement))document.activeElement.blur();setServicesDropdown(false);}const q=e.target.closest('.faq-question');if(q){const it=q.closest('.faq-item');q.setAttribute('aria-expanded',String(it.classList.toggle('open')));}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;if(location.pathname!=='/'&&location.pathname!=='/index.html')return;const el=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(2)));if(!el)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));el.scrollIntoView({behavior:'smooth',block:'start'});});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;if(location.pathname!=='/'&&location.pathname!=='/index.html')return;const el=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(2)));if(!el)return;e.preventDefault();homeJumps.push(window.scrollY);history.replaceState(null,'',a.getAttribute('href'));el.scrollIntoView({behavior:'smooth',block:'start'});});
 window.addEventListener('popstate',route);window.addEventListener('scroll',()=>$('#site-header').classList.toggle('scrolled',window.scrollY>35));
 $('#app-main').addEventListener('click',e=>{const play=e.target.closest('[data-youtube-play]');if(play){e.preventDefault();openYouTubeModal(play.dataset.youtubePlay,play.dataset.videoTitle||'Client Video Review');return;}const f=e.target.closest('[data-filter]');if(f){const val=f.dataset.filter;markFilter(f);const g=document.getElementById('portfolio-grid');if(g){resetGridFilter(g,val);if(site.extras.filterStyle.animate!==false)[...g.children].forEach((card,i)=>card.animate([{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:450,delay:Math.min(i,8)*70,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}));}}});
 

@@ -8,14 +8,17 @@ export const DEFAULT_PRICING = {
   /* "videos=price per video" for custom and single-video orders; 10 videos = $350, the same as the bundle */
   tiers: ['2=38', '5=36', '10=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
+  channelLabel: 'Channel edit + videos: add channel optimization',
+  channelPrice: '$120',
   disclaimer: 'View and subscriber numbers are targets, not guarantees. Results depend on your content, niche and audience. Organic methods only.'
 };
+export const TEN_TARGET = 'Target for each video: 3,000–3,500 views and 20–50 subscribers (a target, not a guarantee).';
 const offer = (id, name, extra) => ({id, name, badge: '', priceLabel: 'Custom quote', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, custom: false, tiered: false, ...extra});
 export const DEFAULT_OFFERS = [
   offer('single-video', 'Single Video Boost', {priceLabel: '$40', priceNote: 'per video', tiered: true, description: 'SEO, thumbnail and organic promotion for one video.',
     features: ['Keyword research', 'SEO title, description and tags', 'One custom thumbnail', 'Playlist, end screen and card suggestions', 'Organic social media promotion', 'Target: 2,500–3,000 views and 20–50 subscribers']}),
   offer('ten-videos', '10 Video Growth Bundle', {priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Best value', featured: true, description: 'Consistent optimization across ten videos. Save $50.',
-    features: ['Everything in Single Video Boost, for 10 videos', 'One keyword plan across your videos', 'Playlist organization', 'Summary report after delivery']}),
+    features: ['Everything in Single Video Boost, for 10 videos', 'One keyword plan across your videos', 'Playlist organization', 'Summary report after delivery'], target: TEN_TARGET}),
   offer('channel-audit', 'Channel Audit & Optimization', {priceLabel: '$120', priceNote: 'per channel', description: 'Find what is holding your channel back, then fix the setup.',
     features: ['Full channel audit', 'Competitor and keyword research', 'Channel name, description and keyword optimization', 'Homepage and playlist structure', 'Branding and thumbnail review', 'Written action plan']}),
   offer('custom-order', 'Custom Order', {priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Order as many videos as you want. The more you order, the less each one costs.',
@@ -42,7 +45,7 @@ export function pricingSection(site) {
     return `<div class="pr-picker" data-base="${base}" data-tiers="${esc(JSON.stringify(p.tiers))}">
       <span>How many videos?</span><div class="pr-stepper"><button type="button" data-pr-step="-1" aria-label="Fewer">−</button><input type="number" min="1" max="200" value="2" inputmode="numeric" aria-label="Number of videos"><button type="button" data-pr-step="1" aria-label="More">+</button></div>
       <p class="pr-total" aria-live="polite">Total <b>${money(q.total)}</b> <small>${money(q.unit)} each${q.save ? ` · you save ${money(q.save)}` : ''}</small></p>
-      <small class="pr-tiers">${esc(tierText(p.tiers))}</small></div>`; };
+      <small class="pr-tiers">${esc(tierText(p.tiers))}</small>${amount(p.channelPrice) !== null ? `<label class="pr-channel"><input type="checkbox" data-pr-channel data-price="${amount(p.channelPrice)}"><span>${esc(p.channelLabel)} <b>+${esc(p.channelPrice)}</b></span></label>` : ''}</div>`; };
   const card = o => `<article class="pr-card${o.featured ? ' pr-featured' : ''}">
     ${o.badge ? `<span class="pr-badge">${esc(o.badge)}</span>` : ''}
     <h3>${esc(o.name)}</h3>${o.description ? `<p class="pr-desc">${esc(o.description)}</p>` : ''}
@@ -60,14 +63,15 @@ export function pricingSection(site) {
 if (typeof document !== 'undefined') {
   const redraw = (box, qty) => {
     const n = clampQty(qty), q = quoteFor(Number(box.dataset.base), n, JSON.parse(box.dataset.tiers));
-    box.querySelector('.pr-total').innerHTML = `Total <b>${money(q.total)}</b> <small>${money(q.unit)} each${q.save ? ` · you save ${money(q.save)}` : ''}</small>`;
+    const ch = box.querySelector('[data-pr-channel]'), extra = ch?.checked ? Number(ch.dataset.price) : 0;
+    box.querySelector('.pr-total').innerHTML = `Total <b>${money(q.total + extra)}</b> <small>${money(q.unit)} per video${extra ? ` + ${money(extra)} channel` : ''}${q.save ? ` · you save ${money(q.save)}` : ''}</small>`;
     const link = box.closest('.pr-card').querySelector('.pr-cta');
-    link.setAttribute('href', link.getAttribute('href').replace(/qty=\d+/, 'qty=' + n));
+    link.setAttribute('href', link.getAttribute('href').replace(/qty=\d+/, 'qty=' + n).replace('&channel=1', '') + (extra ? '&channel=1' : ''));
     return n;
   };
-  document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
-  document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box) redraw(box, e.target.value); });
-  document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (box) e.target.value = redraw(box, e.target.value); });
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input[type=number]'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
+  document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box && e.target.type === 'number') redraw(box, e.target.value); });
+  document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (!box) return; const input = box.querySelector('input[type=number]'); input.value = redraw(box, input.value); });
   const seen = 'IntersectionObserver' in window && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('go'); seen.unobserve(x.target); } }), {threshold: .3});
   const watch = () => document.querySelectorAll('.pr-steps:not([data-w])').forEach(el => { el.dataset.w = '1'; if (seen) { el.classList.add('wait'); seen.observe(el); } });
   new MutationObserver(watch).observe(document.documentElement, {childList: true, subtree: true});

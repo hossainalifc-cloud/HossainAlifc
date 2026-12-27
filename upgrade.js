@@ -1,4 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
+import {TEN_TARGET} from './pricing.js?v=20270103';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -13,6 +14,14 @@ export function upgradeContent(raw) {
   const OLD = 'single-video:$40,ten-videos:$350,channel-audit:Custom quote,channel-seo:Custom quote,growth:Custom quote';
   if (Array.isArray(c.offers) && c.offers.map(o => o.id + ':' + o.priceLabel).join() === OLD) delete c.offers;
   if (c.pricing && c.pricing.title === 'YouTube SEO & Marketing Packages') delete c.pricing;
+  /* The one-page order form became two steps: untouched old texts and add-ons take the new defaults */
+  const of = c.orderForm;
+  if (of) {
+    if (of.title === 'Almost there — rank your channel') { delete of.title; delete of.intro; }
+    if ((of.addons || []).map(a => a.name + ':' + a.priceLabel).join() === 'Extra Thumbnail Design Pack:Price on request,Deep Competitor Audit:Price on request') delete of.addons;
+  }
+  const ten = (c.offers || []).find(o => o.id === 'ten-videos');
+  if (ten && !c.meta?.tenTarget) { ten.target ||= TEN_TARGET; c.meta = {...(c.meta || {}), tenTarget: 1}; }
   const e = c.extras;
   if (!e) return c;
   /* v3.0: the Certifications & Experience section appears right after Testimonials on sites that saved an older order */

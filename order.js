@@ -1,15 +1,21 @@
-import {amount, money, quoteFor, clampQty, DEFAULT_PRICING} from './pricing.js?v=20270102';
+import {amount, money, quoteFor, clampQty, DEFAULT_PRICING} from './pricing.js?v=20270103';
 /* Order page (/order?package=…). Packages: site.offers. Payment methods: site.extras.payMethods.
    Niches, add-ons and texts: site.orderForm (Admin -> Order Page). */
 export const DEFAULT_ORDER = {
-  title: 'Almost there — rank your channel',
-  intro: 'Fill in your details, choose how you want to pay and send your order. No channel password is needed.',
+  title: 'Get your channel ready',
+  titleAccent: 'to grow',
+  intro: 'One-time payment. No subscription.',
+  theme: 'white',
   buttonLabel: 'Place order',
+  checkoutLabel: 'Proceed to checkout',
+  cartNote: 'No password needed. Organic methods only.',
+  payTitle: 'Payment options',
+  payIntro: 'Choose the method that suits you. I will confirm the amount and details before you pay.',
+  payNote: 'Please do not send any payment until we have agreed on the scope and price.',
   success: 'Thank you! Your order has been received. I will confirm it by email or WhatsApp.',
-  notes: ['White-hat, organic methods only', 'No channel password needed', 'Order is confirmed by email or WhatsApp'],
   addons: [
-    {name: 'Extra Thumbnail Design Pack', description: '5 custom thumbnails designed for clicks', priceLabel: 'Price on request', oldPrice: '', enabled: true},
-    {name: 'Deep Competitor Audit', description: 'Keyword and traffic study of your top 3 competitors', priceLabel: 'Price on request', oldPrice: '', enabled: true}
+    {name: '5 Extra Thumbnails', description: 'Five custom thumbnails for your videos', priceLabel: '$50', oldPrice: '', enabled: true},
+    {name: 'Deep Competitor Audit', description: 'Keyword and content review of 3 competitors', priceLabel: '$30', oldPrice: '', enabled: true}
   ],
   niches: ['Vlogging', 'Lifestyle', 'Tech & Gadgets', 'Software & Apps', 'AI & Automation', 'Coding & Programming', 'Gaming', 'Mobile Gaming', 'Esports', 'Education', 'Online Courses', 'Language Learning', 'Science', 'History', 'Documentary', 'Facts & Curiosities', 'News & Politics', 'Business', 'Entrepreneurship', 'Finance', 'Investing', 'Crypto & Trading', 'Real Estate', 'Marketing', 'Make Money Online', 'E-commerce & Dropshipping', 'Career & Jobs', 'Motivation', 'Self Improvement', 'Productivity', 'Health', 'Fitness & Gym', 'Yoga & Meditation', 'Nutrition', 'Mental Health', 'Cooking & Recipes', 'Food Review', 'Travel', 'Beauty & Makeup', 'Skincare', 'Fashion', 'Hair & Grooming', 'Parenting & Family', 'Kids & Animation', 'Cartoons', 'Storytelling', 'True Crime', 'Horror & Mystery', 'Comedy', 'Pranks & Challenges', 'Entertainment', 'Movies & TV Review', 'Anime & Manga', 'Music', 'Dance', 'Art & Drawing', 'DIY & Crafts', 'Home & Interior', 'Gardening', 'Farming & Agriculture', 'Pets & Animals', 'Cars', 'Bikes', 'Sports', 'Cricket', 'Football', 'Fishing & Outdoors', 'ASMR', 'Relaxation & Sleep Music', 'Religion & Spirituality', 'Islamic Content', 'Books', 'Photography & Filmmaking', 'Video Editing', 'Graphic Design', 'Freelancing', 'Law', 'Medical', 'Engineering', 'Product Reviews', 'Unboxing', 'Shorts Channel', 'Faceless Channel', 'Podcast', 'Local Business', 'NGO & Social Cause', 'Other']
 };
@@ -28,77 +34,138 @@ const offers = site => (site.offers || []).filter(o => o.published !== false && 
 const methods = site => (site.extras?.paySettings?.enabled === false ? [] : (site.extras?.payMethods || []).filter(m => m.enabled !== false && m.name));
 const field = (label, input, full) => `<div class="field${full ? ' full' : ''}"><label>${label}</label>${input}</div>`;
 
-export function orderPage(site, packageId) {
-  const c = config(site), list = offers(site), chosen = list.find(o => o.id === packageId) || list[0];
-  if (!chosen) return `<section class="page-content"><div class="container"><p class="empty-state">No packages are available right now. <a href="/contact">Contact me</a>.</p></div></section>`;
-  const pay = methods(site), addons = (c.addons || []).filter(a => a.enabled !== false && a.name);
-  return `<section class="page-content od"><div class="container"><form id="order-form" class="od-grid">
-  <div class="od-main">
-    <div class="form-card"><h2>Your package</h2>
-      ${field('Package', `<select name="package">${list.map(o => `<option value="${esc(o.id)}"${o === chosen ? ' selected' : ''}>${esc(o.name)} — ${esc(o.priceLabel)}</option>`).join('')}</select>`, true)}
-      <ul class="od-features" id="od-features"></ul>
-      <div class="od-qty"><span id="od-qty-label">Quantity</span><button type="button" data-qty="-1" aria-label="Fewer">−</button><input id="od-qty" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="Quantity"><button type="button" data-qty="1" aria-label="More">+</button></div>
-      ${addons.length ? `<h3>Frequently added</h3>${addons.map((a, i) => `<div class="od-addon"><div><b>${esc(a.name)}</b><small>${esc(a.description)}</small><span>${esc(a.priceLabel)}${a.oldPrice ? ` <s>${esc(a.oldPrice)}</s>` : ''}</span></div><button type="button" data-addon="${i}" aria-pressed="false">+ Add</button></div>`).join('')}` : ''}
-    </div>
-    <div class="form-card"><h2>Your details</h2><div class="form-grid">
-      ${field('Full name *', '<input name="name" required maxlength="100" autocomplete="name">')}
-      ${field('Phone (WhatsApp) *', '<input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+880 1XXX XXXXXX">')}
-      ${field('Email *', '<input name="email" type="email" required maxlength="254" autocomplete="email">', true)}
-      ${field('Channel link *', '<input name="channel" required maxlength="200" placeholder="youtube.com/@yourchannel">')}
-      ${field('Niche', `<select name="niche"><option value="">Choose your niche</option>${(c.niches || []).map(n => `<option>${esc(n)}</option>`).join('')}</select>`)}
-      ${field('Goal / note (optional)', '<textarea name="note" rows="3" maxlength="1200" placeholder="e.g. I want my videos to rank for…"></textarea>', true)}
-    </div></div>
-    ${pay.length ? `<div class="form-card"><h2>Payment method</h2><div class="od-pay">${pay.map((m, i) => `<label class="od-method"><input type="radio" name="pay" value="${esc(m.name)}"${i ? '' : ' checked'}><i style="background:${/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#8a8a96'}"></i><span><b>${esc(m.name)}</b><small>${esc(m.type)}</small></span></label>`).join('')}</div></div>` : ''}
-  </div>
-  <aside class="form-card od-summary"><h2>Order summary</h2><div id="od-summary" aria-live="polite"></div>
-    <button class="btn od-submit" type="submit">${esc(c.buttonLabel)} →</button>
-    ${site.contact?.whatsapp && /^https:\/\//.test(site.contact.whatsapp) ? `<a class="od-wa" target="_blank" rel="noopener" href="${esc(site.contact.whatsapp)}">Questions? Chat on WhatsApp</a>` : ''}
-    <ul class="od-notes">${(c.notes || []).filter(Boolean).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
-    <div id="od-message" role="status"></div>
-  </aside></form></div></section>`;
+/* The cart lives in this browser tab, so it survives going to step 2 and back. */
+const KEY = 'ha-cart';
+let memory = null;
+const loadCart = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || memory; } catch { return memory; } };
+const saveCart = c => { memory = c; try { sessionStorage.setItem(KEY, JSON.stringify(c)); } catch {} };
+export const clearCart = () => { memory = null; try { sessionStorage.removeItem(KEY); } catch {} };
+/* choosing a plan again starts a fresh cart */
+if (typeof document !== 'undefined') document.addEventListener('click', e => { if (e.target.closest?.('.pr-cta')) clearCart(); }, true);
+
+/* A new "Choose this plan" link replaces the cart; coming back to the same link keeps it. */
+export function cartFrom(query, stored, list) {
+  const p = new URLSearchParams(query), id = p.get('package');
+  const from = id ? [id, p.get('qty') || '', p.get('channel') || ''].join('|') : '';
+  if (stored && (!from || stored.from === from)) return stored;
+  const offer = list.find(o => o.id === id) || list[0];
+  return {from, id: offer?.id, qty: clampQty(p.get('qty') || 1), channel: p.get('channel') === '1', addons: [], details: {}, removed: false};
+}
+const channelAddon = (site, offer) => {
+  const p = {...DEFAULT_PRICING, ...(site.pricing || {})};
+  return offer?.custom && amount(p.channelPrice) !== null ? {name: p.channelLabel, priceLabel: p.channelPrice} : null;
+};
+const addonList = c => (c.addons || []).filter(a => a.enabled !== false && a.name);
+const query = () => (window.__route ? window.__route() : location).search;
+
+export function orderPage(site) {
+  const c = config(site), details = new URLSearchParams(query()).get('step') === 'details';
+  const hero = `<header class="od-hero"><div class="container"><h1>${esc(c.title)}${c.titleAccent ? ` <span>${esc(c.titleAccent)}</span>` : ''}</h1><p>${esc(c.intro)}</p></div></header>`;
+  return `<section class="od${c.theme === 'site' ? '' : ' od-light'}">${hero}<div class="container"><div id="od-root" data-step="${details ? 'details' : 'cart'}"></div></div></section>`;
 }
 
 export function bindOrderPage(site, submitLead) {
-  const form = document.getElementById('order-form');
-  if (!form) return;
-  const c = config(site), list = offers(site), addons = (c.addons || []).filter(a => a.enabled !== false && a.name), picked = new Set();
-  let qty = clampQty(new URLSearchParams((window.__route ? window.__route() : location).search).get('qty') || 1);
+  const root = document.getElementById('od-root');
+  if (!root) return;
+  const c = config(site), list = offers(site), addons = addonList(c), details = root.dataset.step === 'details';
   const tiers = site.pricing?.tiers || DEFAULT_PRICING.tiers;
-  const $ = s => form.querySelector(s);
-  const current = () => list.find(o => o.id === form.elements.package.value) || list[0];
-  const chosenAddons = () => [...picked].map(i => addons[i]);
-  const draw = () => {
-    const o = current(), t = totals(o, qty, chosenAddons(), tiers), row = (a, b) => `<div class="od-row"><span>${a}</span><b>${b}</b></div>`;
-    $('#od-qty').value = qty;
-    $('#od-qty-label').textContent = o.tiered ? 'Number of videos' : 'Quantity';
-    $('#od-features').innerHTML = (o.features || []).map(f => `<li>${esc(f)}</li>`).join('');
-    $('#od-summary').innerHTML = row(`${esc(o.name)} × ${qty}${o.tiered && t.unit !== null ? ` <small>(${money(t.unit)} each)</small>` : ''}`, t.line === null ? esc(o.priceLabel) : money(t.line))
-      + chosenAddons().map(a => row(esc(a.name), esc(a.priceLabel))).join('')
-      + `<div class="od-total"><span>Total</span><strong>${t.total === null ? esc(o.priceLabel) : money(t.total)}</strong></div>`
-      + (t.save ? `<p class="od-save">You save ${money(t.save)}</p>` : '')
-      + (t.total !== null && t.quote.length ? '<p class="od-hint">Add-ons priced on request are not in this total.</p>' : '')
-      + (o.target ? `<p class="od-hint">${esc(o.target)}</p>` : '');
+  const cart = cartFrom(query(), loadCart(), list);
+  const offer = () => list.find(o => o.id === cart.id) || list[0];
+  const extras = () => { const ch = channelAddon(site, offer()); return [...(ch && cart.channel ? [ch] : []), ...addons.filter(a => cart.addons.includes(a.name))]; };
+  const sums = () => totals(offer(), cart.qty, extras(), tiers);
+  const shownTotal = t => t.total === null ? offer().priceLabel : money(t.total);
+  const whatsapp = /^https:\/\//.test(site.contact?.whatsapp || '') ? `<a class="od-wa" target="_blank" rel="noopener" href="${esc(site.contact.whatsapp)}">Questions? Chat on WhatsApp</a>` : '';
+  const row = (a, b, cls = '') => `<div class="od-row${cls}"><span>${a}</span><b>${b}</b></div>`;
+
+  const summary = () => {
+    const o = offer(), t = sums();
+    return `${t.save ? `<div class="od-banner">YOU SAVE ${money(t.save)}</div>` : ''}<div class="od-sumbody"><h2>Order summary</h2><p class="od-once">One-time payment</p>
+      ${row(`${esc(o.name)} × ${cart.qty}`, t.line === null ? esc(o.priceLabel) : money(t.line))}
+      ${extras().map(a => row(esc(a.name), esc(a.priceLabel))).join('')}
+      ${t.save ? row('Subtotal', `<s>${money(t.total + t.save)}</s>`) : ''}
+      <div class="od-total"><span>Total</span><strong>${esc(shownTotal(t))}</strong></div>
+      ${t.total !== null && t.quote.length ? '<p class="od-hint">Add-ons priced on request are not in this total.</p>' : ''}
+      ${details ? `<button class="btn od-submit" type="submit">${esc(c.buttonLabel)} · ${esc(shownTotal(t))}</button>` : `<a class="btn od-submit" href="/order?step=details">${esc(c.checkoutLabel)} →</a>`}
+      ${c.cartNote ? `<p class="od-fine">${esc(c.cartNote)}</p>` : ''}${whatsapp}<div id="od-message" role="status"></div></div>`;
   };
-  form.addEventListener('change', e => { if (e.target.name === 'package') draw(); if (e.target.id === 'od-qty') { qty = clampQty(e.target.value); draw(); } });
-  form.addEventListener('click', e => {
-    const q = e.target.closest('[data-qty]'), a = e.target.closest('[data-addon]');
-    if (q) { qty = clampQty(qty + Number(q.dataset.qty)); draw(); }
-    if (a) { const i = Number(a.dataset.addon), on = !picked.has(i); on ? picked.add(i) : picked.delete(i); a.setAttribute('aria-pressed', String(on)); a.textContent = on ? '✓ Added' : '+ Add'; draw(); }
-  });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = new FormData(form), o = current(), t = totals(o, qty, chosenAddons(), tiers), msg = $('#od-message'), btn = $('.od-submit');
-    const total = t.total === null ? o.priceLabel : money(t.total), method = methods(site).find(m => m.name === f.get('pay'));
-    const details = [`[ORDER] ${o.name} × ${qty}`, `Total: ${total}`, chosenAddons().length ? 'Add-ons: ' + chosenAddons().map(a => `${a.name} (${a.priceLabel})`).join(', ') : '',
-      `Phone/WhatsApp: ${f.get('phone')}`, `Channel: ${f.get('channel')}`, `Niche: ${f.get('niche') || '-'}`, method ? `Payment method: ${method.name}` : '', f.get('note') ? `Note: ${f.get('note')}` : ''].filter(Boolean).join('\n').slice(0, 3000);
-    btn.disabled = true; msg.className = ''; msg.textContent = 'Sending…';
-    try {
-      const r = await submitLead({name: f.get('name'), email: f.get('email'), service: o.name, budget: total, details});
-      const link = method && /^https:\/\//i.test(method.link || '') ? method.link : '';
-      msg.className = 'form-success';
-      msg.innerHTML = `<p>${esc(r.local ? 'Preview mode: this order is saved in this browser only.' : c.success)}</p>` + (method ? `<p><b>${esc(method.name)}</b> · ${esc(total)}<br>${method.account ? `Send to: <b>${esc(method.account)}</b><br>` : ''}${esc(method.instructions || (method.account || link ? '' : 'Payment details will be sent to you when the order is confirmed.'))}</p>${link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(link)}">Pay with ${esc(method.name)} ↗</a>` : ''}` : '');
-      btn.textContent = 'Order sent ✓';
-    } catch (err) { msg.className = 'form-error'; msg.textContent = err.message || 'Could not send. Please try again.'; btn.disabled = false; }
-  });
+
+  const cartStep = () => {
+    const o = offer(), t = sums(), ch = channelAddon(site, o), old = t.save ? money(t.line + t.save) : '';
+    return `<div class="od-main"><div class="form-card od-item">
+        <h2>${esc(o.name)}${o.badge ? ` <span class="od-badge">${esc(o.badge)}</span>` : ''}</h2>
+        ${o.description ? `<p class="od-desc">${esc(o.description)}</p>` : ''}
+        <ul class="od-features">${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+        ${o.target ? `<p class="od-target">${esc(o.target)}</p>` : ''}
+        ${ch ? `<label class="od-channel"><input type="checkbox" id="od-channel"${cart.channel ? ' checked' : ''}><span>${esc(ch.name)} <b>+${esc(ch.priceLabel)}</b></span></label>` : ''}
+        <div class="od-actions"><div class="od-qty">${o.tiered ? '<span>Videos</span>' : ''}<button type="button" data-qty="-1" aria-label="Fewer">−</button><input id="od-qty" type="number" min="1" max="200" value="${cart.qty}" inputmode="numeric" aria-label="${o.tiered ? 'Number of videos' : 'Quantity'}"><button type="button" data-qty="1" aria-label="More">+</button></div>
+          <button type="button" class="od-remove" data-remove>Remove</button>
+          <span class="od-price">${old ? `<s>${old}</s> ` : ''}<strong>${t.line === null ? esc(o.priceLabel) : money(t.line)}</strong></span></div>
+        ${o.tiered && t.unit !== null && cart.qty > 1 ? `<p class="od-hint">${money(t.unit)} per video</p>` : ''}
+      </div>
+      ${addons.length ? `<div class="od-more"><h3>Frequently added</h3>${addons.map((a, i) => { const on = cart.addons.includes(a.name); return `<div class="od-addon"><div><b>${esc(a.name)}</b><small>${esc(a.description)}</small><span>${esc(a.priceLabel)}${a.oldPrice ? ` <s>${esc(a.oldPrice)}</s>` : ''}</span></div><button type="button" data-addon="${i}" aria-pressed="${on}">${on ? '✓ Added' : '+ Add'}</button></div>`; }).join('')}</div>` : ''}
+    </div><aside class="od-summary">${summary()}</aside>`;
+  };
+
+  const detailsStep = () => {
+    const d = cart.details || {}, pay = methods(site), v = k => esc(d[k] || '');
+    const chosen = pay.some(m => m.name === d.pay) ? d.pay : pay[0]?.name;
+    return `<div class="od-main"><div class="form-card"><h2>Your details</h2><div class="form-grid">
+      ${field('Full name *', `<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name" value="${v('name')}">`)}
+      ${field('Phone (WhatsApp) *', `<input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+1 555 000 0000" value="${v('phone')}">`)}
+      ${field('Email *', `<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@email.com" value="${v('email')}">`, true)}
+      ${field('Channel or video link *', `<input name="channel" required maxlength="200" placeholder="youtube.com/@yourchannel" value="${v('channel')}">`)}
+      ${field('Niche', `<select name="niche"><option value="">Choose your niche</option>${(c.niches || []).map(n => `<option${n === d.niche ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
+      ${field('Goal / note (optional)', `<textarea name="note" rows="3" maxlength="1200">${v('note')}</textarea>`, true)}
+    </div></div>
+    ${pay.length ? `<div class="form-card"><h2>${esc(c.payTitle)}</h2><p class="od-desc">${esc(c.payIntro)}</p><div class="od-pay">${pay.map(m => `<label class="od-method"><input type="radio" name="pay" value="${esc(m.name)}"${m.name === chosen ? ' checked' : ''}><i style="background:${/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#8a8a96'}"></i><span><b>${esc(m.name)}</b><small>${esc(m.type)}</small></span></label>`).join('')}</div>${c.payNote ? `<p class="od-hint">${esc(c.payNote)}</p>` : ''}</div>` : ''}
+    </div><aside class="od-summary">${summary()}</aside>`;
+  };
+
+  const draw = () => {
+    if (!list.length || cart.removed) {
+      root.innerHTML = `<div class="form-card od-empty"><h2>${list.length ? 'Your cart is empty' : 'No packages are available right now'}</h2><a class="btn" href="${list.length ? '/#home-pricing' : '/contact'}">${list.length ? 'See the plans' : 'Contact me'}</a></div>`;
+      return;
+    }
+    root.innerHTML = details ? `<form id="order-form" class="od-grid">${detailsStep()}</form>` : `<div class="od-grid">${cartStep()}</div>`;
+    if (details) bindForm();
+  };
+  const update = () => { saveCart(cart); draw(); };
+
+  const bindForm = () => {
+    const form = root.querySelector('form');
+    const remember = () => { cart.details = Object.fromEntries(new FormData(form)); saveCart(cart); };
+    form.addEventListener('input', remember);
+    form.addEventListener('change', remember);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = new FormData(form), o = offer(), t = sums(), msg = form.querySelector('#od-message'), btn = form.querySelector('.od-submit');
+      const total = shownTotal(t), method = methods(site).find(m => m.name === f.get('pay'));
+      const text = [`[ORDER] ${o.name} × ${cart.qty}`, `Total: ${total}`, extras().length ? 'Add-ons: ' + extras().map(a => `${a.name} (${a.priceLabel})`).join(', ') : '',
+        `Phone/WhatsApp: ${f.get('phone')}`, `Channel: ${f.get('channel')}`, `Niche: ${f.get('niche') || '-'}`, method ? `Payment method: ${method.name}` : '', f.get('note') ? `Note: ${f.get('note')}` : ''].filter(Boolean).join('\n').slice(0, 3000);
+      btn.disabled = true; msg.className = ''; msg.textContent = 'Sending…';
+      try {
+        const r = await submitLead({name: f.get('name'), email: f.get('email'), service: o.name, budget: total, details: text});
+        const link = method && /^https:\/\//i.test(method.link || '') ? method.link : '';
+        msg.className = 'form-success';
+        msg.innerHTML = `<p>${esc(r.local ? 'Preview mode: this order is saved in this browser only.' : c.success)}</p>` + (method ? `<p><b>${esc(method.name)}</b> · ${esc(total)}<br>${method.account ? `Send to: <b>${esc(method.account)}</b><br>` : ''}${esc(method.instructions || (method.account || link ? '' : 'Payment details will be sent to you when the order is confirmed.'))}</p>${link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(link)}">Pay with ${esc(method.name)} ↗</a>` : ''}` : '');
+        btn.textContent = 'Order sent ✓';
+        clearCart();
+      } catch (err) { msg.className = 'form-error'; msg.textContent = err.message || 'Could not send. Please try again.'; btn.disabled = false; }
+    });
+  };
+
+  if (!details) {
+    root.addEventListener('click', e => {
+      const q = e.target.closest('[data-qty]'), a = e.target.closest('[data-addon]');
+      if (q) { cart.qty = clampQty(cart.qty + Number(q.dataset.qty)); update(); }
+      if (a) { const name = addons[Number(a.dataset.addon)].name; cart.addons = cart.addons.includes(name) ? cart.addons.filter(x => x !== name) : [...cart.addons, name]; update(); }
+      if (e.target.closest('[data-remove]')) { cart.removed = true; update(); }
+    });
+    root.addEventListener('change', e => {
+      if (e.target.id === 'od-qty') { cart.qty = clampQty(e.target.value); update(); }
+      if (e.target.id === 'od-channel') { cart.channel = e.target.checked; update(); }
+    });
+  }
+  saveCart(cart);
   draw();
 }
