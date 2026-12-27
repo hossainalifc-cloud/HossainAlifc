@@ -91,3 +91,8 @@ body:has(.od-light) .site-header{background:var(--bg)}
 
 /* payment logos uploaded in Admin -> Payment methods */
 .od-method img{width:40px;height:28px;flex:none;object-fit:contain;background:#fff;border-radius:5px;padding:2px}
+
+/* same hover as the service and certificate cards: lift, shadow and a soft glow that follows the mouse */
+@media(hover:hover){
+  .pr-card:hover,.pr-card:focus-within{transform:translateY(-6px)!important;border-color:var(--accent)!important;box-shadow:var(--shadow,0 18px 44px rgba(0,0,0,.35))!important;background-image:radial-gradient(260px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%)!important;transition-delay:0ms!important}
+}

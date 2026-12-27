@@ -69,6 +69,11 @@ if (typeof document !== 'undefined') {
     link.setAttribute('href', link.getAttribute('href').replace(/qty=\d+/, 'qty=' + n).replace('&channel=1', '') + (extra ? '&channel=1' : ''));
     return n;
   };
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const c = e.target.closest?.('.pr-card'); if (!c) return;
+    const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
+  }, {passive: true});
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input[type=number]'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
   document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box && e.target.type === 'number') redraw(box, e.target.value); });
   document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (!box) return; const input = box.querySelector('input[type=number]'); input.value = redraw(box, input.value); });
