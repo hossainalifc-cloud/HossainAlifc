@@ -7,10 +7,10 @@ export const DEFAULT_PRICING = {
   intro: 'One-time payment in US dollars. No subscription.',
   /* "videos=price per video" for custom and single-video orders; 10 videos = $350, the same as the bundle */
   tiers: ['2=38', '5=36', '10=35'],
-  /* Competitor Research has its own tab and its own quantity discount */
+  /* Content Strategy has its own tab and its own quantity discount */
   tabYoutube: 'YouTube SEO',
-  tabResearch: 'Competitor Research',
-  researchTiers: ['2=38', '5=36', '6=35'],
+  tabStrategy: 'Content Strategy',
+  strategyTiers: ['2=38', '5=36', '6=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
   channelLabel: 'Channel edit + videos: add channel optimization',
   channelPrice: '$120',
@@ -27,14 +27,14 @@ export const DEFAULT_OFFERS = [
     features: ['Full channel audit', 'Competitor and keyword research', 'Channel name, description and keyword optimization', 'Homepage and playlist structure', 'Branding and thumbnail review', 'Written action plan']}),
   offer('custom-order', 'Custom Order', {priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Order as many videos as you want. The more you order, the less each one costs.',
     features: ['Everything in Single Video Boost, for each video', 'Choose any number of videos', 'Discount applied automatically']}),
-  offer('research-single', 'Single Competitor Research', {category: 'research', priceLabel: '$40', priceNote: 'per video', tiered: true, description: 'See what the videos ranking for your topic do, and where you can do better.',
-    features: ['Top competing videos reviewed', 'Titles, descriptions and tags compared', 'Thumbnail comparison', 'Keyword gaps you can target', 'Short written action plan']}),
-  offer('research-ten', '10 Video Competitor Research', {category: 'research', priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Best value', featured: true, description: 'Research for ten videos. Save $50.',
-    features: ['Everything in Single Competitor Research, for 10 videos', 'One competitor and keyword map across your videos', 'Priority list of what to improve first', 'Summary report after delivery']}),
-  offer('research-custom', 'Custom Competitor Research', {category: 'research', priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Order research for as many videos as you want. The more you order, the less each one costs.',
-    features: ['Everything in Single Competitor Research, for each video', 'Choose any number of videos', 'Discount applied automatically']})
+  offer('strategy-single', 'Single Video Content Strategy', {category: 'strategy', priceLabel: '$40', priceNote: 'per video', tiered: true, description: 'A clear plan for one video before you record it.',
+    features: ['Topic and keyword research', 'Title and thumbnail concept', 'Opening hook ideas', 'Video outline with talking points', 'Call to action and end screen plan']}),
+  offer('strategy-ten', '10 Video Content Plan', {category: 'strategy', priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Best value', featured: true, description: 'Know what to publish next for ten videos. Save $50.',
+    features: ['Everything in Single Video Content Strategy, for 10 videos', 'Target audience and competitor review', 'Content pillars and series ideas', 'Content calendar with publishing schedule', 'Shorts ideas from your long videos']}),
+  offer('strategy-custom', 'Custom Content Strategy', {category: 'strategy', priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Plan as many videos as you want. The more you order, the less each one costs.',
+    features: ['Everything in Single Video Content Strategy, for each video', 'Choose any number of videos', 'Discount applied automatically']})
 ];
-export const tiersFor = (pricing, o) => { const p = {...DEFAULT_PRICING, ...(pricing || {})}; return o?.category === 'research' ? p.researchTiers : p.tiers; };
+export const tiersFor = (pricing, o) => { const p = {...DEFAULT_PRICING, ...(pricing || {})}; return o?.category === 'strategy' ? p.strategyTiers : p.tiers; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const visibleOffers = site => (site.offers || []).filter(o => o.published !== false && o.name);
 
@@ -56,7 +56,7 @@ export function pricingSection(site) {
     return `<div class="pr-picker" data-base="${base}" data-tiers="${esc(JSON.stringify(tiers))}">
       <span>How many videos?</span><div class="pr-stepper"><button type="button" data-pr-step="-1" aria-label="Fewer">−</button><input type="number" min="1" max="200" value="2" inputmode="numeric" aria-label="Number of videos"><button type="button" data-pr-step="1" aria-label="More">+</button></div>
       <p class="pr-total" aria-live="polite">Total <b>${money(q.total)}</b> <small>${money(q.unit)} each${q.save ? ` · you save ${money(q.save)}` : ''}</small></p>
-      <small class="pr-tiers">${esc(tierText(tiers))}</small>${o.category !== 'research' && amount(p.channelPrice) !== null ? `<label class="pr-channel"><input type="checkbox" data-pr-channel data-price="${amount(p.channelPrice)}"><span>${esc(p.channelLabel)} <b>+${esc(p.channelPrice)}</b></span></label>` : ''}</div>`; };
+      <small class="pr-tiers">${esc(tierText(tiers))}</small>${o.category !== 'strategy' && amount(p.channelPrice) !== null ? `<label class="pr-channel"><input type="checkbox" data-pr-channel data-price="${amount(p.channelPrice)}"><span>${esc(p.channelLabel)} <b>+${esc(p.channelPrice)}</b></span></label>` : ''}</div>`; };
   const card = o => `<article class="pr-card${o.featured ? ' pr-featured' : ''}">
     ${o.badge ? `<span class="pr-badge">${esc(o.badge)}</span>` : ''}
     <h3>${esc(o.name)}</h3>${o.description ? `<p class="pr-desc">${esc(o.description)}</p>` : ''}
@@ -68,7 +68,7 @@ export function pricingSection(site) {
   </article>`;
   const steps = (p.steps || []).filter(Boolean);
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
-  const groups = [['youtube', p.tabYoutube, list.filter(o => o.category !== 'research')], ['research', p.tabResearch, list.filter(o => o.category === 'research')]].filter(g => g[2].length);
+  const groups = [['youtube', p.tabYoutube, list.filter(o => o.category !== 'strategy')], ['strategy', p.tabStrategy, list.filter(o => o.category === 'strategy')]].filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
   const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}</div>`).join('')}</div></div>`;
   return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;

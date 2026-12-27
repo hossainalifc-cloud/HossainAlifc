@@ -1,4 +1,4 @@
-import {amount, money, quoteFor, clampQty, tiersFor, DEFAULT_PRICING} from './pricing.js?v=20270107';
+import {amount, money, quoteFor, clampQty, tiersFor, DEFAULT_PRICING} from './pricing.js?v=20270108';
 /* Order page (/order?package=…). Packages: site.offers. Payment methods: site.extras.payMethods.
    Niches, add-ons and texts: site.orderForm (Admin -> Order Page). */
 export const DEFAULT_ORDER = {
@@ -54,7 +54,7 @@ export function cartFrom(query, stored, list) {
 }
 const channelAddon = (site, offer) => {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})};
-  return offer?.custom && offer.category !== 'research' && amount(p.channelPrice) !== null ? {name: p.channelLabel, priceLabel: p.channelPrice} : null;
+  return offer?.custom && offer.category !== 'strategy' && amount(p.channelPrice) !== null ? {name: p.channelLabel, priceLabel: p.channelPrice} : null;
 };
 const addonList = c => (c.addons || []).filter(a => a.enabled !== false && a.name);
 const query = () => (window.__route ? window.__route() : location).search;

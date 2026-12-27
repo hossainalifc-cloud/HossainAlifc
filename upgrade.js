@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270107';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270108';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -22,10 +22,11 @@ export function upgradeContent(raw) {
   }
   const ten = (c.offers || []).find(o => o.id === 'ten-videos');
   if (ten && !c.meta?.tenTarget) { ten.target ||= TEN_TARGET; c.meta = {...(c.meta || {}), tenTarget: 1}; }
-  /* Competitor Research packages are added once to an already saved list; deleting them later sticks */
-  if (c.offers?.length && !c.meta?.researchOffers) {
-    c.offers.push(...DEFAULT_OFFERS.filter(o => o.category === 'research' && !c.offers.some(x => x.id === o.id)).map(o => ({...o, features: [...o.features]})));
-    c.meta = {...(c.meta || {}), researchOffers: 1};
+  if (c.offers) c.offers = c.offers.filter(o => o.category !== 'research'); /* preview-only packages, replaced by Content Strategy */
+  /* Content Strategy packages are added once to an already saved list; deleting them later sticks */
+  if (c.offers?.length && !c.meta?.strategyOffers) {
+    c.offers.push(...DEFAULT_OFFERS.filter(o => o.category === 'strategy' && !c.offers.some(x => x.id === o.id)).map(o => ({...o, features: [...o.features]})));
+    c.meta = {...(c.meta || {}), strategyOffers: 1};
   }
   const e = c.extras;
   if (!e) return c;
