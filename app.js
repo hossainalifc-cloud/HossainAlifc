@@ -1,10 +1,10 @@
-import {pricingSection} from './pricing.js?v=20270103';
-import {orderPage,bindOrderPage} from './order.js?v=20270103';
+import {pricingSection} from './pricing.js?v=20270104';
+import {orderPage,bindOrderPage} from './order.js?v=20270104';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270103';
+import {DEFAULT_SITE} from './site-data.js?v=20270104';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
-import {upgradeContent} from './upgrade.js?v=20270103';
+import {upgradeContent} from './upgrade.js?v=20270104';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';
@@ -273,17 +273,19 @@ function applySeo(){
   if(page){document.title=page.title;for(const [sel,val] of [['meta[name="description"]',page.description],['meta[property="og:title"]',page.title],['meta[property="og:description"]',page.description]]){const m=document.querySelector(sel);if(m)m.content=val;}}
   const schema=document.querySelector('#site-schema');if(schema)schema.textContent=JSON.stringify(structuredData(site,location.pathname,SITE_ORIGIN));
 }
-/* Back button on every page. On the home page it returns to where you jumped from, or to the top. */
-const homeJumps=[];
-const isHome=()=>{const p=location.pathname;return p==='/'||p==='/index.html';};
-const backBtn=document.createElement('button');backBtn.type='button';backBtn.className='site-back';backBtn.hidden=true;document.body.appendChild(backBtn);
-function syncBack(){const c=site.backButton||{};backBtn.textContent='← '+(c.label||'Back');backBtn.hidden=c.enabled===false||(isHome()&&!homeJumps.length&&window.scrollY<600);}
-backBtn.addEventListener('click',()=>{
-  if(isHome()){window.scrollTo({top:homeJumps.pop()||0,behavior:'smooth'});return;}
+/* A small Back button above the heading of every inner page (never on the home page). */
+function syncBack(){
+  app.querySelector('.site-back')?.remove();
+  const c=site.backButton||{},p=location.pathname;
+  if(c.enabled===false||p==='/'||p==='/index.html')return;
+  const host=app.querySelector('.page-hero .container, .od-hero .container')||app.querySelector('.container')||app;
+  host.insertAdjacentHTML('afterbegin',`<button type="button" class="site-back">← ${esc(c.label||'Back')}</button>`);
+}
+app.addEventListener('click',e=>{
+  if(!e.target.closest('.site-back'))return;
   if(window.__back){window.__back();return;}
   if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.assign('/');
 });
-window.addEventListener('scroll',syncBack,{passive:true});
 async function route(){
   unmountTestimonials();unmountCredentials();
   const parts=location.pathname.split('/').filter(Boolean).map(decodeURIComponent);const path=parts[0]||'home';const param=parts[1]||'';
@@ -302,7 +304,7 @@ servicesDropdown.addEventListener('mouseleave',()=>{if(window.matchMedia('(hover
 servicesDropdown.addEventListener('focusin',()=>setServicesDropdown(true));
 servicesDropdown.addEventListener('focusout',e=>{if(!servicesDropdown.contains(e.relatedTarget))setServicesDropdown(false);});
 document.addEventListener('click',e=>{if(!e.target.closest('#services-dropdown')){if(servicesDropdown.contains(document.activeElement))document.activeElement.blur();setServicesDropdown(false);}const q=e.target.closest('.faq-question');if(q){const it=q.closest('.faq-item');q.setAttribute('aria-expanded',String(it.classList.toggle('open')));}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;if(location.pathname!=='/'&&location.pathname!=='/index.html')return;const el=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(2)));if(!el)return;e.preventDefault();homeJumps.push(window.scrollY);history.replaceState(null,'',a.getAttribute('href'));el.scrollIntoView({behavior:'smooth',block:'start'});});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;if(location.pathname!=='/'&&location.pathname!=='/index.html')return;const el=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(2)));if(!el)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));el.scrollIntoView({behavior:'smooth',block:'start'});});
 window.addEventListener('popstate',route);window.addEventListener('scroll',()=>$('#site-header').classList.toggle('scrolled',window.scrollY>35));
 $('#app-main').addEventListener('click',e=>{const play=e.target.closest('[data-youtube-play]');if(play){e.preventDefault();openYouTubeModal(play.dataset.youtubePlay,play.dataset.videoTitle||'Client Video Review');return;}const f=e.target.closest('[data-filter]');if(f){const val=f.dataset.filter;markFilter(f);const g=document.getElementById('portfolio-grid');if(g){resetGridFilter(g,val);if(site.extras.filterStyle.animate!==false)[...g.children].forEach((card,i)=>card.animate([{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:450,delay:Math.min(i,8)*70,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}));}}});
 

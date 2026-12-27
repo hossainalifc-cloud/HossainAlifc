@@ -301,7 +301,7 @@ button.fx-tip.open:after{animation:shine .8s ease}
   .section-head,.fx-head{margin-bottom:22px!important}
   #app-main .section-head h2,#app-main .fx-head h2{font-size:25px;line-height:1.2;margin-bottom:8px}
   #app-main .section-head p,#app-main .fx-head p{font-size:14px;line-height:1.55}
-  .page-hero{padding-block:30px 26px!important}
+  .page-hero{padding-block:84px 26px!important}
   #app-main .page-hero h1{font-size:28px;line-height:1.15}
 
   /* hero */
