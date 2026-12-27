@@ -1,5 +1,6 @@
+import {amount, money, quoteFor, clampQty, DEFAULT_PRICING} from './pricing.js?v=20270102';
 /* Order page (/order?package=…). Packages: site.offers. Payment methods: site.extras.payMethods.
-   Niches, add-ons and texts: site.orderForm (Admin -> Order Page). No imports. */
+   Niches, add-ons and texts: site.orderForm (Admin -> Order Page). */
 export const DEFAULT_ORDER = {
   title: 'Almost there — rank your channel',
   intro: 'Fill in your details, choose how you want to pay and send your order. No channel password is needed.',
@@ -13,14 +14,14 @@ export const DEFAULT_ORDER = {
   niches: ['Vlogging', 'Lifestyle', 'Tech & Gadgets', 'Software & Apps', 'AI & Automation', 'Coding & Programming', 'Gaming', 'Mobile Gaming', 'Esports', 'Education', 'Online Courses', 'Language Learning', 'Science', 'History', 'Documentary', 'Facts & Curiosities', 'News & Politics', 'Business', 'Entrepreneurship', 'Finance', 'Investing', 'Crypto & Trading', 'Real Estate', 'Marketing', 'Make Money Online', 'E-commerce & Dropshipping', 'Career & Jobs', 'Motivation', 'Self Improvement', 'Productivity', 'Health', 'Fitness & Gym', 'Yoga & Meditation', 'Nutrition', 'Mental Health', 'Cooking & Recipes', 'Food Review', 'Travel', 'Beauty & Makeup', 'Skincare', 'Fashion', 'Hair & Grooming', 'Parenting & Family', 'Kids & Animation', 'Cartoons', 'Storytelling', 'True Crime', 'Horror & Mystery', 'Comedy', 'Pranks & Challenges', 'Entertainment', 'Movies & TV Review', 'Anime & Manga', 'Music', 'Dance', 'Art & Drawing', 'DIY & Crafts', 'Home & Interior', 'Gardening', 'Farming & Agriculture', 'Pets & Animals', 'Cars', 'Bikes', 'Sports', 'Cricket', 'Football', 'Fishing & Outdoors', 'ASMR', 'Relaxation & Sleep Music', 'Religion & Spirituality', 'Islamic Content', 'Books', 'Photography & Filmmaking', 'Video Editing', 'Graphic Design', 'Freelancing', 'Law', 'Medical', 'Engineering', 'Product Reviews', 'Unboxing', 'Shorts Channel', 'Faceless Channel', 'Podcast', 'Local Business', 'NGO & Social Cause', 'Other']
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-/* "$350" -> 350; anything that is not a plain amount ("Custom quote") -> null */
-export const amount = label => { const m = /^\s*\$\s*([\d,]+(?:\.\d{1,2})?)\s*$/.exec(String(label || '')); return m ? Number(m[1].replace(/,/g, '')) : null; };
-const money = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 2});
-export function totals(offer, qty, addons) {
+/* offers with "quantity discount" use the per-video tiers; the rest multiply their price */
+export function totals(offer, qty, addons, tiers) {
   const base = amount(offer.priceLabel), old = amount(offer.oldPrice);
   const extra = addons.reduce((t, a) => t + (amount(a.priceLabel) || 0), 0);
   const quote = addons.filter(a => amount(a.priceLabel) === null);
-  return {total: base === null ? null : base * qty + extra, save: base !== null && old > base ? (old - base) * qty : 0, quote};
+  const q = base !== null && offer.tiered ? quoteFor(base, qty, tiers) : null;
+  return {line: base === null ? null : q ? q.total : base * qty, total: base === null ? null : (q ? q.total : base * qty) + extra,
+    unit: q ? q.unit : base, save: q ? q.save : base !== null && old > base ? (old - base) * qty : 0, quote};
 }
 const config = site => ({...DEFAULT_ORDER, ...(site.orderForm || {})});
 const offers = site => (site.offers || []).filter(o => o.published !== false && o.name);
@@ -36,7 +37,7 @@ export function orderPage(site, packageId) {
     <div class="form-card"><h2>Your package</h2>
       ${field('Package', `<select name="package">${list.map(o => `<option value="${esc(o.id)}"${o === chosen ? ' selected' : ''}>${esc(o.name)} — ${esc(o.priceLabel)}</option>`).join('')}</select>`, true)}
       <ul class="od-features" id="od-features"></ul>
-      <div class="od-qty"><span>Quantity</span><button type="button" data-qty="-1" aria-label="Fewer">−</button><output id="od-qty">1</output><button type="button" data-qty="1" aria-label="More">+</button></div>
+      <div class="od-qty"><span id="od-qty-label">Quantity</span><button type="button" data-qty="-1" aria-label="Fewer">−</button><input id="od-qty" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="Quantity"><button type="button" data-qty="1" aria-label="More">+</button></div>
       ${addons.length ? `<h3>Frequently added</h3>${addons.map((a, i) => `<div class="od-addon"><div><b>${esc(a.name)}</b><small>${esc(a.description)}</small><span>${esc(a.priceLabel)}${a.oldPrice ? ` <s>${esc(a.oldPrice)}</s>` : ''}</span></div><button type="button" data-addon="${i}" aria-pressed="false">+ Add</button></div>`).join('')}` : ''}
     </div>
     <div class="form-card"><h2>Your details</h2><div class="form-grid">
@@ -61,30 +62,32 @@ export function bindOrderPage(site, submitLead) {
   const form = document.getElementById('order-form');
   if (!form) return;
   const c = config(site), list = offers(site), addons = (c.addons || []).filter(a => a.enabled !== false && a.name), picked = new Set();
-  let qty = 1;
+  let qty = clampQty(new URLSearchParams((window.__route ? window.__route() : location).search).get('qty') || 1);
+  const tiers = site.pricing?.tiers || DEFAULT_PRICING.tiers;
   const $ = s => form.querySelector(s);
   const current = () => list.find(o => o.id === form.elements.package.value) || list[0];
   const chosenAddons = () => [...picked].map(i => addons[i]);
   const draw = () => {
-    const o = current(), t = totals(o, qty, chosenAddons()), row = (a, b) => `<div class="od-row"><span>${a}</span><b>${b}</b></div>`;
-    $('#od-qty').textContent = qty;
+    const o = current(), t = totals(o, qty, chosenAddons(), tiers), row = (a, b) => `<div class="od-row"><span>${a}</span><b>${b}</b></div>`;
+    $('#od-qty').value = qty;
+    $('#od-qty-label').textContent = o.tiered ? 'Number of videos' : 'Quantity';
     $('#od-features').innerHTML = (o.features || []).map(f => `<li>${esc(f)}</li>`).join('');
-    $('#od-summary').innerHTML = row(`${esc(o.name)} × ${qty}`, amount(o.priceLabel) === null ? esc(o.priceLabel) : money(amount(o.priceLabel) * qty))
+    $('#od-summary').innerHTML = row(`${esc(o.name)} × ${qty}${o.tiered && t.unit !== null ? ` <small>(${money(t.unit)} each)</small>` : ''}`, t.line === null ? esc(o.priceLabel) : money(t.line))
       + chosenAddons().map(a => row(esc(a.name), esc(a.priceLabel))).join('')
       + `<div class="od-total"><span>Total</span><strong>${t.total === null ? esc(o.priceLabel) : money(t.total)}</strong></div>`
       + (t.save ? `<p class="od-save">You save ${money(t.save)}</p>` : '')
       + (t.total !== null && t.quote.length ? '<p class="od-hint">Add-ons priced on request are not in this total.</p>' : '')
       + (o.target ? `<p class="od-hint">${esc(o.target)}</p>` : '');
   };
-  form.addEventListener('change', e => { if (e.target.name === 'package') draw(); });
+  form.addEventListener('change', e => { if (e.target.name === 'package') draw(); if (e.target.id === 'od-qty') { qty = clampQty(e.target.value); draw(); } });
   form.addEventListener('click', e => {
     const q = e.target.closest('[data-qty]'), a = e.target.closest('[data-addon]');
-    if (q) { qty = Math.min(20, Math.max(1, qty + Number(q.dataset.qty))); draw(); }
+    if (q) { qty = clampQty(qty + Number(q.dataset.qty)); draw(); }
     if (a) { const i = Number(a.dataset.addon), on = !picked.has(i); on ? picked.add(i) : picked.delete(i); a.setAttribute('aria-pressed', String(on)); a.textContent = on ? '✓ Added' : '+ Add'; draw(); }
   });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const f = new FormData(form), o = current(), t = totals(o, qty, chosenAddons()), msg = $('#od-message'), btn = $('.od-submit');
+    const f = new FormData(form), o = current(), t = totals(o, qty, chosenAddons(), tiers), msg = $('#od-message'), btn = $('.od-submit');
     const total = t.total === null ? o.priceLabel : money(t.total), method = methods(site).find(m => m.name === f.get('pay'));
     const details = [`[ORDER] ${o.name} × ${qty}`, `Total: ${total}`, chosenAddons().length ? 'Add-ons: ' + chosenAddons().map(a => `${a.name} (${a.priceLabel})`).join(', ') : '',
       `Phone/WhatsApp: ${f.get('phone')}`, `Channel: ${f.get('channel')}`, `Niche: ${f.get('niche') || '-'}`, method ? `Payment method: ${method.name}` : '', f.get('note') ? `Note: ${f.get('note')}` : ''].filter(Boolean).join('\n').slice(0, 3000);

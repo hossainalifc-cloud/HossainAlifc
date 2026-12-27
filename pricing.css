@@ -1,5 +1,5 @@
-.pr-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:stretch}
-.pr-card{position:relative;display:flex;flex-direction:column;flex:1 1 300px;max-width:370px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;color:var(--text);text-align:left;transition:border-color .2s,transform .2s,box-shadow .2s}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:stretch}
+.pr-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;color:var(--text);text-align:left;transition:border-color .2s,transform .2s,box-shadow .2s}
 .pr-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
 .pr-featured{border:2px solid var(--accent);box-shadow:var(--shadow)}
 .pr-badge{position:absolute;top:-12px;left:22px;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
@@ -11,11 +11,11 @@
 .pr-price small{color:var(--muted);font-size:13px}
 .pr-card ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px;font-size:14px}
 .pr-card li{position:relative;padding-left:26px;line-height:1.45}
-.pr-card li::before{content:"✓";position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font-size:11px;display:grid;place-items:center}
+.pr-card li::before{content:"✓";position:absolute;left:0;top:0;color:#19a85b;font-weight:900}
 .pr-target{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--card2);color:var(--muted);font-size:12.5px;line-height:1.5}
-.pr-cta{margin-top:auto;justify-content:center;text-align:center;width:100%}
+.pr-cta{margin-top:auto;justify-content:center;text-align:center;width:100%;border-radius:12px}
 .pr-note{max-width:720px;margin:24px auto 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
-@media(max-width:600px){.pr-grid{gap:16px}.pr-card{flex-basis:100%;padding:20px 18px}.pr-price{margin:12px 0;padding-bottom:12px}.pr-price strong{font-size:28px}.pr-card ul{gap:6px;font-size:13.5px}}
+@media(max-width:600px){.pr-grid{gap:16px}.pr-card{padding:20px 18px}.pr-price{margin:12px 0;padding-bottom:12px}.pr-price strong{font-size:28px}.pr-card ul{gap:6px;font-size:13.5px}}
 
 /* ---------- order page ---------- */
 .od-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -47,3 +47,17 @@
 #od-message{margin-top:12px;font-size:14px}
 @media(max-width:860px){.od-grid{grid-template-columns:minmax(0,1fr)}.od-summary{position:static}}
 .od .form-card{width:100%;max-width:none;margin:0;min-width:0}
+
+.pr-picker{display:grid;gap:8px;margin:0 0 18px;padding:12px;border:1px dashed var(--line);border-radius:12px;font-size:13px}
+.pr-stepper{display:flex;gap:8px}
+.pr-stepper button{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:20px;cursor:pointer}
+.pr-stepper input,.od-qty input{width:100%;min-width:0;text-align:center;font:700 17px inherit;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text)}
+.od-qty input{width:76px;height:36px}
+.pr-total{margin:0}.pr-total b{font-size:22px;color:var(--accent)}.pr-total small{display:block;color:var(--muted)}
+.pr-tiers{color:var(--muted)}
+.pr-steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.pr-steps li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.5}
+.pr-steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px}
+.pr-steps.wait li{opacity:0;transform:translateY(12px)}
+.pr-steps.wait.go li{opacity:1;transform:none;transition:opacity .45s,transform .45s;transition-delay:calc(var(--i)*.55s)}
+@media(prefers-reduced-motion:reduce){.pr-steps.wait li{opacity:1;transform:none;transition:none}}

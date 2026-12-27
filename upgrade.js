@@ -9,6 +9,10 @@ export function upgradeContent(raw) {
   upgradeTestimonials(c);
   /* The homepage "Certified" panel used to point at /about#credentials (a section that does not exist); send it to the Certifications & Experience section */
   (c.home?.stats || []).forEach(st => { if (st && st.linkUrl === '/about#credentials') st.linkUrl = '/#home-credentials'; });
+  /* The first five example packages are replaced by the current ones, unless they were edited */
+  const OLD = 'single-video:$40,ten-videos:$350,channel-audit:Custom quote,channel-seo:Custom quote,growth:Custom quote';
+  if (Array.isArray(c.offers) && c.offers.map(o => o.id + ':' + o.priceLabel).join() === OLD) delete c.offers;
+  if (c.pricing && c.pricing.title === 'YouTube SEO & Marketing Packages') delete c.pricing;
   const e = c.extras;
   if (!e) return c;
   /* v3.0: the Certifications & Experience section appears right after Testimonials on sites that saved an older order */

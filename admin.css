@@ -325,3 +325,8 @@
 .quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .quick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;cursor:pointer;color:inherit}
 .quick:hover{border-color:var(--blue)}.quick i{font-style:normal;font-size:22px;color:var(--blue)}
+
+/* one line per item, nothing folded */
+.admin-sidebar .side-group .side-label{font-size:12px;font-weight:800;color:#8a99ad;padding:10px 12px 4px;text-transform:none;letter-spacing:0}
+.admin-sidebar .side-link{padding:8px 12px;min-height:0;margin:0}
+.admin-sidebar .side-text{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}

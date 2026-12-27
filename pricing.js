@@ -1,38 +1,74 @@
 /* Pricing section (home page and Services page). Content: site.offers and site.pricing, edited in Admin -> Pricing & Offers. No imports. */
 export const DEFAULT_PRICING = {
+  version: 2,
   enabled: true,
-  eyebrow: 'Simple pricing',
-  title: 'YouTube SEO & Marketing Packages',
-  intro: 'Clear USD pricing. Pick the package that fits your channel, or ask for a custom quote.',
-  disclaimer: 'Any views, subscribers or ranking figures are estimates, not guarantees. Actual results vary with your content, niche, audience and channel history. Promotion uses organic methods only: no bots and no bought views or subscribers.'
+  eyebrow: '',
+  title: 'Simple pricing for YouTube growth',
+  intro: 'One-time payment in US dollars. No subscription.',
+  /* "videos=price per video" for custom and single-video orders; 10 videos = $350, the same as the bundle */
+  tiers: ['2=38', '5=36', '10=35'],
+  steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
+  disclaimer: 'View and subscriber numbers are targets, not guarantees. Results depend on your content, niche and audience. Organic methods only.'
 };
-const offer = (id, name, extra) => ({id, name, badge: '', priceLabel: 'Custom quote', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Request a quote', featured: false, published: true, ...extra});
+const offer = (id, name, extra) => ({id, name, badge: '', priceLabel: 'Custom quote', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, custom: false, tiered: false, ...extra});
 export const DEFAULT_OFFERS = [
-  offer('single-video', 'Single Video SEO & Marketing', {priceLabel: '$40', priceNote: 'per video', description: 'Get one video properly optimized and promoted.', ctaLabel: 'Order for $40',
-    features: ['Keyword research', 'Video SEO optimization', 'Title & description optimization', 'Custom thumbnail design', 'Organic promotion', 'Social media sharing'],
-    target: 'Target: about 2,500–3,000 views and 20–50 subscribers. These are potential results, not guaranteed. Actual results may vary.'}),
-  offer('ten-videos', '10 Videos SEO & Marketing Bundle', {priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Save $50', featured: true, description: 'The same complete work on ten videos at a lower price.', ctaLabel: 'Order the bundle',
-    features: ['Keyword research for 10 videos', 'SEO optimization on all 10', '10 custom thumbnails', 'Titles & descriptions optimized', 'Organic promotion', 'Social media marketing']}),
-  offer('channel-audit', 'Full Channel Audit', {description: 'Find out what is holding your channel back.',
-    features: ['Channel & content review', 'SEO and keyword gap check', 'Titles, descriptions & thumbnail review', 'Audience retention & click-through review', 'Written report with priority fixes']}),
-  offer('channel-seo', 'Channel SEO Optimization', {description: 'Set up your whole channel to be found in search.',
-    features: ['Channel keyword research', 'Channel description & keywords', 'Playlist structure', 'Titles & descriptions for key videos', 'Branding recommendations']}),
-  offer('growth', 'Complete Channel Growth Package', {badge: 'All-in-one', description: 'SEO, design and marketing handled together.',
-    features: ['Full channel audit', 'Channel SEO optimization', 'Keyword research & content plan', 'Custom thumbnail design', 'Title & description optimization', 'Organic promotion', 'Social media marketing']})
+  offer('single-video', 'Single Video Boost', {priceLabel: '$40', priceNote: 'per video', tiered: true, description: 'SEO, thumbnail and organic promotion for one video.',
+    features: ['Keyword research', 'SEO title, description and tags', 'One custom thumbnail', 'Playlist, end screen and card suggestions', 'Organic social media promotion', 'Target: 2,500–3,000 views and 20–50 subscribers']}),
+  offer('ten-videos', '10 Video Growth Bundle', {priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Best value', featured: true, description: 'Consistent optimization across ten videos. Save $50.',
+    features: ['Everything in Single Video Boost, for 10 videos', 'One keyword plan across your videos', 'Playlist organization', 'Summary report after delivery']}),
+  offer('channel-audit', 'Channel Audit & Optimization', {priceLabel: '$120', priceNote: 'per channel', description: 'Find what is holding your channel back, then fix the setup.',
+    features: ['Full channel audit', 'Competitor and keyword research', 'Channel name, description and keyword optimization', 'Homepage and playlist structure', 'Branding and thumbnail review', 'Written action plan']}),
+  offer('custom-order', 'Custom Order', {priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Order as many videos as you want. The more you order, the less each one costs.',
+    features: ['Everything in Single Video Boost, for each video', 'Choose any number of videos', 'Discount applied automatically']})
 ];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const visibleOffers = site => (site.offers || []).filter(o => o.published !== false && o.name);
 
+/* "$350" -> 350; anything that is not a plain amount ("Custom quote") -> null */
+export const amount = label => { const m = /^\s*\$\s*([\d,]+(?:\.\d{1,2})?)\s*$/.exec(String(label || '')); return m ? Number(m[1].replace(/,/g, '')) : null; };
+export const money = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 2});
+export const tierList = tiers => (tiers || []).map(t => String(t).split('=').map(x => Number(String(x).replace(/[$\s]/g, '')))).filter(([n, p]) => n > 1 && p > 0).sort((a, b) => a[0] - b[0]);
+/* price of one video when ordering qty of them */
+export const unitPrice = (base, qty, tiers) => tierList(tiers).reduce((u, [n, p]) => qty >= n ? Math.min(u, p) : u, base);
+export const clampQty = n => Math.min(200, Math.max(1, Math.round(Number(n)) || 1));
+const tierText = tiers => tierList(tiers).map(([n, p]) => `${n}+ videos: ${money(p)} each`).join(' · ');
+export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, tiers); return {unit, total: unit * qty, save: (base - unit) * qty}; }
+
 export function pricingSection(site) {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, list = visibleOffers(site);
   if (p.enabled === false || !list.length) return '';
+  const picker = o => { const base = amount(o.priceLabel); if (!o.custom || base === null) return '';
+    const q = quoteFor(base, 2, p.tiers);
+    return `<div class="pr-picker" data-base="${base}" data-tiers="${esc(JSON.stringify(p.tiers))}">
+      <span>How many videos?</span><div class="pr-stepper"><button type="button" data-pr-step="-1" aria-label="Fewer">−</button><input type="number" min="1" max="200" value="2" inputmode="numeric" aria-label="Number of videos"><button type="button" data-pr-step="1" aria-label="More">+</button></div>
+      <p class="pr-total" aria-live="polite">Total <b>${money(q.total)}</b> <small>${money(q.unit)} each${q.save ? ` · you save ${money(q.save)}` : ''}</small></p>
+      <small class="pr-tiers">${esc(tierText(p.tiers))}</small></div>`; };
   const card = o => `<article class="pr-card${o.featured ? ' pr-featured' : ''}">
     ${o.badge ? `<span class="pr-badge">${esc(o.badge)}</span>` : ''}
     <h3>${esc(o.name)}</h3>${o.description ? `<p class="pr-desc">${esc(o.description)}</p>` : ''}
     <div class="pr-price">${o.oldPrice ? `<s>${esc(o.oldPrice)}</s> ` : ''}<strong>${esc(o.priceLabel)}</strong>${o.priceNote ? `<small>${esc(o.priceNote)}</small>` : ''}</div>
+    ${picker(o)}
     <ul>${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
     ${o.target ? `<p class="pr-target">${esc(o.target)}</p>` : ''}
-    <a class="btn pr-cta" href="/order?package=${encodeURIComponent(o.id)}">${esc(o.ctaLabel || 'Get started')} →</a>
+    <a class="btn pr-cta" href="/order?package=${encodeURIComponent(o.id)}${o.custom ? '&qty=2' : ''}">${esc(o.ctaLabel || 'Choose this plan')}</a>
   </article>`;
-  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head"><span class="eyebrow">${esc(p.eyebrow)}</span><h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div><div class="pr-grid">${list.map(card).join('')}</div>${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
+  const steps = (p.steps || []).filter(Boolean);
+  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div><div class="pr-grid">${list.map(card).join('')}</div>${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
+}
+
+/* The quantity picker on the custom card, and the steps appearing one after another. */
+if (typeof document !== 'undefined') {
+  const redraw = (box, qty) => {
+    const n = clampQty(qty), q = quoteFor(Number(box.dataset.base), n, JSON.parse(box.dataset.tiers));
+    box.querySelector('.pr-total').innerHTML = `Total <b>${money(q.total)}</b> <small>${money(q.unit)} each${q.save ? ` · you save ${money(q.save)}` : ''}</small>`;
+    const link = box.closest('.pr-card').querySelector('.pr-cta');
+    link.setAttribute('href', link.getAttribute('href').replace(/qty=\d+/, 'qty=' + n));
+    return n;
+  };
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
+  document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box) redraw(box, e.target.value); });
+  document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (box) e.target.value = redraw(box, e.target.value); });
+  const seen = 'IntersectionObserver' in window && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('go'); seen.unobserve(x.target); } }), {threshold: .3});
+  const watch = () => document.querySelectorAll('.pr-steps:not([data-w])').forEach(el => { el.dataset.w = '1'; if (seen) { el.classList.add('wait'); seen.observe(el); } });
+  new MutationObserver(watch).observe(document.documentElement, {childList: true, subtree: true});
 }

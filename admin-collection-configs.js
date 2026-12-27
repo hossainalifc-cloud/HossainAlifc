@@ -91,7 +91,7 @@ export function collectionConfigs() {
     editHint: 'Type the price exactly as visitors should see it, e.g. $40 or Custom quote.', previewLabel: 'Offer card',
     live: x => x.published !== false, subline: x => [x.priceLabel, x.featured ? 'highlighted' : '', x.published === false ? 'hidden' : ''].filter(Boolean).join(' · '),
     badge: () => '$',
-    blank: () => ({id: '', name: '', badge: '', priceLabel: '', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Get started', featured: false, published: true}),
+    blank: () => ({id: '', name: '', badge: '', priceLabel: '', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, tiered: false, custom: false}),
     fields: () => [
       {k: 'name', label: 'Offer name', kind: 'text', req: true, max: 80},
       {k: 'id', label: 'Short ID', kind: 'slug', hint: 'Filled in for you from the name.'},
@@ -104,6 +104,8 @@ export function collectionConfigs() {
       {k: 'target', label: 'Possible results note (optional) — say it is not guaranteed', kind: 'area', rows: 3, max: 260},
       {k: 'ctaLabel', label: 'Button text', kind: 'text', max: 40},
       {k: 'featured', label: 'Highlight this card', kind: 'check', def: false},
+      {k: 'tiered', label: 'Quantity discount applies (price is per video)', kind: 'check', def: false},
+      {k: 'custom', label: 'Show a “how many videos” picker on the card', kind: 'check', def: false},
       {k: 'published', label: 'Show on the website — untick to hide without deleting', kind: 'check'}
     ],
     preview: (w, s, esc) => !w.name ? '' : `<div class="cl-pv-card"><span class="cl-pv-kick">${esc(w.badge || 'Package')}</span><h3>${esc(w.name)}</h3><p><s>${esc(w.oldPrice || '')}</s> <b>${esc(w.priceLabel || '')}</b> ${esc(w.priceNote || '')}</p><p>${esc(w.description || '')}</p><ul>${(w.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`
