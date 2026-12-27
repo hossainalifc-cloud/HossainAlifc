@@ -171,7 +171,7 @@ export function createCollectionEditor(ctx, cfg) {
     try {
       await persist();
       const fresh = find(d.id) || d;
-      const t = cfg.tabs?.find(x => x.test(fresh)); if (t) { ui.tab = t.id; if (t.filter && ui.filter && !t.filter.test(fresh, ui.filter)) ui.filter = ''; }
+      const t = tabsOf()?.find(x => x.test(fresh)); if (t) { ui.tab = t.id; if (t.filter && ui.filter && !t.filter.test(fresh, ui.filter)) ui.filter = ''; }
       ui.busy = false; ui.dirty = false; ui.isNew = false; ui.open[ui.tab] = d.id; ui.work = clone(fresh);
       refreshHead(); drawRows(); drawEditor(); drawSummary();
       if (what === 'publish') { try { await ctx.publishLive(); showMsg('Saved and published — it is live on your website now.', true); } catch (er) { showMsg('Saved to your draft, but publishing failed. Press Publish at the top right.'); } }
