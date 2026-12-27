@@ -16,6 +16,11 @@ export function upgradeContent(raw) {
     const at = e.homeOrder.indexOf('home-testimonials');
     e.homeOrder.splice(at >= 0 ? at + 1 : e.homeOrder.length, 0, 'home-credentials');
   }
+  /* Binance is added once to sites that saved their payment methods earlier; deleting it later sticks. */
+  if (Array.isArray(e.payMethods) && !e.binanceAdded) {
+    if (!e.payMethods.some(m => /binance/i.test(m.name || ''))) e.payMethods.push({name:'Binance', type:'Crypto (Binance Pay / USDT)', account:'', instructions:'', link:'', logoUrl:'', color:'#f0b90b', enabled:true});
+    e.binanceAdded = true;
+  }
   /* Pricing section goes right after Services on sites that saved an older order */
   if (Array.isArray(e.homeOrder) && !e.homeOrder.includes('home-pricing')) {
     const at = e.homeOrder.indexOf('home-services');

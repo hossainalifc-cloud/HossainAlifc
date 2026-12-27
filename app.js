@@ -1,9 +1,10 @@
-import {pricingSection,visibleOffers} from './pricing.js?v=20261231';
-import {pageSeo,structuredData} from './seo-pages.js?v=20261230';
+import {pricingSection} from './pricing.js?v=20270101';
+import {orderPage,bindOrderPage} from './order.js?v=20270101';
+import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20261231';
+import {DEFAULT_SITE} from './site-data.js?v=20270101';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
-import {upgradeContent} from './upgrade.js?v=20261231';
+import {upgradeContent} from './upgrade.js?v=20270101';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';
@@ -220,15 +221,12 @@ function renderHire(){
   const paymentReady=Boolean(p.enabled&&checkout);const payoneerEmail=String(p.payoneerEmail||'').trim();const payoneerEmailVisible=Boolean(p.showPayoneerEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payoneerEmail));
   app.innerHTML=`${pageHero(c.hirePageCrumb||site.nav.hire||'Hire Me',c.hirePageTitle||'Let’s discuss working together',c.hirePageIntro||'Share your project details and the service you need.')}<section class="page-content"><div class="container hire-simple"><div class="form-card hire-form-card"><h2>${esc(c.hireFormTitle||'Start a project inquiry')}</h2><p class="hire-sub">${esc(c.hirePageIntro||'Tell me what you need help with and I will reply with the next steps.')}</p><form id="hire-form"><div class="form-grid"><div class="field"><label>${esc(c.contactNameLabel||'Your name *')}</label><input name="name" required maxlength="100"></div><div class="field"><label>${esc(c.contactEmailLabel||'Email address *')}</label><input name="email" type="email" required></div><div class="field full"><label>${esc(c.contactServiceLabel||'Service required')}</label><select name="service" required><option value="">${esc(c.contactServicePrompt||'Choose a service')}</option>${site.services.filter(s=>s.published!==false).map(s=>`<option>${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>${esc(c.contactBudgetLabel||'Budget range')}</label><select name="budget"><option value="Not specified">${esc(c.contactBudgetPrompt||'Select (optional)')}</option>${(site.contact.budgetOptions||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div class="field full"><label>${esc(c.contactDetailsLabel||'Project details *')}</label><textarea name="details" required maxlength="3000" placeholder="${esc(c.contactDetailsPlaceholder||'Tell me about your channel, goals, and current challenges…')}"></textarea></div></div><p id="hire-message" aria-live="polite"></p><button class="btn btn-red" type="submit">${esc(c.hireSubmitButton||'Send Hire Request')} →</button></form></div>${paymentsSection(site)}</div></section>`;
   bindPayments();
-  choosePackage();
   $('#hire-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),msg=$('#hire-message');try{const result=await submitLead({name:f.get('name'),email:f.get('email'),service:f.get('service'),budget:f.get('budget'),details:`[HIRE REQUEST]\n${f.get('details')}${document.querySelector('.pay-card.on')?`\n\nPreferred payment method: ${document.querySelector('.pay-card.on').dataset.name}`:''}`});msg.className='form-success';msg.textContent=result.local?(c.contactPreviewSaved||'Preview mode: this request is saved in this browser only. Connect Supabase to receive live inquiries.'):(c.hireSuccess||'Thank you. Your hire request has been received.');form.reset();document.querySelector('.pay-card.on')?.classList.remove('on');}catch(err){msg.className='form-error';msg.textContent=err.message;}});
 }
-/* Arriving from a pricing card (/hire?package=…): fill the form with that package. */
-function choosePackage(){
-  const o=visibleOffers(site).find(x=>x.id===new URLSearchParams(location.search).get('package')),form=$('#hire-form');if(!o||!form)return;
-  const label=`${o.name} (${o.priceLabel})`,sel=form.querySelector('select[name="service"]'),box=form.querySelector('textarea[name="details"]');
-  if(sel){sel.add(new Option(label,label));sel.value=label;}
-  if(box)box.value=`I am interested in: ${label}\nMy channel link: `;
+function renderOrder(){
+  navState('');const o=site.orderForm||{};
+  app.innerHTML=`${pageHero('Order',o.title||'Complete your order',o.intro||'')}${orderPage(site,new URLSearchParams(location.search).get('package'))}`;
+  bindOrderPage(site,submitLead);
 }
 function renderContact(){
   navState('contact');const c=site.copy||DEFAULT_SITE.copy;
@@ -279,7 +277,7 @@ async function route(){
   unmountTestimonials();unmountCredentials();
   const parts=location.pathname.split('/').filter(Boolean).map(decodeURIComponent);const path=parts[0]||'home';const param=parts[1]||'';
   document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));$('#main-nav').classList.remove('open');$('#mobile-menu-toggle').setAttribute('aria-expanded','false');
-  if(path==='home'||!path)renderHome();else if(path==='about')renderAbout();else if(path==='services'&&param)renderServiceDetail(param,parts[2]||'');else if(path==='services')renderServices();else if(path==='portfolio'&&param)renderProjectDetail(param);else if(path==='portfolio')renderPortfolio();else if(path==='testimonials')await renderTestimonials();else if(path==='courses'&&param)renderCourses(param);else if(path==='courses')renderCourses();else if(path==='pages'&&param)renderCustomPage(param);else if(path==='blog'&&param)renderArticle(param);else if(path==='blog')renderBlog();else if(path==='contact')renderContact();else if(path==='hire')renderHire();else if(path==='consultation')await renderBooking();else if(path==='privacy'||path==='terms')renderLegal(path);else renderHome();
+  if(path==='home'||!path)renderHome();else if(path==='about')renderAbout();else if(path==='services'&&param)renderServiceDetail(param,parts[2]||'');else if(path==='services')renderServices();else if(path==='portfolio'&&param)renderProjectDetail(param);else if(path==='portfolio')renderPortfolio();else if(path==='testimonials')await renderTestimonials();else if(path==='courses'&&param)renderCourses(param);else if(path==='courses')renderCourses();else if(path==='pages'&&param)renderCustomPage(param);else if(path==='blog'&&param)renderArticle(param);else if(path==='blog')renderBlog();else if(path==='contact')renderContact();else if(path==='hire')renderHire();else if(path==='order')renderOrder();else if(path==='consultation')await renderBooking();else if(path==='privacy'||path==='terms')renderLegal(path);else renderHome();
   setBrand();ensureLegacyLinks();if(path==='courses')navState('courses');document.querySelectorAll('[data-custom-page]').forEach(a=>a.classList.toggle('active',path==='pages'&&a.dataset.customPage===param));initMotion();if(path==='home'||!path){document.title=site.seo?.title||`${site.brand.name} | YouTube SEO`;const m=document.querySelector('meta[name="description"]');if(m)m.content=site.seo?.description||'';const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=document.title;const ogDesc=document.querySelector('meta[property="og:description"]');if(ogDesc)ogDesc.content=site.seo?.description||'';}const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=SITE_ORIGIN+window.location.pathname;const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.content=SITE_ORIGIN+window.location.pathname;if(location.hash){const anchor=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(anchor)setTimeout(()=>anchor.scrollIntoView({behavior:'smooth',block:'start'}),60);else window.scrollTo({top:0,behavior:'smooth'});}else window.scrollTo({top:0,behavior:'smooth'});
   applySeo();
 }

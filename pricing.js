@@ -32,7 +32,7 @@ export function pricingSection(site) {
     <div class="pr-price">${o.oldPrice ? `<s>${esc(o.oldPrice)}</s> ` : ''}<strong>${esc(o.priceLabel)}</strong>${o.priceNote ? `<small>${esc(o.priceNote)}</small>` : ''}</div>
     <ul>${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
     ${o.target ? `<p class="pr-target">${esc(o.target)}</p>` : ''}
-    <a class="btn pr-cta" href="/hire?package=${encodeURIComponent(o.id)}">${esc(o.ctaLabel || 'Get started')} →</a>
+    <a class="btn pr-cta" href="/order?package=${encodeURIComponent(o.id)}">${esc(o.ctaLabel || 'Get started')} →</a>
   </article>`;
   return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head"><span class="eyebrow">${esc(p.eyebrow)}</span><h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div><div class="pr-grid">${list.map(card).join('')}</div>${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }

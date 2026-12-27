@@ -1,7 +1,9 @@
-import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20261231';
+import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270101';
+import {DEFAULT_ORDER} from './order.js?v=20270101';
 export const DEFAULT_SITE = {
   offers: DEFAULT_OFFERS,
   pricing: DEFAULT_PRICING,
+  orderForm: DEFAULT_ORDER,
   brand: {
     name: "Hossain Ali",
     tagline: "Digital Marketing Expert",
@@ -305,7 +307,9 @@ export const DEFAULT_SITE = {
       {name:"bKash", type:"Mobile banking", account:"", instructions:"", link:"", logoUrl:"", color:"#e2136e", enabled:true},
       {name:"Nagad", type:"Mobile banking", account:"", instructions:"", link:"", logoUrl:"", color:"#f7941d", enabled:true},
       {name:"PayPal", type:"International", account:"", instructions:"", link:"", logoUrl:"", color:"#0a74e6", enabled:true},
-      {name:"Payoneer", type:"International", account:"", instructions:"", link:"", logoUrl:"", color:"#ff4800", enabled:true}],
+      {name:"Payoneer", type:"International", account:"", instructions:"", link:"", logoUrl:"", color:"#ff4800", enabled:true},
+      {name:"Binance", type:"Crypto (Binance Pay / USDT)", account:"", instructions:"", link:"", logoUrl:"", color:"#f0b90b", enabled:true}],
+    binanceAdded: true,
     tools: {enabled:true, title:"Tools I use", speed:40, items:[{"name": "Photoshop", "note": "Thumbnail design and photo editing", "iconUrl": ""},{"name": "Illustrator", "note": "Logos, banners and vector graphics", "iconUrl": ""},{"name": "Canva", "note": "Quick thumbnails and social posts", "iconUrl": ""},{"name": "CapCut", "note": "Shorts and short-form video editing", "iconUrl": ""},{"name": "Excel", "note": "Keyword and performance sheets", "iconUrl": ""},{"name": "Google Sheets", "note": "Content calendar and shared reports", "iconUrl": ""},{"name": "VidIQ", "note": "Keyword research and SEO scoring", "iconUrl": ""},{"name": "TubeBuddy", "note": "Tag research and video optimization", "iconUrl": ""},{"name": "YouTube Studio", "note": "Analytics, CTR and audience retention", "iconUrl": ""},{"name": "Google Analytics", "note": "Traffic and referral tracking", "iconUrl": ""},{"name": "Google Trends", "note": "Spotting rising search topics", "iconUrl": ""},{"name": "Premiere Pro", "note": "Long-form video editing", "iconUrl": ""},{"name": "After Effects", "note": "Motion graphics and animation", "iconUrl": ""}]},
     howItWorks: {enabled:true, eyebrow:"How I work", title:"Simple, clear, measurable.", intro:"No guesswork. Every step is tied to your analytics.", steps:[
       {title:"Audit", text:"Deep look at your channel, niche and competitors to find the real gaps."},

@@ -8,6 +8,7 @@ export const PAGE_SEO = {
   blog: ['Blog', 'YouTube SEO Tips & Blog', 'Practical YouTube SEO and channel growth tips from {name}.'],
   contact: ['Contact', 'Contact {name}', 'Send {name} a message about YouTube SEO, channel growth or digital marketing.'],
   hire: ['Hire Me', 'Hire a YouTube SEO Specialist', 'Hire {name} for YouTube SEO, channel management and organic growth.'],
+  order: ['Order', 'Order your YouTube SEO package', 'Send your YouTube SEO and marketing order to {name}.'],
   consultation: ['Consultation', 'Book a YouTube SEO Consultation', 'Choose a date and time to talk with {name} about your YouTube channel.'],
   privacy: ['Privacy Policy', 'Privacy Policy', 'How this website handles your information.'],
   terms: ['Terms', 'Terms & Conditions', 'Terms for using this website and its services.']
