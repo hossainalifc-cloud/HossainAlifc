@@ -10,6 +10,7 @@ export const DEFAULT_PRICING = {
   /* Content Strategy has its own tab and its own quantity discount */
   tabYoutube: 'YouTube SEO',
   tabStrategy: 'Content Strategy',
+  tabThird: '',
   strategyTiers: ['2=38', '5=36', '6=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
   channelLabel: 'Channel edit + videos: add channel optimization',
@@ -34,6 +35,10 @@ export const DEFAULT_OFFERS = [
   offer('strategy-custom', 'Custom Content Strategy', {category: 'strategy', priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Plan as many videos as you want. The more you order, the less each one costs.',
     features: ['Everything in Single Video Content Strategy, for each video', 'Choose any number of videos', 'Discount applied automatically']})
 ];
+/* The tabs of the pricing section. A third one appears once it is given a name in Admin. */
+export const pricingTabs = pricing => { const p = {...DEFAULT_PRICING, ...(pricing || {})};
+  return [['youtube', p.tabYoutube], ['strategy', p.tabStrategy], ...(String(p.tabThird || '').trim() ? [['third', p.tabThird]] : [])]; };
+export const tabOf = (o, pricing) => pricingTabs(pricing).some(([id]) => id === o.category) ? o.category : 'youtube';
 export const tiersFor = (pricing, o) => { const p = {...DEFAULT_PRICING, ...(pricing || {})}; return o?.category === 'strategy' ? p.strategyTiers : p.tiers; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const visibleOffers = site => (site.offers || []).filter(o => o.published !== false && o.name);
@@ -68,7 +73,7 @@ export function pricingSection(site) {
   </article>`;
   const steps = (p.steps || []).filter(Boolean);
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
-  const groups = [['youtube', p.tabYoutube, list.filter(o => o.category !== 'strategy')], ['strategy', p.tabStrategy, list.filter(o => o.category === 'strategy')]].filter(g => g[2].length);
+  const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
   const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}</div>`).join('')}</div></div>`;
   return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;

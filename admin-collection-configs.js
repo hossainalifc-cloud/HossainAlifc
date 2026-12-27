@@ -1,3 +1,4 @@
+import {pricingTabs, tabOf} from './pricing.js?v=20270110';
 /* Settings for each collection that uses the new editor (see admin-collections.js). */
 
 const ICON_CHIPS = ['⌕', '↗', '◈', '◎', '▥', '◉', '◌', '▣', '✳', '✎', '◷', '▦', '♫', '▶', '✦', 'G', 'f'];
@@ -87,14 +88,16 @@ export function collectionConfigs() {
 
   const offers = {
     key: 'offers', idPrefix: 'offer', single: 'offer', a: 'an offer', plural: 'Offers', empty: 'No offers yet.', nameKey: 'name',
-    title: 'Pricing & Offers', desc: 'Add, edit, delete, hide and reorder your packages. Press Publish (top right) to make changes live.',
+    title: 'Pricing & Offers', desc: 'Add, edit, delete, hide and reorder your packages. Pick a tab, then a package. Press Publish (top right) to make changes live.',
+    tabs: site => pricingTabs(site.pricing).map(([id, label]) => ({id, label, test: x => tabOf(x, site.pricing) === id})),
+    summary: (site, all, esc) => `<div class="panel-card cre-sum"><div class="cre-sum-title"><h2>What visitors will see</h2><p class="panel-desc">The tabs of your pricing section, with the number of packages shown in each.</p></div><div class="tmx-counts">${pricingTabs(site.pricing).map(([id, label]) => { const mine = all.filter(x => tabOf(x, site.pricing) === id); return `<div><b>${mine.filter(x => x.published !== false).length}<small>/${mine.length}</small></b><span>${esc(label)}</span></div>`; }).join('')}</div></div>`,
     editHint: 'Type the price exactly as visitors should see it, e.g. $40 or Custom quote.', previewLabel: 'Offer card',
-    live: x => x.published !== false, subline: x => [x.category === 'strategy' ? 'Content Strategy' : '', x.priceLabel, x.featured ? 'highlighted' : '', x.published === false ? 'hidden' : ''].filter(Boolean).join(' · '),
+    live: x => x.published !== false, subline: x => [x.priceLabel, x.featured ? 'highlighted' : '', x.published === false ? 'hidden' : ''].filter(Boolean).join(' · '),
     badge: () => '$',
-    blank: () => ({id: '', name: '', badge: '', priceLabel: '', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, tiered: false, custom: false, category: 'youtube'}),
+    blank: tab => ({id: '', name: '', badge: '', priceLabel: '', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, tiered: false, custom: false, category: tab || 'youtube'}),
     fields: () => [
       {k: 'name', label: 'Offer name', kind: 'text', req: true, max: 80},
-      {k: 'category', label: 'Tab', kind: 'select', options: () => [['youtube', 'YouTube SEO'], ['strategy', 'Content Strategy']]},
+      {k: 'category', label: 'Tab', kind: 'select', options: (w, site) => pricingTabs(site.pricing)},
       {k: 'id', label: 'Short ID', kind: 'slug', hint: 'Filled in for you from the name.'},
       {k: 'priceLabel', label: 'Price', kind: 'text', req: true, max: 30},
       {k: 'oldPrice', label: 'Old price, shown crossed out (optional)', kind: 'text', max: 30},

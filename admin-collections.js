@@ -20,7 +20,8 @@ export function createCollectionEditor(ctx, cfg) {
     a.forEach((x, i) => { if (!x.id) x.id = (cfg.idPrefix || cfg.key.slice(0, 4)) + '-' + Date.now().toString(36) + i; });
     return a;
   };
-  const tabDef = (id = ui.tab) => cfg.tabs?.find(t => t.id === id);
+  const tabsOf = () => typeof cfg.tabs === 'function' ? cfg.tabs(getSite()) : cfg.tabs;
+  const tabDef = (id = ui.tab) => tabsOf()?.find(t => t.id === id);
   const inView = x => { const t = tabDef(); if (!t) return true; if (!t.test(x)) return false; return !(t.filter && ui.filter) || t.filter.test(x, ui.filter); };
   const view = () => all().filter(inView);
   const find = id => all().find(x => x.id === id);
@@ -45,7 +46,7 @@ export function createCollectionEditor(ctx, cfg) {
   }
   function listHead() {
     const t = tabDef();
-    const tabs = cfg.tabs ? `<div class="rv-tabs cre-tabs" role="tablist">${cfg.tabs.map(x => `<button type="button" role="tab" class="rv-tab ${x.id === ui.tab ? 'on' : ''}" data-tab="${x.id}">${esc(x.label)} <em class="cre-n">${tabCount(x)}</em></button>`).join('')}</div>` : '';
+    const tabs = tabsOf() ? `<div class="rv-tabs cre-tabs" role="tablist">${tabsOf().map(x => `<button type="button" role="tab" class="rv-tab ${x.id === ui.tab ? 'on' : ''}" data-tab="${x.id}">${esc(x.label)} <em class="cre-n">${tabCount(x)}</em></button>`).join('')}</div>` : '';
     const filt = t?.filter ? `<div class="cl-filter"><label for="cl-filter">${esc(t.filter.label)}</label><select id="cl-filter"><option value="">${esc(t.filter.all)}</option>${t.filter.options(getSite(), all()).map(([v, l, n]) => `<option value="${esc(v)}" ${v === ui.filter ? 'selected' : ''}>${esc(l)}${n != null ? ' (' + n + ')' : ''}</option>`).join('')}</select></div>` : '';
     return `<div class="pf-list-head"><strong>${esc(t ? t.label : cfg.plural)} (${view().length})</strong><button type="button" class="pf-btn pf-green sm" id="cl-add">+ Add</button></div>${tabs}${filt}`;
   }
@@ -240,7 +241,7 @@ export function createCollectionEditor(ctx, cfg) {
     refreshHead(); drawRows(); drawEditor();
   }
   function render() {
-    ui.isNew = false; ui.work = null; ui.dirty = false; ui.open = {}; ui.filter = ''; ui.tab = cfg.tabs?.[0]?.id || '';
+    ui.isNew = false; ui.work = null; ui.dirty = false; ui.open = {}; ui.filter = ''; ui.tab = tabsOf()?.[0]?.id || '';
     panel().innerHTML = `${heading(cfg.title, cfg.desc, false)}<div id="cl-sum"></div><div id="cl-layout" class="pf-layout"></div>`;
     drawSummary(); draw();
   }

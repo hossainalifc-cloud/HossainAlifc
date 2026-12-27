@@ -1,5 +1,5 @@
-import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270109';
-import {DEFAULT_ORDER} from './order.js?v=20270109';
+import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270110';
+import {DEFAULT_ORDER} from './order.js?v=20270110';
 export const DEFAULT_SITE = {
   offers: DEFAULT_OFFERS,
   pricing: DEFAULT_PRICING,
