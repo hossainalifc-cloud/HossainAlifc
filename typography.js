@@ -71,7 +71,7 @@ export function buildTypographyCss(typography = {}) {
 /* Section spacing / background (per homepage section). */
 export const SECTION_STYLE_TARGETS = {
   'about-preview': 'About preview', 'home-services': 'Services', 'home-why': 'Why work with me', 'home-process': 'How I work',
-  'home-portfolio': 'Portfolio', 'home-testimonials': 'Testimonials', 'home-credentials': 'Certifications & Experience', 'fx-tips': 'YouTube tips', 'home-faq': 'FAQ', 'fx-audit': 'Free audit offer', 'home-cta': 'Final call-to-action'
+  'home-pricing': 'Pricing packages', 'home-portfolio': 'Portfolio', 'home-testimonials': 'Testimonials', 'home-credentials': 'Certifications & Experience', 'fx-tips': 'YouTube tips', 'home-faq': 'FAQ', 'fx-audit': 'Free audit offer', 'home-cta': 'Final call-to-action'
 };
 export function buildSectionCss(sectionStyles = {}) {
   let css = '';

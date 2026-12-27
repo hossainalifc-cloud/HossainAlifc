@@ -1,4 +1,7 @@
+import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20261231';
 export const DEFAULT_SITE = {
+  offers: DEFAULT_OFFERS,
+  pricing: DEFAULT_PRICING,
   brand: {
     name: "Hossain Ali",
     tagline: "Digital Marketing Expert",
@@ -288,7 +291,7 @@ export const DEFAULT_SITE = {
     heroBoardWidth: 380,
     statsStyle: {countUp:true, layout:"bar"},
     socialOrder: ["whatsapp","linkedin","facebook","discord","instagram","x","pinterest","youtube"],
-    homeOrder: ["about-preview","home-services","home-why","home-process","home-portfolio","home-testimonials","home-credentials","fx-tips","home-faq","fx-audit","home-cta"],
+    homeOrder: ["about-preview","home-services","home-pricing","home-why","home-process","home-portfolio","home-testimonials","home-credentials","fx-tips","home-faq","fx-audit","home-cta"],
     motion: {faq:true, process:true},
     filterStyle: {showCount:true, animate:true},
     hero: {byline:"YouTube SEO Specialist · Channel Growth Strategist", title:"Rank higher on YouTube.", titleAccent:"Grow with real viewers.",

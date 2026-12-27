@@ -16,6 +16,11 @@ export function upgradeContent(raw) {
     const at = e.homeOrder.indexOf('home-testimonials');
     e.homeOrder.splice(at >= 0 ? at + 1 : e.homeOrder.length, 0, 'home-credentials');
   }
+  /* Pricing section goes right after Services on sites that saved an older order */
+  if (Array.isArray(e.homeOrder) && !e.homeOrder.includes('home-pricing')) {
+    const at = e.homeOrder.indexOf('home-services');
+    e.homeOrder.splice(at >= 0 ? at + 1 : e.homeOrder.length, 0, 'home-pricing');
+  }
   if (e.servicesLayout?.youtube?.tabLabel === 'YouTube SEO') e.servicesLayout.youtube.tabLabel = 'YouTube';
   if (!e.payMethods && e.payments?.items) {
     const colors = {bkash:'#e2136e', nagad:'#f7941d', paypal:'#0a74e6', payoneer:'#ff4800'};

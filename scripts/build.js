@@ -36,7 +36,8 @@ if(siteUrl){
 }
 /* Give every page its own HTML file with its own title, description and structured data,
    and list every service, project and published article in the sitemap. */
-const load=file=>import('data:text/javascript;charset=utf-8,'+encodeURIComponent(fs.readFileSync(path.join(root,file),'utf8')));
+const asData=file=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(fs.readFileSync(path.join(root,file),'utf8').replace(/from\s*'\.\/([\w-]+\.js)[^']*'/g,(m,dep)=>"from '"+asData(dep).replace(/'/g,'%27')+"'")).replace(/'/g,'%27');
+const load=file=>import(asData(file));
 const attr=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 (async()=>{
   const {DEFAULT_SITE}=await load('site-data.js'),{PAGE_SEO,pageSeo,structuredData,itemsFor}=await load('seo-pages.js');

@@ -1,13 +1,14 @@
+import {pricingSection,visibleOffers} from './pricing.js?v=20261231';
 import {pageSeo,structuredData} from './seo-pages.js?v=20261230';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20261215';
+import {DEFAULT_SITE} from './site-data.js?v=20261231';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
-import {upgradeContent} from './upgrade.js?v=20261215';
+import {upgradeContent} from './upgrade.js?v=20261231';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';
 import {credentialsBlock,mountCredentials,unmountCredentials} from './credentials-ui.js?v=20261215';
-import {applyDesignOverrides} from './typography.js?v=20261215';
+import {applyDesignOverrides} from './typography.js?v=20261231';
 import {loadSiteContent, getSupabase, submitLead, submitBooking, submitReview, getConfirmedSlots, localApprovedReviews} from './backend.js?v=20261215';
 
 const $ = (s,root=document)=>root.querySelector(s);
@@ -128,6 +129,7 @@ function renderHome(){
     </section>
     ${renderCustomSections('beforeServices')}
     <section class="section section-soft" id="home-services"><div class="container"><div class="section-head"><span class="eyebrow">${esc(c.homeServicesEyebrow)}</span><h2>${esc(c.homeServicesTitle)}</h2><p>${esc(c.homeServicesIntro)}</p></div>${serviceSections(site,serviceCard,visibleServices,{all:true,cols:3})}<div style="text-align:center;margin-top:30px"><a class="btn btn-blue" href="/services">${esc(c.homeAllServices)} →</a></div></div></section>
+    ${pricingSection(site)}
     ${renderCustomSections('beforeWhy')}
     <section class="section section-dark" id="home-why"><div class="container"><div class="section-head"><span class="eyebrow">${esc(c.whyEyebrow)}</span><h2>${esc(c.whyTitle)}</h2><p>${esc(c.whyIntro)}</p></div><div class="why-grid">${(site.extras.whyCards||[]).map((w,i)=>`<article class="why-card"><div class="why-number">${String(i+1).padStart(2,'0')}</div><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></article>`).join('')}</div></div></section>
     <section class="section section-soft" id="home-process"><div class="container"><div class="section-head"><span class="eyebrow">${esc(c.processEyebrow)}</span><h2>${esc(c.processTitle)}</h2></div><div class="process-grid"><article class="process-card"><span class="step">1</span><h3>${esc(c.process1Title)}</h3><p>${esc(c.process1Text)}</p></article><article class="process-card"><span class="step">2</span><h3>${esc(c.process2Title)}</h3><p>${esc(c.process2Text)}</p></article><article class="process-card"><span class="step">3</span><h3>${esc(c.process3Title)}</h3><p>${esc(c.process3Text)}</p></article><article class="process-card"><span class="step">4</span><h3>${esc(c.process4Title)}</h3><p>${esc(c.process4Text)}</p></article></div></div></section>
@@ -138,7 +140,7 @@ function renderHome(){
     ${credentialsBlock(site)}
     ${renderCustomSections('beforeFaq')}
     <section class="section section-soft" id="home-faq"><div class="container"><div class="section-head"><span class="eyebrow">${esc(c.homeFaqEyebrow||'FAQ')}</span><h2>${esc(c.homeFaqTitle||'Frequently Asked Questions')}</h2></div><div class="faq-list">${site.faq.filter(f=>f.published!==false).map((f,i)=>`<div class="faq-item" style="--i:${i}"><button class="faq-question" type="button" aria-expanded="false">${esc(f.q)} <span>＋</span></button><div class="faq-answer"><div class="faq-answer-inner">${esc(f.a)}</div></div></div>`).join('')}</div></div></section>${renderCustomSections('beforeCta')}<section class="section" id="home-cta">${ctaBlock()}</section>`;
-  const homeVisibility=site.homeVisibility||{};const sectionIds={about:'about-preview',services:'home-services',why:'home-why',process:'home-process',portfolio:'home-portfolio',testimonials:'home-testimonials',faq:'home-faq',cta:'home-cta'};for(const [key,id] of Object.entries(sectionIds))if(homeVisibility[key]===false)document.getElementById(id)?.remove();
+  const homeVisibility=site.homeVisibility||{};const sectionIds={about:'about-preview',services:'home-services',pricing:'home-pricing',why:'home-why',process:'home-process',portfolio:'home-portfolio',testimonials:'home-testimonials',faq:'home-faq',cta:'home-cta'};for(const [key,id] of Object.entries(sectionIds))if(homeVisibility[key]===false)document.getElementById(id)?.remove();
   mountTestimonials(app);mountCredentials(app);mountServiceTabs(app);homeExtras(site);countUp(site);homeMotion(site);
 }
 let statsRO=null;
@@ -187,7 +189,7 @@ function projectMediaHtml(p){
 }
 function projectCard(p){return fxProjectCard(site,p,projectCover(p));}
 function renderAbout(){navState('about');const a=site.about,c=site.copy||DEFAULT_SITE.copy;app.innerHTML=`${pageHero(site.nav.about,c.aboutPageTitle,c.aboutPageIntro)}<section class="page-content"><div class="container"><div class="about-detail-grid"><div>${paragraphs(a.paragraphs)}<h3 id="credentials">${esc(c.aboutCredentials)}</h3><div class="pill-row">${(a.credentials||[]).map((x,i)=>{const url=safeLink(a.credentialLinks?.[i]);return url?`<a class="pill credential-link" ${linkAttrs(url)}>${esc(x)} ↗</a>`:`<span class="pill">${esc(x)}</span>`;}).join('')}</div><h3 style="margin-top:25px">${esc(c.aboutApproach)}</h3><ul class="detail-list">${(a.approach||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin-top:25px">${esc(c.aboutConnectTitle||'Connect with me')}</h3><div class="social-large">${socialItems('button')||`<span class="form-note">${esc(c.aboutNoSocial||'Social links can be added from the admin dashboard.')}</span>`}</div></div><div>${popPhoto(site)}<div class="sidebar-box" style="margin-top:18px"><h3>${esc(c.aboutPrimary)}</h3><p>${esc(c.aboutPrimaryText)}</p><a href="/services" class="learn-link">${esc(c.aboutExploreServices||'Explore my services')} →</a></div></div></div></div></section><section class="section section-soft"><div class="container">${ctaBlock(c.aboutCtaTitle,c.aboutCtaText)}</div></section>`;}
-function renderServices(){navState('services');const c=site.copy||DEFAULT_SITE.copy,visible=site.services.filter(s=>s.published!==false&&!s.parentId),yt=visible.filter(s=>s.category==='youtube'),dm=visible.filter(s=>s.category!=='youtube');app.innerHTML=`${pageHero(site.nav.services,c.servicesPageTitle,c.servicesPageIntro)}<section class="page-content"><div class="container">${serviceSections(site,serviceCard,visible,{all:true})}</div></section>`;mountServiceTabs(app);}
+function renderServices(){navState('services');const c=site.copy||DEFAULT_SITE.copy,visible=site.services.filter(s=>s.published!==false&&!s.parentId),yt=visible.filter(s=>s.category==='youtube'),dm=visible.filter(s=>s.category!=='youtube');app.innerHTML=`${pageHero(site.nav.services,c.servicesPageTitle,c.servicesPageIntro)}<section class="page-content"><div class="container">${serviceSections(site,serviceCard,visible,{all:true})}</div></section>${pricingSection(site)}`;mountServiceTabs(app);}
 function renderServiceDetail(id,childId=''){
   navState('services');const parent=site.services.find(x=>x.id===id&&x.published!==false&&!x.parentId);const s=childId?site.services.find(x=>x.id===childId&&x.parentId===id&&x.published!==false):parent;
   if(!s){renderServices();return;}const children=childId?[]:serviceChildren(s.id);const parentLink=childId?`<a class="learn-link" href="/services/${encodeURIComponent(parent.id)}">← ${esc(site.copy?.serviceParentLabel||parent.name)}</a>`:'';
@@ -218,7 +220,15 @@ function renderHire(){
   const paymentReady=Boolean(p.enabled&&checkout);const payoneerEmail=String(p.payoneerEmail||'').trim();const payoneerEmailVisible=Boolean(p.showPayoneerEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payoneerEmail));
   app.innerHTML=`${pageHero(c.hirePageCrumb||site.nav.hire||'Hire Me',c.hirePageTitle||'Let’s discuss working together',c.hirePageIntro||'Share your project details and the service you need.')}<section class="page-content"><div class="container hire-simple"><div class="form-card hire-form-card"><h2>${esc(c.hireFormTitle||'Start a project inquiry')}</h2><p class="hire-sub">${esc(c.hirePageIntro||'Tell me what you need help with and I will reply with the next steps.')}</p><form id="hire-form"><div class="form-grid"><div class="field"><label>${esc(c.contactNameLabel||'Your name *')}</label><input name="name" required maxlength="100"></div><div class="field"><label>${esc(c.contactEmailLabel||'Email address *')}</label><input name="email" type="email" required></div><div class="field full"><label>${esc(c.contactServiceLabel||'Service required')}</label><select name="service" required><option value="">${esc(c.contactServicePrompt||'Choose a service')}</option>${site.services.filter(s=>s.published!==false).map(s=>`<option>${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>${esc(c.contactBudgetLabel||'Budget range')}</label><select name="budget"><option value="Not specified">${esc(c.contactBudgetPrompt||'Select (optional)')}</option>${(site.contact.budgetOptions||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div class="field full"><label>${esc(c.contactDetailsLabel||'Project details *')}</label><textarea name="details" required maxlength="3000" placeholder="${esc(c.contactDetailsPlaceholder||'Tell me about your channel, goals, and current challenges…')}"></textarea></div></div><p id="hire-message" aria-live="polite"></p><button class="btn btn-red" type="submit">${esc(c.hireSubmitButton||'Send Hire Request')} →</button></form></div>${paymentsSection(site)}</div></section>`;
   bindPayments();
+  choosePackage();
   $('#hire-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),msg=$('#hire-message');try{const result=await submitLead({name:f.get('name'),email:f.get('email'),service:f.get('service'),budget:f.get('budget'),details:`[HIRE REQUEST]\n${f.get('details')}${document.querySelector('.pay-card.on')?`\n\nPreferred payment method: ${document.querySelector('.pay-card.on').dataset.name}`:''}`});msg.className='form-success';msg.textContent=result.local?(c.contactPreviewSaved||'Preview mode: this request is saved in this browser only. Connect Supabase to receive live inquiries.'):(c.hireSuccess||'Thank you. Your hire request has been received.');form.reset();document.querySelector('.pay-card.on')?.classList.remove('on');}catch(err){msg.className='form-error';msg.textContent=err.message;}});
+}
+/* Arriving from a pricing card (/hire?package=…): fill the form with that package. */
+function choosePackage(){
+  const o=visibleOffers(site).find(x=>x.id===new URLSearchParams(location.search).get('package')),form=$('#hire-form');if(!o||!form)return;
+  const label=`${o.name} (${o.priceLabel})`,sel=form.querySelector('select[name="service"]'),box=form.querySelector('textarea[name="details"]');
+  if(sel){sel.add(new Option(label,label));sel.value=label;}
+  if(box)box.value=`I am interested in: ${label}\nMy channel link: `;
 }
 function renderContact(){
   navState('contact');const c=site.copy||DEFAULT_SITE.copy;

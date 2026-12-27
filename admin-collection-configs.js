@@ -85,6 +85,30 @@ export function collectionConfigs() {
     }
   };
 
+  const offers = {
+    key: 'offers', idPrefix: 'offer', single: 'offer', a: 'an offer', plural: 'Offers', empty: 'No offers yet.', nameKey: 'name',
+    title: 'Pricing & Offers', desc: 'Add, edit, delete, hide and reorder your packages. Press Publish (top right) to make changes live.',
+    editHint: 'Type the price exactly as visitors should see it, e.g. $40 or Custom quote.', previewLabel: 'Offer card',
+    live: x => x.published !== false, subline: x => [x.priceLabel, x.featured ? 'highlighted' : '', x.published === false ? 'hidden' : ''].filter(Boolean).join(' · '),
+    badge: () => '$',
+    blank: () => ({id: '', name: '', badge: '', priceLabel: '', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Get started', featured: false, published: true}),
+    fields: () => [
+      {k: 'name', label: 'Offer name', kind: 'text', req: true, max: 80},
+      {k: 'id', label: 'Short ID', kind: 'slug', hint: 'Filled in for you from the name.'},
+      {k: 'priceLabel', label: 'Price', kind: 'text', req: true, max: 30},
+      {k: 'oldPrice', label: 'Old price, shown crossed out (optional)', kind: 'text', max: 30},
+      {k: 'priceNote', label: 'Note beside the price (optional)', kind: 'text', max: 40},
+      {k: 'badge', label: 'Small badge (optional)', kind: 'text', max: 30},
+      {k: 'description', label: 'Short description', kind: 'area', rows: 3, max: 180, soft: true},
+      {k: 'features', label: 'Features — one per line', kind: 'lines', rows: 8},
+      {k: 'target', label: 'Possible results note (optional) — say it is not guaranteed', kind: 'area', rows: 3, max: 260},
+      {k: 'ctaLabel', label: 'Button text', kind: 'text', max: 40},
+      {k: 'featured', label: 'Highlight this card', kind: 'check', def: false},
+      {k: 'published', label: 'Show on the website — untick to hide without deleting', kind: 'check'}
+    ],
+    preview: (w, s, esc) => !w.name ? '' : `<div class="cl-pv-card"><span class="cl-pv-kick">${esc(w.badge || 'Package')}</span><h3>${esc(w.name)}</h3><p><s>${esc(w.oldPrice || '')}</s> <b>${esc(w.priceLabel || '')}</b> ${esc(w.priceNote || '')}</p><p>${esc(w.description || '')}</p><ul>${(w.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`
+  };
+
   const blog = {
     key: 'blog', idPrefix: 'article', single: 'article', a: 'an article', plural: 'Blog posts', empty: 'No posts yet.',
     title: 'Blog Posts', desc: 'Write, hide, reorder and publish articles. Drafts stay hidden from visitors until you publish them.',
@@ -191,5 +215,5 @@ export function collectionConfigs() {
     preview: (w, s, esc) => !w.title ? '' : `<div class="cl-pv-card"><span class="cl-pv-kick">${esc(w.eyebrow || '')}</span><h3>${esc(w.title)}</h3><p>${esc(plain(w.intro || w.content, 180))}</p><span class="cl-pv-note">Menu: ${esc(w.navLabel || w.title)} · /pages/${esc(w.id)}</span></div>`
   };
 
-  return {services, blog, faq, courses, customSections, customPages};
+  return {offers, services, blog, faq, courses, customSections, customPages};
 }

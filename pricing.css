@@ -1,0 +1,18 @@
+.pr-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;align-items:stretch}
+.pr-card{position:relative;display:flex;flex-direction:column;flex:1 1 300px;max-width:370px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;color:var(--text);text-align:left;transition:border-color .2s,transform .2s,box-shadow .2s}
+.pr-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.pr-featured{border:2px solid var(--accent);box-shadow:var(--shadow)}
+.pr-badge{position:absolute;top:-12px;left:22px;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+.pr-card h3{margin:0 0 6px;font-size:19px;line-height:1.3;color:var(--text)}
+.pr-desc{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.pr-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:16px 0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.pr-price strong{font-size:34px;line-height:1.1;color:var(--accent)}
+.pr-price s{font-size:19px;color:var(--muted)}
+.pr-price small{color:var(--muted);font-size:13px}
+.pr-card ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px;font-size:14px}
+.pr-card li{position:relative;padding-left:26px;line-height:1.45}
+.pr-card li::before{content:"✓";position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font-size:11px;display:grid;place-items:center}
+.pr-target{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--card2);color:var(--muted);font-size:12.5px;line-height:1.5}
+.pr-cta{margin-top:auto;justify-content:center;text-align:center;width:100%}
+.pr-note{max-width:720px;margin:24px auto 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+@media(max-width:600px){.pr-grid{gap:16px}.pr-card{flex-basis:100%;padding:20px 18px}.pr-price{margin:12px 0;padding-bottom:12px}.pr-price strong{font-size:28px}.pr-card ul{gap:6px;font-size:13.5px}}
