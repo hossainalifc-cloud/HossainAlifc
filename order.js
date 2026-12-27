@@ -1,4 +1,4 @@
-import {amount, money, quoteFor, clampQty, DEFAULT_PRICING} from './pricing.js?v=20270106';
+import {amount, money, quoteFor, clampQty, tiersFor, DEFAULT_PRICING} from './pricing.js?v=20270107';
 /* Order page (/order?package=…). Packages: site.offers. Payment methods: site.extras.payMethods.
    Niches, add-ons and texts: site.orderForm (Admin -> Order Page). */
 export const DEFAULT_ORDER = {
@@ -54,7 +54,7 @@ export function cartFrom(query, stored, list) {
 }
 const channelAddon = (site, offer) => {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})};
-  return offer?.custom && amount(p.channelPrice) !== null ? {name: p.channelLabel, priceLabel: p.channelPrice} : null;
+  return offer?.custom && offer.category !== 'research' && amount(p.channelPrice) !== null ? {name: p.channelLabel, priceLabel: p.channelPrice} : null;
 };
 const addonList = c => (c.addons || []).filter(a => a.enabled !== false && a.name);
 const query = () => (window.__route ? window.__route() : location).search;
@@ -69,11 +69,10 @@ export function bindOrderPage(site, submitLead) {
   const root = document.getElementById('od-root');
   if (!root) return;
   const c = config(site), list = offers(site), addons = addonList(c), details = root.dataset.step === 'details';
-  const tiers = site.pricing?.tiers || DEFAULT_PRICING.tiers;
   const cart = cartFrom(query(), loadCart(), list);
   const offer = () => list.find(o => o.id === cart.id) || list[0];
   const extras = () => { const ch = channelAddon(site, offer()); return [...(ch && cart.channel ? [ch] : []), ...addons.filter(a => cart.addons.includes(a.name))]; };
-  const sums = () => totals(offer(), cart.qty, extras(), tiers);
+  const sums = () => totals(offer(), cart.qty, extras(), tiersFor(site.pricing, offer()));
   const shownTotal = t => t.total === null ? offer().priceLabel : money(t.total);
   const whatsapp = /^https:\/\//.test(site.contact?.whatsapp || '') ? `<a class="od-wa" target="_blank" rel="noopener" href="${esc(site.contact.whatsapp)}">Questions? Chat on WhatsApp</a>` : '';
   const row = (a, b, cls = '') => `<div class="od-row${cls}"><span>${a}</span><b>${b}</b></div>`;

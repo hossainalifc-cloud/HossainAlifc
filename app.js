@@ -1,10 +1,10 @@
-import {pricingSection} from './pricing.js?v=20270106';
-import {orderPage,bindOrderPage} from './order.js?v=20270106';
+import {pricingSection} from './pricing.js?v=20270107';
+import {orderPage,bindOrderPage} from './order.js?v=20270107';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270106';
+import {DEFAULT_SITE} from './site-data.js?v=20270107';
 import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
-import {upgradeContent} from './upgrade.js?v=20270106';
+import {upgradeContent} from './upgrade.js?v=20270107';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';
