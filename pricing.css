@@ -102,3 +102,16 @@ body:has(.od-light) .site-header{background:var(--bg)}
 @media(hover:hover){
   body.card-glow :is(.pr-card,.cr-card,.tm-card,.project-card):is(:hover,:focus-within){transform:translateY(-6px)!important;border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent),0 14px 28px -4px color-mix(in srgb,var(--accent) 55%,transparent)!important}
 }
+
+/* Portfolio cards: the light that follows the mouse, drawn over the picture too */
+@media(hover:hover){body.card-glow .project-card{position:relative}
+body.card-glow .project-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;background:radial-gradient(240px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%)}
+body.card-glow .project-card:is(:hover,:focus-within)::after{opacity:1}}
+
+/* Section name large, the sentence under it small (Testimonials and Certifications keep their own style) */
+body.big-names :is(#home-services .container>.section-head,.svc-head,#home-why .section-head,#home-why .fx-head,#home-process .section-head,#home-process .fx-head,#home-portfolio .section-head,#home-portfolio .fx-head,#fx-tips .fx-head)>:is(.eyebrow,.fx-eyebrow){display:block!important;font-size:clamp(30px,4.4vw,50px)!important;font-weight:900!important;line-height:1.1!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--text)!important;margin:0 0 8px!important}
+body.big-names :is(#home-services .container>.section-head,.svc-head,#home-why .section-head,#home-why .fx-head,#home-process .section-head,#home-process .fx-head,#home-portfolio .section-head,#home-portfolio .fx-head,#fx-tips .fx-head)>:is(h1,h2,h3){font-size:13px!important;font-weight:850!important;line-height:1.4!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:var(--accent)!important;margin:0 0 10px!important}
+body.big-names .svc-head>.fx-eyebrow{font-size:clamp(25px,3vw,36px)!important}
+body.big-names #home-faq .section-head>.eyebrow{font-size:20px!important}
+@media(max-width:600px){body.big-names :is(#home-services .container>.section-head,#home-why .section-head,#home-why .fx-head,#home-process .section-head,#home-process .fx-head,#home-portfolio .section-head,#home-portfolio .fx-head,#fx-tips .fx-head)>:is(.eyebrow,.fx-eyebrow){font-size:27px!important}
+body.big-names .svc-head>.fx-eyebrow{font-size:22px!important}}

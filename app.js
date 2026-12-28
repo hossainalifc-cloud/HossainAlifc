@@ -1,10 +1,10 @@
-import {pricingSection} from './pricing.js?v=20270110';
-import {orderPage,bindOrderPage} from './order.js?v=20270110';
+import {pricingSection} from './pricing.js?v=20270111';
+import {orderPage,bindOrderPage} from './order.js?v=20270111';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270110';
-import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20261215';
-import {upgradeContent} from './upgrade.js?v=20270110';
+import {DEFAULT_SITE} from './site-data.js?v=20270111';
+import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20270111';
+import {upgradeContent} from './upgrade.js?v=20270111';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';
@@ -292,7 +292,7 @@ async function route(){
   document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));$('#main-nav').classList.remove('open');$('#mobile-menu-toggle').setAttribute('aria-expanded','false');
   if(path==='home'||!path)renderHome();else if(path==='about')renderAbout();else if(path==='services'&&param)renderServiceDetail(param,parts[2]||'');else if(path==='services')renderServices();else if(path==='portfolio'&&param)renderProjectDetail(param);else if(path==='portfolio')renderPortfolio();else if(path==='testimonials')await renderTestimonials();else if(path==='courses'&&param)renderCourses(param);else if(path==='courses')renderCourses();else if(path==='pages'&&param)renderCustomPage(param);else if(path==='blog'&&param)renderArticle(param);else if(path==='blog')renderBlog();else if(path==='contact')renderContact();else if(path==='hire')renderHire();else if(path==='order')renderOrder();else if(path==='consultation')await renderBooking();else if(path==='privacy'||path==='terms')renderLegal(path);else renderHome();
   setBrand();ensureLegacyLinks();if(path==='courses')navState('courses');document.querySelectorAll('[data-custom-page]').forEach(a=>a.classList.toggle('active',path==='pages'&&a.dataset.customPage===param));initMotion();if(path==='home'||!path){document.title=site.seo?.title||`${site.brand.name} | YouTube SEO`;const m=document.querySelector('meta[name="description"]');if(m)m.content=site.seo?.description||'';const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=document.title;const ogDesc=document.querySelector('meta[property="og:description"]');if(ogDesc)ogDesc.content=site.seo?.description||'';}const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=SITE_ORIGIN+window.location.pathname;const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.content=SITE_ORIGIN+window.location.pathname;if(location.hash){const anchor=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(anchor)setTimeout(()=>anchor.scrollIntoView({behavior:'smooth',block:'start'}),60);else window.scrollTo({top:0,behavior:'smooth'});}else window.scrollTo({top:0,behavior:'smooth'});
-  document.body.classList.toggle('card-glow',site.cardGlow!==false);
+  document.body.classList.toggle('card-glow',site.cardGlow!==false);document.body.classList.toggle('big-names',site.bigSectionNames!==false);
   applySeo();syncBack();
 }
 

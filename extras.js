@@ -304,7 +304,7 @@ if (!window.__svcGlow) {
   window.__svcGlow = true;
   document.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
-    const c = e.target.closest?.('.svc-grid .service-card'); if (!c) return;
+    const c = e.target.closest?.('.svc-grid .service-card, .project-card'); if (!c) return;
     const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
   }, {passive: true});
 }
