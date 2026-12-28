@@ -7,6 +7,7 @@ export const DEFAULT_SITE = {
   cardGlow: true,
   bigSectionNames: true,
   titleCaseHeadings: true,
+  phone: {categories:true, categoriesTitle:'What I Do', bar:true, hideBoard:true},
   backButton: {enabled: true, label: 'Back'},
   brand: {
     name: "Hossain Ali",
@@ -16,7 +17,7 @@ export const DEFAULT_SITE = {
     footerIntro: "Helping creators and businesses build sustainable YouTube growth through SEO, strategy and organic marketing.",
     copyright: "© 2026 Hossain Ali. All rights reserved."
   },
-  nav: { home:"Home", about:"About Me", services:"Services", portfolio:"Portfolio", testimonials:"Testimonials", blog:"Blog", contact:"Contact", consultation:"Get a Free Consultation", headerCta:"Free Channel Audit", hire:"Hire Me" },
+  nav: { home:"Home", about:"About Me", services:"Services", portfolio:"Portfolio", testimonials:"Testimonials", pricing:"Pricing", blog:"Blog", contact:"Contact", consultation:"Get a Free Consultation", headerCta:"Free Channel Audit", hire:"Hire Me" },
   home: {
     badge: "YouTube Growth  •  Digital Marketing  •  Organic Results",
     nameLine: "Hossain Ali",
@@ -337,7 +338,7 @@ export const DEFAULT_SITE = {
   },
   media: [],
   meta: {contentVersion:4},
-  navVisibility: {home:true,about:true,services:true,portfolio:true,testimonials:true,blog:true,contact:true,courses:true,customPages:true},
+  navVisibility: {home:true,about:true,services:true,portfolio:true,testimonials:true,pricing:true,blog:true,contact:true,courses:true,customPages:true},
   homeVisibility: {about:true,services:true,why:true,process:true,portfolio:true,testimonials:true,faq:true,cta:true},
   legal: {privacy:"Your privacy matters. Information submitted through this website is used only to respond to your inquiry or meeting request. Do not submit passwords or sensitive account credentials through the website.", terms:"Services are provided according to the agreed project scope. Performance and YouTube Partner Program decisions depend on platform policies, audience response, and factors outside any service provider’s control. No specific views, subscribers, revenue, or monetization approval are guaranteed."}
 };

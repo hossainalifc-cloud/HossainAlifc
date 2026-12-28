@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="premium.css?v=20270114">
   <link rel="stylesheet" href="testimonials.css?v=20261228">
   <link rel="stylesheet" href="credentials.css?v=20261228">
-  <link rel="stylesheet" href="pricing.css?v=20270119">
+  <link rel="stylesheet" href="pricing.css?v=20270121">
 </head>
 <body>
   <div class="preloader" id="preloader" aria-hidden="true"><div class="preloader-ring"><img class="brand-photo" alt=""></div><strong class="boot-name"></strong></div>
@@ -37,11 +37,12 @@
           <a href="/about" data-nav="about">About Me</a>
           <div id="custom-nav-links" style="display:contents"></div>
           <div class="nav-dropdown" id="services-dropdown">
-            <button class="nav-dropdown-toggle" type="button" aria-expanded="false">Services <span class="chevron">⌄</span></button>
+            <button class="nav-dropdown-toggle" type="button" aria-expanded="false">Services <span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.500 4.500L12.500 6"/></svg></span></button>
             <div class="dropdown-menu" id="services-menu"></div>
           </div>
           <a href="/portfolio" data-nav="portfolio">Portfolio</a>
           <a href="/testimonials" data-nav="testimonials">Testimonials</a>
+          <a href="/#home-pricing" data-nav="pricing">Pricing</a>
           <a href="/blog" data-nav="blog">Blog</a>
           <a href="/contact" data-nav="contact">Contact</a>
         </nav>
@@ -78,6 +79,6 @@
     setTimeout(function(){document.documentElement.classList.remove('booting')},8000);
   })();
   </script>
-  <script type="module" src="app.js?v=20270119"></script>
+  <script type="module" src="app.js?v=20270120"></script>
 </body>
 </html>

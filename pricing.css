@@ -130,3 +130,27 @@ body.big-names #home-testimonials .section-head .tm-rating-main{font-size:21px}
 body.big-names #home-testimonials .section-head .tm-rating-count{font-size:13.5px}
 @media(max-width:600px){body.big-names #app-main#app-main :is(#home-pricing .section-head,#home-testimonials .section-head)>h2{font-size:27px!important}
 body.big-names #app-main#app-main #home-testimonials .section-head>.eyebrow{font-size:13px!important}}
+
+/* Menu: slightly smaller text and a smooth arrow beside Services */
+@media(min-width:901px){.site-header .main-nav{font-size:13.5px;gap:clamp(12px,1.6vw,26px)}.site-header .nav-dropdown-toggle{font-size:inherit!important;font-weight:inherit}}
+.chevron{display:inline-flex;align-items:center;margin-left:4px;transition:transform .35s cubic-bezier(.4,0,.2,1)!important}
+
+/* Phone: category cards and the bottom bar */
+.ph-home,#ph-bar{display:none}
+@media(max-width:600px){
+.ph-home{display:block;padding:34px 0 8px}
+.ph-home h2{margin:0 0 14px;font-size:27px;font-weight:900;letter-spacing:-.02em;color:var(--text)}
+.ph-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph-cat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.ph-cat i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;margin-bottom:8px;color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.ph-cat svg{width:22px;height:22px}.ph-cat b{font-size:14.5px;line-height:1.3}.ph-cat small{color:var(--muted);font-size:12px}
+.ph-cat:active{border-color:var(--accent)}
+.ph-links{display:flex;gap:8px;margin-top:10px}
+.ph-links button{flex:1;min-width:0;padding:12px 4px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--text);font:700 12.5px Inter,sans-serif;cursor:pointer}
+body.ph-hide-board .hx-board{display:none}
+body.has-ph-bar{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+#ph-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 96%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+#ph-bar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;text-decoration:none;color:var(--muted);font:700 10.5px Inter,sans-serif}
+#ph-bar svg{width:21px;height:21px}#ph-bar a.on{color:var(--accent)}
+body.has-ph-bar #wa-float{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+}

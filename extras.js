@@ -401,3 +401,51 @@ document.addEventListener('pointermove', ev => {
   const tip = ev.target.closest?.('.fx-tip, .tm-card, .cr-card'); if (!tip) return;
   const r = tip.getBoundingClientRect(); tip.style.setProperty('--x', ev.clientX - r.left + 'px'); tip.style.setProperty('--y', ev.clientY - r.top + 'px');
 }, {passive: true});
+
+/* ------------------------------------------------ phone: category cards and bottom bar */
+const PH_ICONS = {
+  youtube: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z"/>',
+  social: '<path d="M3 10v4h3l8 4V6l-8 4z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
+  ads: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+  editing: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>',
+  home: '<path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/>',
+  services: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  portfolio: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
+  pricing: '<circle cx="12" cy="12" r="8.5"/><path d="M14.500 9.500c-.500-1-1.400-1.500-2.500-1.500-1.400 0-2.500.800-2.500 2s1 1.600 2.500 2 2.500.800 2.500 2-1.100 2-2.500 2c-1.100 0-2.100-.600-2.500-1.500M12 6.500v11"/>',
+  contact: '<path d="M4 5h16v11H9l-5 4z"/>'
+};
+const phIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PH_ICONS[k]}</svg>`;
+
+/* Home, phone only: what I do, at a glance. Call after the page is drawn. */
+export function phoneCategories(s, list) {
+  const cfg = s.phone || {}, wrap = document.querySelector('.stats-wrap');
+  if (!wrap || cfg.categories === false) return;
+  const layout = ex(s).servicesLayout || {};
+  const groups = document.getElementById('home-services') ? serviceGroups(s, list) : [];
+  const tiles = groups.map(([key, items]) => `<button type="button" class="ph-cat" data-ph-cat="${key}"><i>${phIcon(key)}</i><b>${esc(String(layout[key]?.tabLabel ?? '').trim() || SVC_DEFAULT_TABS[key])}</b><small>${items.length} ${items.length === 1 ? 'Service' : 'Services'}</small></button>`).join('');
+  const links = [['home-portfolio', s.nav.portfolio || 'Portfolio'], ['home-pricing', s.nav.pricing || 'Pricing'], ['home-testimonials', s.nav.testimonials || 'Testimonials']]
+    .filter(([id]) => document.getElementById(id)).map(([id, label]) => `<button type="button" data-ph-go="${id}">${esc(label)}</button>`).join('');
+  if (!tiles && !links) return;
+  wrap.insertAdjacentHTML('afterend', `<section class="ph-home container" id="ph-home"><h2>${esc(cfg.categoriesTitle || 'What I Do')}</h2><div class="ph-cats">${tiles}</div><div class="ph-links">${links}</div></section>`);
+  const go = id => document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  document.getElementById('ph-home').addEventListener('click', e => {
+    const cat = e.target.closest('[data-ph-cat]'), link = e.target.closest('[data-ph-go]');
+    if (link) go(link.dataset.phGo);
+    if (!cat) return;
+    const tab = document.querySelector(`#home-services [data-svc-tab="${cat.dataset.phCat}"]`);
+    tab?.click(); go(tab ? 'home-services' : 'svc-' + cat.dataset.phCat);
+  });
+}
+
+/* Every page, phone only: the five main places one tap away */
+export function phoneBar(s, path) {
+  let bar = document.getElementById('ph-bar');
+  const vis = s.navVisibility || {};
+  const items = [['home', '/', s.nav.home], ['services', '/services', s.nav.services], ['portfolio', '/portfolio', s.nav.portfolio], ['pricing', '/#home-pricing', s.nav.pricing || 'Pricing'], ['contact', '/contact', s.nav.contact]]
+    .filter(([k]) => vis[k] !== false && !(k === 'pricing' && s.pricing?.enabled === false));
+  const show = s.phone?.bar !== false && items.length > 0;
+  document.body.classList.toggle('has-ph-bar', show);
+  if (!show) { bar?.remove(); return; }
+  if (!bar) { bar = document.createElement('nav'); bar.id = 'ph-bar'; bar.setAttribute('aria-label', 'Quick menu'); document.body.append(bar); }
+  bar.innerHTML = items.map(([k, href, label]) => `<a href="${href}" class="${path === k ? 'on' : ''}">${phIcon(k)}<span>${esc(label)}</span></a>`).join('');
+}

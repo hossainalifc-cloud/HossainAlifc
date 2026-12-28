@@ -2,8 +2,8 @@ import {pricingSection} from './pricing.js?v=20270119';
 import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270116';
-import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter} from './extras.js?v=20270115';
+import {DEFAULT_SITE} from './site-data.js?v=20270120';
+import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar} from './extras.js?v=20270120';
 import {upgradeContent} from './upgrade.js?v=20270119';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
@@ -142,7 +142,7 @@ function renderHome(){
     ${renderCustomSections('beforeFaq')}
     <section class="section section-soft" id="home-faq"><div class="container"><div class="section-head"><span class="eyebrow">${esc(c.homeFaqEyebrow||'FAQ')}</span><h2>${esc(c.homeFaqTitle||'Frequently Asked Questions')}</h2></div><div class="faq-list">${site.faq.filter(f=>f.published!==false).map((f,i)=>`<div class="faq-item" style="--i:${i}"><button class="faq-question" type="button" aria-expanded="false">${esc(f.q)} <span>＋</span></button><div class="faq-answer"><div class="faq-answer-inner">${esc(f.a)}</div></div></div>`).join('')}</div></div></section>${renderCustomSections('beforeCta')}<section class="section" id="home-cta">${ctaBlock()}</section>`;
   const homeVisibility=site.homeVisibility||{};const sectionIds={about:'about-preview',services:'home-services',pricing:'home-pricing',why:'home-why',process:'home-process',portfolio:'home-portfolio',testimonials:'home-testimonials',faq:'home-faq',cta:'home-cta'};for(const [key,id] of Object.entries(sectionIds))if(homeVisibility[key]===false)document.getElementById(id)?.remove();
-  mountTestimonials(app);mountCredentials(app);mountServiceTabs(app);homeExtras(site);countUp(site);homeMotion(site);
+  mountTestimonials(app);mountCredentials(app);mountServiceTabs(app);homeExtras(site);phoneCategories(site,visibleServices);countUp(site);homeMotion(site);
 }
 let statsRO=null;
 function homeMotion(s){
@@ -294,6 +294,9 @@ async function route(){
   setBrand();ensureLegacyLinks();if(path==='courses')navState('courses');document.querySelectorAll('[data-custom-page]').forEach(a=>a.classList.toggle('active',path==='pages'&&a.dataset.customPage===param));initMotion();if(path==='home'||!path){document.title=site.seo?.title||`${site.brand.name} | YouTube SEO`;const m=document.querySelector('meta[name="description"]');if(m)m.content=site.seo?.description||'';const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=document.title;const ogDesc=document.querySelector('meta[property="og:description"]');if(ogDesc)ogDesc.content=site.seo?.description||'';}const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=SITE_ORIGIN+window.location.pathname;const ogUrl=document.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.content=SITE_ORIGIN+window.location.pathname;if(location.hash){const anchor=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(anchor)setTimeout(()=>anchor.scrollIntoView({behavior:'smooth',block:'start'}),60);else window.scrollTo({top:0,behavior:'smooth'});}else window.scrollTo({top:0,behavior:'smooth'});
   document.body.classList.toggle('card-glow',site.cardGlow!==false);document.body.classList.toggle('big-names',site.bigSectionNames!==false);document.body.classList.toggle('title-case',site.titleCaseHeadings!==false);
   applySeo();syncBack();
+  phoneBar(site,path||'home');
+  document.body.classList.toggle('ph-hide-board',site.phone?.hideBoard!==false);
+  const priceNav=document.querySelector('[data-nav="pricing"]');if(priceNav&&site.pricing?.enabled===false)priceNav.hidden=true;
 }
 
 $('#mobile-menu-toggle').addEventListener('click',()=>{const open=$('#main-nav').classList.toggle('open');$('#mobile-menu-toggle').setAttribute('aria-expanded',String(open));});
