@@ -299,7 +299,7 @@ export const DEFAULT_SITE = {
     homeOrder: ["about-preview","home-services","home-pricing","home-why","home-process","home-portfolio","home-testimonials","home-credentials","fx-tips","home-faq","fx-audit","home-cta"],
     motion: {faq:true, process:true},
     filterStyle: {showCount:true, animate:true},
-    hero: {byline:"YouTube SEO Specialist · Channel Growth Strategist", title:"Rank higher on YouTube.", titleAccent:"Grow with real viewers.",
+    hero: {byline:"YouTube SEO Specialist · Channel Growth Strategist · Content Strategy Specialist", accentSize:85, title:"Rank higher on YouTube.", titleAccent:"Grow with real viewers.",
       lede:"I help creators and brands get more search traffic, more clicks and longer watch time.\nFrom niche and topic research to content strategy, titles, thumbnails and channel SEO, every video gets a clear plan. All growth is organic and guided by your YouTube Analytics.",
       points:["Organic growth only", "Follows YouTube rules", "Clear reports"], showPoints:false, showPortfolioButton:false, showName:false, visual:"board", imageUrl:"",
       keywords:["how to grow a youtube channel","best keywords for my video","why are my views dropping"],

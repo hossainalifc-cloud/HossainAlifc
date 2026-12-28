@@ -99,6 +99,9 @@ const TEXT_REV = {
   "I help creators and businesses rank in search, earn more relevant views and build sustainable growth, using research-led YouTube SEO and organic marketing.",
   "I turn quiet channels into searchable, clickable and watchable ones. With keyword research, sharp packaging and honest analytics, your videos reach the people already looking for them."
  ],
+ "extras.hero.byline": [
+  "YouTube SEO Specialist · Channel Growth Strategist"
+ ],
  "extras.hero.points": [
   [
    "Search-first YouTube SEO",
