@@ -1,4 +1,4 @@
-import {pricingTabs, tabOf} from './pricing.js?v=20270116';
+import {pricingTabs, tabOf} from './pricing.js?v=20270119';
 /* Settings for each collection that uses the new editor (see admin-collections.js). */
 
 const ICON_CHIPS = ['⌕', '↗', '◈', '◎', '▥', '◉', '◌', '▣', '✳', '✎', '◷', '▦', '♫', '▶', '✦', 'G', 'f'];

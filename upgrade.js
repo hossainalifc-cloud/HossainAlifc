@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270116';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270119';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -85,7 +85,7 @@ export function upgradeContent(raw) {
       'I help creators and brands get more search traffic, more clicks and longer watch time with keyword research, strong titles and thumbnails, and a clear channel strategy.'];
     if (e.hero?.byline === byline) e.hero.byline = byline + ' · Content Strategy Specialist';
     if (ledes.includes(e.hero?.lede)) e.hero.lede = 'I help creators and brands get more search traffic, more clicks and longer watch time.\nFrom niche and topic research to content strategy, titles, thumbnails and channel SEO, every video gets a clear plan. All growth is organic and guided by your YouTube Analytics.';
-    if (c.pricing?.title === 'Simple pricing for YouTube growth') c.pricing.title = 'Simple Pricing Plans';
+    if (['Simple pricing for YouTube growth', 'Simple Pricing Plans'].includes(c.pricing?.title)) c.pricing.title = 'Pricing Plan';
     e.textRev = 23;
   }
   return c;

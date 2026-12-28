@@ -3,7 +3,7 @@ export const DEFAULT_PRICING = {
   version: 2,
   enabled: true,
   eyebrow: '',
-  title: 'Simple Pricing Plans',
+  title: 'Pricing Plan',
   intro: 'One-time payment in US dollars. No subscription.',
   /* "videos=price per video" for custom and single-video orders; 10 videos = $350, the same as the bundle */
   tiers: ['2=38', '5=36', '10=35'],

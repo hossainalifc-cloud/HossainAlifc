@@ -118,3 +118,15 @@ body.big-names .svc-head>.fx-eyebrow{font-size:22px!important}}
 
 /* Headings: the first letter of every word is a capital */
 body.title-case #app-main#app-main#app-main :is(.section-head,.fx-head,.svc-head,.about-text,.cta-band,.audit-card) :is(h2,h3,.eyebrow,.fx-eyebrow){text-transform:capitalize!important}
+
+/* Pricing and Testimonials headings: the same large bold size as the other section names */
+body.big-names #app-main#app-main :is(#home-pricing .section-head,#home-testimonials .section-head)>h2{font-size:clamp(30px,4.4vw,50px)!important;font-weight:900!important;line-height:1.1!important;letter-spacing:-.02em!important;color:var(--text)!important;text-transform:capitalize!important}
+/* Client Feedback, Testimonials and the stars sit close together */
+body.big-names #app-main#app-main #home-testimonials .section-head>.eyebrow{font-size:15px!important;margin:0 0 4px!important}
+body.big-names #app-main#app-main #home-testimonials .section-head>h2{margin:0!important}
+body.big-names #home-testimonials .section-head .tm-rating{margin-top:6px}
+body.big-names #home-testimonials .section-head .tm-star{font-size:28px;vertical-align:-3px}
+body.big-names #home-testimonials .section-head .tm-rating-main{font-size:21px}
+body.big-names #home-testimonials .section-head .tm-rating-count{font-size:13.5px}
+@media(max-width:600px){body.big-names #app-main#app-main :is(#home-pricing .section-head,#home-testimonials .section-head)>h2{font-size:27px!important}
+body.big-names #app-main#app-main #home-testimonials .section-head>.eyebrow{font-size:13px!important}}
