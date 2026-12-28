@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270113';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270116';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -78,6 +78,16 @@ export function upgradeContent(raw) {
     if (c.copy?.homeServicesTitle === 'Services built to grow your channel.') c.copy.homeServicesTitle = 'My All Services';
     e.textRev = 22;
   }
+  /* Newer default wording. Only text that is still an earlier default is replaced; anything you wrote stays. */
+  if (!(e.textRev >= 23)) {
+    const byline = 'YouTube SEO Specialist · Channel Growth Strategist';
+    const ledes = ['I help creators and brands get more search traffic, higher click-through rate and longer watch time — through keyword research, optimized titles and thumbnails, and monetization-ready channel strategy. Every step is organic, policy-safe and backed by YouTube Analytics.',
+      'I help creators and brands get more search traffic, more clicks and longer watch time with keyword research, strong titles and thumbnails, and a clear channel strategy.'];
+    if (e.hero?.byline === byline) e.hero.byline = byline + ' · Content Strategy Specialist';
+    if (ledes.includes(e.hero?.lede)) e.hero.lede = 'I help creators and brands get more search traffic, more clicks and longer watch time.\nFrom niche and topic research to content strategy, titles, thumbnails and channel SEO, every video gets a clear plan. All growth is organic and guided by your YouTube Analytics.';
+    if (c.pricing?.title === 'Simple pricing for YouTube growth') c.pricing.title = 'Simple Pricing Plans';
+    e.textRev = 23;
+  }
   return c;
 }
 const TEXT_REV = {
@@ -94,20 +104,10 @@ const TEXT_REV = {
   "to be discovered."
  ],
  "extras.hero.lede": [
-  "I help creators and brands get more search traffic, more clicks and longer watch time with keyword research, strong titles and thumbnails, and a clear channel strategy.",
-  "I help creators and brands get more search traffic, higher click-through rate and longer watch time — through keyword research, optimized titles and thumbnails, and monetization-ready channel strategy. Every step is organic, policy-safe and backed by YouTube Analytics.",
   "I help creators and businesses rank in search, earn more relevant views and build sustainable growth, using research-led YouTube SEO and organic marketing.",
   "I turn quiet channels into searchable, clickable and watchable ones. With keyword research, sharp packaging and honest analytics, your videos reach the people already looking for them."
  ],
- "extras.hero.byline": [
-  "YouTube SEO Specialist · Channel Growth Strategist"
- ],
  "extras.hero.points": [
-  [
-   "Search-first YouTube SEO",
-   "100% organic, policy-safe growth",
-   "Analytics-driven reporting"
-  ],
   [
    "Organic methods only",
    "No bots or fake views",

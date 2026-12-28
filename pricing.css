@@ -115,3 +115,6 @@ body.big-names .svc-head>.fx-eyebrow{font-size:clamp(25px,3vw,36px)!important}
 body.big-names #home-faq .section-head>.eyebrow{font-size:20px!important}
 @media(max-width:600px){body.big-names :is(#home-services .container>.section-head,#home-why .section-head,#home-why .fx-head,#home-process .section-head,#home-process .fx-head,#home-portfolio .section-head,#home-portfolio .fx-head,#fx-tips .fx-head)>:is(.eyebrow,.fx-eyebrow){font-size:27px!important}
 body.big-names .svc-head>.fx-eyebrow{font-size:22px!important}}
+
+/* Headings: the first letter of every word is a capital */
+body.title-case #app-main#app-main#app-main :is(.section-head,.fx-head,.svc-head,.about-text,.cta-band,.audit-card) :is(h2,h3,.eyebrow,.fx-eyebrow){text-transform:capitalize!important}
