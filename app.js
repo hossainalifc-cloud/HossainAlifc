@@ -2,8 +2,8 @@ import {pricingSection} from './pricing.js?v=20270119';
 import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270122';
-import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270122';
+import {DEFAULT_SITE} from './site-data.js?v=20270123';
+import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270123';
 import {upgradeContent} from './upgrade.js?v=20270119';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
@@ -296,7 +296,7 @@ async function route(){
   applySeo();syncBack();
   phoneBar(site,path||'home');
   document.body.classList.toggle('ph-hide-board',site.phone?.hideBoard!==false);
-  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);phonePriceMore();
+  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);document.body.dataset.ph=['b','c'].includes(site.phone?.style)?site.phone.style:'a';phonePriceMore();
   const priceNav=document.querySelector('[data-nav="pricing"]');if(priceNav&&site.pricing?.enabled===false)priceNav.hidden=true;
 }
 

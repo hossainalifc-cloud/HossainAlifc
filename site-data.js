@@ -7,7 +7,7 @@ export const DEFAULT_SITE = {
   cardGlow: true,
   bigSectionNames: true,
   titleCaseHeadings: true,
-  phone: {categories:true, categoriesTitle:'What I Do', bar:true, hideBoard:true, twoColumns:true},
+  phone: {categories:true, categoriesTitle:'What I Do', bar:true, hideBoard:true, twoColumns:true, style:'a'},
   backButton: {enabled: true, label: 'Back'},
   brand: {
     name: "Hossain Ali",

@@ -450,13 +450,12 @@ export function phoneBar(s, path) {
   bar.innerHTML = items.map(([k, href, label]) => `<a href="${href}" class="${path === k ? 'on' : ''}">${phIcon(k)}<span>${esc(label)}</span></a>`).join('');
 }
 
-/* Phone: long package lists start short; the button (hidden on computers) opens the rest */
+/* Phone: packages start short; the button (hidden on computers) opens the full details */
 export function phonePriceMore() {
   document.querySelectorAll('.pr-card > ul').forEach(ul => {
-    const extra = ul.children.length - 4;
-    if (extra < 1 || ul.nextElementSibling?.classList.contains('ph-more')) return;
+    if (!ul.children.length || ul.nextElementSibling?.classList.contains('ph-more')) return;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ph-more';
-    const label = open => { btn.textContent = open ? 'Show Less' : `+ ${extra} More`; btn.setAttribute('aria-expanded', String(open)); };
+    const label = open => { btn.textContent = open ? 'Hide Details' : 'Details'; btn.setAttribute('aria-expanded', String(open)); };
     label(false);
     btn.addEventListener('click', () => label(ul.parentElement.classList.toggle('ph-open')));
     ul.after(btn);

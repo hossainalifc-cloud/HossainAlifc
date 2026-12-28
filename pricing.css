@@ -178,7 +178,6 @@ body.ph-grid #app-main#app-main .pr-card .pr-price,body.ph-grid #app-main#app-ma
 body.ph-grid #app-main#app-main .pr-card .pr-price span,body.ph-grid #app-main#app-main .pr-card .pr-price s{font-size:11px}
 body.ph-grid #app-main#app-main .pr-card ul{gap:5px;padding-top:9px;margin:9px 0}
 body.ph-grid #app-main#app-main .pr-card li{font-size:11px;line-height:1.4;padding-left:15px}
-body.ph-grid #app-main#app-main .pr-card:not(.ph-open) ul li:nth-child(n+5){display:none}
 body.ph-grid #app-main#app-main .pr-card .ph-more{display:block;align-self:flex-start;margin:0 0 10px;padding:0;border:0;background:none;color:var(--accent);font:800 11.5px Inter,sans-serif;cursor:pointer}
 body.ph-grid #app-main#app-main .pr-card .btn{font-size:12px;padding:11px 6px;margin-top:auto;width:100%}
 body.ph-grid #app-main#app-main .pr-card input,body.ph-grid #app-main#app-main .pr-card label{font-size:11.5px;min-width:0}
@@ -232,3 +231,61 @@ body.ph-grid #site-footer .footer-book{display:inline-flex;margin-top:12px;paddi
 body.ph-grid #site-footer .footer-bottom{padding:12px 0;font-size:10.5px;text-align:center}
 body.ph-grid #site-footer .footer-bottom .container{display:flex;flex-direction:column;align-items:center;gap:6px}
 }
+
+/* Packages on a phone: name, price, one short line, Details and the button */
+@media(max-width:600px){
+body.ph-grid #app-main#app-main .pr-card:not(.ph-open) :is(ul,.pr-target,.pr-tiers,.pr-channel){display:none}
+body.ph-grid #app-main#app-main .pr-card:not(.ph-open)>.pr-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ph-grid #app-main#app-main .pr-card{gap:0}
+body.ph-grid #app-main#app-main .pr-card h3{margin:0 0 5px}
+body.ph-grid #app-main#app-main .pr-card>.pr-desc{margin:0 0 7px}
+body.ph-grid #app-main#app-main .pr-card .pr-price{margin:0 0 7px;padding:0;border:0}
+body.ph-grid #app-main#app-main .pr-card .pr-picker{margin:0 0 7px;padding:7px;gap:5px}
+body.ph-grid #app-main#app-main .pr-card .pr-picker>span{font-size:10.5px}
+body.ph-grid #app-main#app-main .pr-card .pr-total{font-size:11px;margin:0}
+body.ph-grid #app-main#app-main .pr-card .ph-more{margin:auto 0 8px}
+body.ph-grid #app-main#app-main .pr-card .btn{margin-top:0;min-height:0}
+body.ph-grid #app-main#app-main .pr-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+body.ph-grid #app-main#app-main .pr-steps li{font-size:11px;padding:9px;gap:7px;min-width:0}
+body.ph-grid #app-main#app-main .pr-note{font-size:10.5px;margin-top:8px}
+body.ph-grid #app-main#app-main .pr-section .section-head{margin-bottom:12px}
+body.ph-grid #app-main#app-main .pr-section .section-head p{font-size:13px}
+}
+
+/* ---------- Phone design B: app style list, one tidy row per item ---------- */
+@media(max-width:600px){
+body.ph-grid[data-ph="b"] #app-main#app-main .section{padding-block:30px}
+body.ph-grid[data-ph="b"] #app-main#app-main :is(.svc-grid,.why-grid,.process-grid,#home-process .fx-grid,.pr-grid){grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-card{display:grid!important;grid-template-columns:40px minmax(0,1fr) 16px;column-gap:11px;align-items:center;padding:10px 11px!important;border-radius:13px}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-icon{grid-column:1;grid-row:1/3;margin:0}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-card :is(.service-card-kicker,.service-options-count){display:none}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-card h3{grid-column:2;margin:0}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-card p{grid-column:2;margin:2px 0 0;-webkit-line-clamp:1}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-card .learn-link{grid-column:3;grid-row:1/3;margin:0;font-size:0}
+body.ph-grid[data-ph="b"] #app-main#app-main .svc-grid .service-card .learn-link span{font-size:15px}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-grid>.pr-card{grid-column:auto!important;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:12px!important;border-radius:13px}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>*{grid-column:1/-1}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>h3{grid-column:1;grid-row:1;margin:0}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>.pr-price{grid-column:2;grid-row:1;margin:0;text-align:right}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card .pr-price strong{font-size:19px}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card .pr-price small{display:block;font-size:10px}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>.pr-desc{margin:3px 0 0}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card:not(.ph-open)>.pr-desc{-webkit-line-clamp:1}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>.ph-more{grid-column:1;margin:8px 0 0;justify-self:start}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>.btn{grid-column:2;width:auto;margin:8px 0 0;padding:9px 16px}
+body.ph-grid[data-ph="b"] #app-main#app-main .pr-card>.pr-badge{position:static;transform:none;grid-column:1/-1;justify-self:start;margin:0 0 6px;font-size:9.5px;padding:3px 9px}
+body.ph-grid[data-ph="b"] #app-main#app-main :is(.why-card,.process-card,#home-process .fx-card){grid-column:auto!important;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;padding:10px 11px!important;border-radius:13px}
+body.ph-grid[data-ph="b"] #app-main#app-main :is(.why-card,.process-card,#home-process .fx-card)>*{grid-column:2}
+body.ph-grid[data-ph="b"] #app-main#app-main :is(.why-card,.process-card,#home-process .fx-card)>:first-child{grid-column:1;grid-row:1/3;font-size:15px}
+body.ph-grid[data-ph="b"] #app-main#app-main :is(.why-card,.process-card,#home-process .fx-card) h3{margin:0 0 2px}
+}
+
+/* ---------- Phone design C: every section is one row you swipe ---------- */
+@media(max-width:600px){
+body.ph-grid[data-ph="c"] #app-main#app-main .section{padding-block:30px}
+body.ph-grid[data-ph="c"] #app-main#app-main :is(.svc-grid,.why-grid,.process-grid,#home-process .fx-grid,.pr-grid,#home-portfolio .project-grid){display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:9px!important;align-items:stretch;padding:14px 17px 8px;margin-inline:-17px;scroll-padding-inline:17px;scrollbar-width:none}
+body.ph-grid[data-ph="c"] #app-main#app-main :is(.svc-grid,.why-grid,.process-grid,#home-process .fx-grid,.pr-grid,#home-portfolio .project-grid)>*{flex:0 0 46%;width:auto;min-width:0;scroll-snap-align:start;opacity:1!important;translate:none!important}
+body.ph-grid[data-ph="c"] #app-main#app-main .pr-grid>*{flex-basis:58%}
+body.ph-grid[data-ph="c"] #app-main#app-main #home-portfolio .project-grid>*{flex-basis:64%}
+}
+@media(max-width:600px){body.ph-grid[data-ph="b"] #app-main#app-main .pr-stepper{justify-content:flex-start;gap:6px}body.ph-grid[data-ph="b"] #app-main#app-main .pr-stepper input{flex:0 0 64px;width:64px}}
