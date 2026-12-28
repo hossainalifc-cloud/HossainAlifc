@@ -154,3 +154,81 @@ body.has-ph-bar{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 #ph-bar svg{width:21px;height:21px}#ph-bar a.on{color:var(--accent)}
 body.has-ph-bar #wa-float{bottom:calc(78px + env(safe-area-inset-bottom))!important}
 }
+
+/* ---------- Phone only: compact two column layout ---------- */
+.ph-more{display:none}
+@media(max-width:600px){
+body.ph-grid #app-main#app-main .svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+body.ph-grid #app-main#app-main .svc-grid .service-card{padding:13px 11px!important;min-width:0}
+body.ph-grid #app-main#app-main .svc-grid .service-icon{width:36px;height:36px;font-size:16px;margin-bottom:9px}
+body.ph-grid #app-main#app-main .svc-grid .service-card-kicker{font-size:8.5px;margin:0 0 5px;letter-spacing:.07em}
+body.ph-grid #app-main#app-main .svc-grid .service-card h3{font-size:13.5px;line-height:1.3;margin:0 0 5px}
+body.ph-grid #app-main#app-main .svc-grid .service-card p{font-size:11.5px;line-height:1.45;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.ph-grid #app-main#app-main .svc-grid .learn-link,body.ph-grid #app-main#app-main .svc-grid .service-options-count{font-size:11.5px}
+body.ph-grid #app-main#app-main .svc-tabs{gap:4px;padding:5px;border-radius:18px}
+body.ph-grid #app-main#app-main .svc-tabs .cr-tab{font-size:12px;padding:9px 6px}
+body.ph-grid #app-main#app-main .svc-head{margin-bottom:12px}
+
+body.ph-grid #app-main#app-main .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 9px!important;align-items:stretch}
+body.ph-grid #app-main#app-main .pr-grid>.pr-card:last-child:nth-child(odd){grid-column:1/-1}
+body.ph-grid #app-main#app-main .pr-card{padding:15px 10px 11px!important;min-width:0}
+body.ph-grid #app-main#app-main .pr-card h3{font-size:13.5px;line-height:1.3}
+body.ph-grid #app-main#app-main .pr-card>p{font-size:11.5px;line-height:1.45}
+body.ph-grid #app-main#app-main .pr-card .pr-price,body.ph-grid #app-main#app-main .pr-card .pr-price strong{font-size:23px}
+body.ph-grid #app-main#app-main .pr-card .pr-price span,body.ph-grid #app-main#app-main .pr-card .pr-price s{font-size:11px}
+body.ph-grid #app-main#app-main .pr-card ul{gap:5px;padding-top:9px;margin:9px 0}
+body.ph-grid #app-main#app-main .pr-card li{font-size:11px;line-height:1.4;padding-left:15px}
+body.ph-grid #app-main#app-main .pr-card:not(.ph-open) ul li:nth-child(n+5){display:none}
+body.ph-grid #app-main#app-main .pr-card .ph-more{display:block;align-self:flex-start;margin:0 0 10px;padding:0;border:0;background:none;color:var(--accent);font:800 11.5px Inter,sans-serif;cursor:pointer}
+body.ph-grid #app-main#app-main .pr-card .btn{font-size:12px;padding:11px 6px;margin-top:auto;width:100%}
+body.ph-grid #app-main#app-main .pr-card input,body.ph-grid #app-main#app-main .pr-card label{font-size:11.5px;min-width:0}
+
+body.ph-grid #app-main#app-main .why-grid,body.ph-grid #app-main#app-main .process-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+body.ph-grid #app-main#app-main .why-grid>:last-child:nth-child(odd),body.ph-grid #app-main#app-main .process-grid>:last-child:nth-child(odd){grid-column:1/-1}
+body.ph-grid #app-main#app-main .why-card,body.ph-grid #app-main#app-main .process-card,body.ph-grid #app-main#app-main #home-process .fx-card{padding:13px 11px!important;min-width:0}
+body.ph-grid #app-main#app-main .why-card h3,body.ph-grid #app-main#app-main .process-card h3,body.ph-grid #app-main#app-main #home-process .fx-card h3{font-size:13.5px;line-height:1.3;margin:6px 0 5px}
+body.ph-grid #app-main#app-main .why-card p,body.ph-grid #app-main#app-main .process-card p,body.ph-grid #app-main#app-main #home-process .fx-card p{font-size:11.5px;line-height:1.45;margin:0}
+body.ph-grid #app-main#app-main .why-number{font-size:18px}
+body.ph-grid #app-main#app-main #home-process .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+
+body.ph-grid #app-main#app-main :is(#home-testimonials,.tm-wrap){--tm-w:calc((100vw - 44px)/2);--tm-h:208px;--tm-gap:9px}
+body.ph-grid #app-main#app-main .tm-card{padding:12px 11px 10px}
+body.ph-grid #app-main#app-main .tm-title{font-size:12.5px;padding-right:0}
+body.ph-grid #app-main#app-main .tm-client{font-size:11px;margin:6px 0 8px}
+body.ph-grid #app-main#app-main .tm-text{font-size:11.5px;line-height:1.45;-webkit-line-clamp:4}
+body.ph-grid #app-main#app-main .tm-stars-card{font-size:13px;padding-top:6px}
+
+body.ph-grid #app-main#app-main .cr-section{--cr-w:calc((100vw - 44px)/2);--cr-gap:9px}
+body.ph-grid #app-main#app-main .cr-card{padding:13px 11px 11px;min-width:0}
+body.ph-grid #app-main#app-main .cr-card :is(.cr-title){font-size:12.5px;line-height:1.3}
+body.ph-grid #app-main#app-main .cr-card :is(.cr-org,.cr-text,.cr-chip,.cr-more,.cr-kind,.cr-type){font-size:10.5px}
+body.ph-grid #app-main#app-main .cr-card .cr-text{line-height:1.45}
+body.ph-grid #app-main#app-main .cr-card .cr-ico{width:34px;height:34px;font-size:15px}
+
+/* Inside a service: options side by side, details easy to read */
+body.ph-grid #app-main#app-main .detail-panel{padding:16px 13px}
+body.ph-grid #app-main#app-main .detail-panel h2{font-size:18px;line-height:1.3;margin:6px 0 9px}
+body.ph-grid #app-main#app-main .detail-panel h3{font-size:16px;margin:20px 0 10px}
+body.ph-grid #app-main#app-main .detail-panel p,body.ph-grid #app-main#app-main .detail-list li{font-size:13.5px;line-height:1.55}
+body.ph-grid #app-main#app-main .detail-list li{margin-bottom:6px}
+body.ph-grid #app-main#app-main .service-child-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.ph-grid #app-main#app-main .service-child-list a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:11px 10px;margin:0;min-width:0}
+body.ph-grid #app-main#app-main .service-child-list a b{font-size:12.5px;line-height:1.3}
+body.ph-grid #app-main#app-main .service-child-list a small{font-size:11px;line-height:1.4}
+body.ph-grid #app-main#app-main .detail-panel .btn{display:flex;justify-content:center;width:100%}
+body.ph-grid #app-main#app-main .sidebar-box{padding:16px 14px}
+
+/* Footer */
+body.ph-grid #site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;padding:26px 0 18px}
+body.ph-grid #site-footer .footer-main>:first-child,body.ph-grid #site-footer .footer-main>:last-child{grid-column:1/-1;text-align:center}
+body.ph-grid #site-footer .footer-brand-link,body.ph-grid #site-footer .social-list{justify-content:center}
+body.ph-grid #site-footer .footer-brand p{font-size:12px;line-height:1.5;margin:8px auto 10px;max-width:320px}
+body.ph-grid #site-footer h3{font-size:12px;margin:0 0 7px;text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+body.ph-grid #site-footer .footer-links{display:block}
+body.ph-grid #site-footer .footer-links a{display:block;font-size:11.5px;line-height:1.35;margin:0;padding:4px 0}
+body.ph-grid #site-footer .footer-contact{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:12px}
+body.ph-grid #site-footer .footer-contact>*{margin:0}
+body.ph-grid #site-footer .footer-book{display:inline-flex;margin-top:12px;padding:10px 20px;border:1px solid var(--line);border-radius:99px;font-size:12px}
+body.ph-grid #site-footer .footer-bottom{padding:12px 0;font-size:10.5px;text-align:center}
+body.ph-grid #site-footer .footer-bottom .container{display:flex;flex-direction:column;align-items:center;gap:6px}
+}

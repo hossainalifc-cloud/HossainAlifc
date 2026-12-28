@@ -2,8 +2,8 @@ import {pricingSection} from './pricing.js?v=20270119';
 import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {DEFAULT_SITE} from './site-data.js?v=20270120';
-import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar} from './extras.js?v=20270120';
+import {DEFAULT_SITE} from './site-data.js?v=20270122';
+import {mountChrome,homeExtras,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270122';
 import {upgradeContent} from './upgrade.js?v=20270119';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
@@ -296,10 +296,14 @@ async function route(){
   applySeo();syncBack();
   phoneBar(site,path||'home');
   document.body.classList.toggle('ph-hide-board',site.phone?.hideBoard!==false);
+  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);phonePriceMore();
   const priceNav=document.querySelector('[data-nav="pricing"]');if(priceNav&&site.pricing?.enabled===false)priceNav.hidden=true;
 }
 
 $('#mobile-menu-toggle').addEventListener('click',()=>{const open=$('#main-nav').classList.toggle('open');$('#mobile-menu-toggle').setAttribute('aria-expanded',String(open));});
+/* The phone menu closes as soon as a link is chosen (also for links that only scroll) or on a tap outside */
+function closeMobileMenu(){$('#main-nav').classList.remove('open');$('#mobile-menu-toggle').setAttribute('aria-expanded','false');document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));}
+document.addEventListener('click',e=>{if(!$('#main-nav').classList.contains('open')||e.target.closest('#mobile-menu-toggle'))return;if(e.target.closest('#main-nav a')||!e.target.closest('#main-nav'))closeMobileMenu();},true);
 const servicesDropdown=$('#services-dropdown'),servicesToggle=$('.nav-dropdown-toggle');
 function setServicesDropdown(open){servicesDropdown.classList.toggle('open',open);servicesToggle.setAttribute('aria-expanded',String(open));}
 let wasOpenBeforePress=false;servicesToggle.addEventListener('pointerdown',()=>{wasOpenBeforePress=servicesDropdown.classList.contains('open');});servicesToggle.addEventListener('click',e=>{e.stopPropagation();const next=e.detail===0?!servicesDropdown.classList.contains('open'):!wasOpenBeforePress;setServicesDropdown(next);});
