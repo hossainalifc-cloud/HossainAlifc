@@ -94,6 +94,7 @@ const TEXT_REV = {
   "to be discovered."
  ],
  "extras.hero.lede": [
+  "I help creators and brands get more search traffic, more clicks and longer watch time with keyword research, strong titles and thumbnails, and a clear channel strategy.",
   "I help creators and brands get more search traffic, higher click-through rate and longer watch time — through keyword research, optimized titles and thumbnails, and monetization-ready channel strategy. Every step is organic, policy-safe and backed by YouTube Analytics.",
   "I help creators and businesses rank in search, earn more relevant views and build sustainable growth, using research-led YouTube SEO and organic marketing.",
   "I turn quiet channels into searchable, clickable and watchable ones. With keyword research, sharp packaging and honest analytics, your videos reach the people already looking for them."

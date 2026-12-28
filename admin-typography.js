@@ -1,7 +1,7 @@
 /* Admin → Typography: independent controls for every text element, per device.
    Untouched properties are not written, so the original design stays exactly as it is.
    "Original" values are measured from the real public site (hidden frame) so sliders start where the design is. */
-import {TYPO_ELEMENTS, DEVICES, PROPS, buildTypographyCss} from './typography.js?v=20261231';
+import {TYPO_ELEMENTS, DEVICES, PROPS, buildTypographyCss} from './typography.js?v=20270114';
 
 const FALLBACK = {
   testimonialTitle: {size: 18, weight: 800, lineHeight: 1.28, letterSpacing: 0, align: 'left'},

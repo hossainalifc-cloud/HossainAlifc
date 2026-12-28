@@ -8,7 +8,7 @@ export const TYPO_ELEMENTS = [
   {key:'servicesHeading', group:'Headings', label:'Services section heading', sel:['#home-services .section-head h2'], sample:'My All Services'},
   {key:'subheading', group:'Headings', label:'Subheadings & card titles', sel:['.svc-head h3', '.why-card h3', '.process-card h3', '.fx-card h3', '.service-card h3'], sample:'SEO-led execution'},
   {key:'paragraph', group:'Body text', label:'Paragraphs', sel:['.about-text p', '.section-head p', '.fx-head p', '.page-content p', '.detail-panel p'], sample:'I help creators and businesses grow organically.'},
-  {key:'description', group:'Body text', label:'Descriptions (hero & cards)', sel:['.hx-lede', '.service-card p', '.why-card p', '.process-card p', '.fx-card p', '.pc-row p'], sample:'Research-led channel and video optimization.'},
+  {key:'description', group:'Body text', label:'Descriptions (hero & cards)', sel:['.hx-lede', '.hx-lede p', '.service-card p', '.why-card p', '.process-card p', '.fx-card p', '.pc-row p'], sample:'Research-led channel and video optimization.'},
   {key:'smallLabel', group:'Body text', label:'Small labels', sel:['.eyebrow', '.fx-eyebrow', '.service-card-kicker', '.hx-by'], sample:'YOUTUBE SEO'},
   {key:'button', group:'Buttons', label:'Buttons', sel:['.btn', '.header-cta', '.learn-link'], sample:'Get a Free Consultation'},
   {key:'portfolioTitle', group:'Portfolio', label:'Portfolio titles', sel:['.pc-body h3', '.project-body h3'], sample:'Subscribers 24K to 108K'},
