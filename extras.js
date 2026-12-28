@@ -167,6 +167,7 @@ function openTool(chip) {
   closeTool(); chip.classList.add('on'); chip.closest('.marquee')?.classList.add('paused');
   const pop = document.createElement('div'); pop.className = 'tool-pop'; pop.setAttribute('role', 'status');
   pop.innerHTML = `<b>${esc(chip.dataset.tool)}</b>${chip.dataset.note ? `<span>${esc(chip.dataset.note)}</span>` : ''}`;
+  const icon = chip.querySelector('img, .tool-letter')?.cloneNode(true); if (icon) pop.prepend(icon);
   document.body.append(pop);
   const r = chip.getBoundingClientRect();
   pop.style.left = Math.max(12, Math.min(innerWidth - pop.offsetWidth - 12, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px';
@@ -187,7 +188,7 @@ export function homeExtras(s) {
   const t = e.tools || {};
   q('#fx-tools')?.remove();
   if (on(t) && (t.items || []).some(i => i.name && i.enabled !== false)) {
-    const row = (t.items || []).filter(i => i.name && i.enabled !== false).map(i => `<button type="button" class="tool-chip" data-tool="${esc(i.name)}" data-note="${esc(i.note)}">${i.iconUrl ? `<img src="${esc(i.iconUrl)}" alt="" width="20" height="20" loading="lazy" decoding="async">` : ''}${esc(i.name)}</button>`).join('');
+    const row = (t.items || []).filter(i => i.name && i.enabled !== false).map(i => `<button type="button" class="tool-chip" data-tool="${esc(i.name)}" data-note="${esc(i.note)}">${i.iconUrl ? `<img src="${esc(i.iconUrl)}" alt="" width="20" height="20" loading="lazy" decoding="async">` : `<i class="tool-letter" aria-hidden="true">${esc(String(i.name).trim().charAt(0))}</i>`}<span class="tool-name">${esc(i.name)}</span></button>`).join('');
     const rowClone = row.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
     q('.stats-wrap')?.insertAdjacentHTML('afterend', `<section class="fx-tools" id="fx-tools" aria-label="${esc(t.title || 'Tools I use')}"><div class="fx-tools-title">${esc(t.title || 'Tools I use')}</div><div class="marquee"><div class="marquee-track" style="--marquee-time:${Number(t.speed) || 40}s">${row}${rowClone}${rowClone}${rowClone}</div></div></section>`);
     const px = Number(s.extras?.sliders?.toolsSpeed), track = q('#fx-tools .marquee-track');
