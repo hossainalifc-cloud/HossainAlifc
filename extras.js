@@ -181,18 +181,28 @@ addEventListener('popstate', closeTool);
 
 /* ------------------------------------------------------------ home blocks */
 const head = (eyebrow, title, intro, tag = 'h2') => `<div class="fx-head">${eyebrow ? `<span class="fx-eyebrow">${esc(eyebrow)}</span>` : ''}<${tag}>${esc(title)}</${tag}>${intro ? `<p>${esc(intro)}</p>` : ''}</div>`;
+export function toolsSection(s) {
+  const t = ex(s).tools || {};
+  if (!on(t) || !(t.items || []).some(i => i.name && i.enabled !== false)) return '';
+  const row = (t.items || []).filter(i => i.name && i.enabled !== false).map(i => `<button type="button" class="tool-chip" data-tool="${esc(i.name)}" data-note="${esc(i.note)}">${i.iconUrl ? `<img src="${esc(i.iconUrl)}" alt="" width="20" height="20" loading="lazy" decoding="async">` : `<i class="tool-letter" aria-hidden="true">${esc(String(i.name).trim().charAt(0))}</i>`}<span class="tool-name">${esc(i.name)}</span></button>`).join('');
+  const rowClone = row.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
+  return `<section class="fx-tools" id="fx-tools" aria-label="${esc(t.title || 'Tools I use')}"><div class="fx-tools-title">${esc(t.title || 'Tools I use')}</div><div class="marquee"><div class="marquee-track" style="--marquee-time:${Number(t.speed) || 40}s">${row}${rowClone}${rowClone}${rowClone}</div></div></section>`;
+}
+export function speedTools(s) {
+  const px = Number(s.extras?.sliders?.toolsSpeed), track = document.querySelector('#fx-tools .marquee-track');
+  if (px > 0 && track?.offsetWidth) track.style.setProperty('--marquee-time', (track.offsetWidth / 4 / px).toFixed(1) + 's');
+}
+
 export function homeExtras(s) {
   site = s; const e = ex(site);
   const q = sel => document.querySelector(sel);
   /* Tools marquee: moves right → left */
   const t = e.tools || {};
   q('#fx-tools')?.remove();
-  if (on(t) && (t.items || []).some(i => i.name && i.enabled !== false)) {
-    const row = (t.items || []).filter(i => i.name && i.enabled !== false).map(i => `<button type="button" class="tool-chip" data-tool="${esc(i.name)}" data-note="${esc(i.note)}">${i.iconUrl ? `<img src="${esc(i.iconUrl)}" alt="" width="20" height="20" loading="lazy" decoding="async">` : `<i class="tool-letter" aria-hidden="true">${esc(String(i.name).trim().charAt(0))}</i>`}<span class="tool-name">${esc(i.name)}</span></button>`).join('');
-    const rowClone = row.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
-    q('.stats-wrap')?.insertAdjacentHTML('afterend', `<section class="fx-tools" id="fx-tools" aria-label="${esc(t.title || 'Tools I use')}"><div class="fx-tools-title">${esc(t.title || 'Tools I use')}</div><div class="marquee"><div class="marquee-track" style="--marquee-time:${Number(t.speed) || 40}s">${row}${rowClone}${rowClone}${rowClone}</div></div></section>`);
-    const px = Number(s.extras?.sliders?.toolsSpeed), track = q('#fx-tools .marquee-track');
-    if (px > 0 && track?.offsetWidth) track.style.setProperty('--marquee-time', (track.offsetWidth / 4 / px).toFixed(1) + 's');
+  const tools = toolsSection(s);
+  if (tools) {
+    q('.stats-wrap')?.insertAdjacentHTML('afterend', tools);
+    speedTools(s);
   }
   /* How I work */
   const h = e.howItWorks || {};
@@ -420,19 +430,21 @@ const phIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 /* Home, phone only: what I do, at a glance. Call after the page is drawn. */
 export function phoneCategories(s, list) {
   const cfg = s.phone || {}, wrap = document.querySelector('.stats-wrap');
-  if (!wrap || cfg.categories === false) return;
+  if (!wrap || (cfg.categories === false && cfg.tabs === false)) return;
+  const tabbed = cfg.tabs !== false;
   const layout = ex(s).servicesLayout || {};
-  const groups = document.getElementById('home-services') ? serviceGroups(s, list) : [];
-  const tiles = groups.map(([key, items]) => `<button type="button" class="ph-cat" data-ph-cat="${key}"><i>${phIcon(key)}</i><b>${esc(String(layout[key]?.tabLabel ?? '').trim() || SVC_DEFAULT_TABS[key])}</b><small>${items.length} ${items.length === 1 ? 'Service' : 'Services'}</small></button>`).join('');
-  const links = [['home-portfolio', s.nav.portfolio || 'Portfolio'], ['home-pricing', s.nav.pricing || 'Pricing'], ['home-testimonials', s.nav.testimonials || 'Testimonials']]
-    .filter(([id]) => document.getElementById(id)).map(([id, label]) => `<button type="button" data-ph-go="${id}">${esc(label)}</button>`).join('');
+  const groups = cfg.categories !== false && document.getElementById('home-services') ? serviceGroups(s, list) : [];
+  const tiles = groups.map(([key, items]) => `<${tabbed ? `a href="/services#svc-${key}"` : 'button type="button"'} class="ph-cat" data-ph-cat="${key}"><i>${phIcon(key)}</i><b>${esc(String(layout[key]?.tabLabel ?? '').trim() || SVC_DEFAULT_TABS[key])}</b><small>${items.length} ${items.length === 1 ? 'Service' : 'Services'}</small></${tabbed ? 'a' : 'button'}>`).join('');
+  const links = [['home-portfolio', s.nav.portfolio || 'Portfolio', '/portfolio'], ['home-pricing', s.nav.pricing || 'Pricing', '/pricing'], ['home-testimonials', s.nav.testimonials || 'Testimonials', '/testimonials'], ['about-preview', s.nav.about || 'About', '/about']]
+    .filter(([id]) => document.getElementById(id) && (tabbed || id !== 'about-preview'))
+    .map(([id, label, href]) => tabbed ? `<a href="${href}">${esc(label)}</a>` : `<button type="button" data-ph-go="${id}">${esc(label)}</button>`).join('');
   if (!tiles && !links) return;
-  wrap.insertAdjacentHTML('afterend', `<section class="ph-home container" id="ph-home"><h2>${esc(cfg.categoriesTitle || 'What I Do')}</h2><div class="ph-cats">${tiles}</div><div class="ph-links">${links}</div></section>`);
+  wrap.insertAdjacentHTML('afterend', `<section class="ph-home container" id="ph-home">${tiles ? `<h2>${esc(cfg.categoriesTitle || 'What I Do')}</h2><div class="ph-cats">${tiles}</div>` : ''}<div class="ph-links">${links}</div></section>`);
   const go = id => document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'});
   document.getElementById('ph-home').addEventListener('click', e => {
     const cat = e.target.closest('[data-ph-cat]'), link = e.target.closest('[data-ph-go]');
     if (link) go(link.dataset.phGo);
-    if (!cat) return;
+    if (!cat || tabbed) return;
     const tab = document.querySelector(`#home-services [data-svc-tab="${cat.dataset.phCat}"]`);
     tab?.click(); go(tab ? 'home-services' : 'svc-' + cat.dataset.phCat);
   });
@@ -442,7 +454,9 @@ export function phoneCategories(s, list) {
 export function phoneBar(s, path) {
   let bar = document.getElementById('ph-bar');
   const vis = s.navVisibility || {};
-  const items = [['home', '/', s.nav.home], ['services', '/services', s.nav.services], ['portfolio', '/portfolio', s.nav.portfolio], ['pricing', '/#home-pricing', s.nav.pricing || 'Pricing'], ['contact', '/contact', s.nav.contact]]
+  const tabbed = s.phone?.tabs !== false;
+  const home = ['home', '/', s.nav.home], services = ['services', '/services', s.nav.services], work = ['portfolio', '/portfolio', tabbed ? s.phone?.workLabel || 'Work' : s.nav.portfolio];
+  const items = [home, ...(tabbed ? [work, services] : [services, work]), ['pricing', tabbed ? '/pricing' : '/#home-pricing', s.nav.pricing || 'Pricing'], ['contact', '/contact', s.nav.contact]]
     .filter(([k]) => vis[k] !== false && !(k === 'pricing' && s.pricing?.enabled === false));
   const show = s.phone?.bar !== false && items.length > 0;
   document.body.classList.toggle('has-ph-bar', show);
