@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270112';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270113';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -94,10 +94,16 @@ const TEXT_REV = {
   "to be discovered."
  ],
  "extras.hero.lede": [
+  "I help creators and brands get more search traffic, higher click-through rate and longer watch time — through keyword research, optimized titles and thumbnails, and monetization-ready channel strategy. Every step is organic, policy-safe and backed by YouTube Analytics.",
   "I help creators and businesses rank in search, earn more relevant views and build sustainable growth, using research-led YouTube SEO and organic marketing.",
   "I turn quiet channels into searchable, clickable and watchable ones. With keyword research, sharp packaging and honest analytics, your videos reach the people already looking for them."
  ],
  "extras.hero.points": [
+  [
+   "Search-first YouTube SEO",
+   "100% organic, policy-safe growth",
+   "Analytics-driven reporting"
+  ],
   [
    "Organic methods only",
    "No bots or fake views",

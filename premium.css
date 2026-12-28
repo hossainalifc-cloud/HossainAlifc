@@ -353,3 +353,10 @@ button.fx-tip.open:after{animation:shine .8s ease}
 .marquee.dragging,.marquee.dragging *,.tm-marquee.dragging,.tm-marquee.dragging *,.cr-marquee.dragging,.cr-marquee.dragging *{cursor:grabbing}
 /* touch screens keep a "hover" after a tap: do not let that freeze the tools row */
 @media(hover:none){.marquee:not(.paused) .marquee-track{animation-play-state:running}}
+
+/* Hero without the check marks: bigger headline, calmer spacing */
+.hx h1{font-size:clamp(36px,5vw,66px);margin:0 0 24px}
+.hx-by{margin:22px 0 16px}
+.hx-lede{font-size:18px;line-height:1.75;max-width:540px;margin:0 0 36px;border-left:0;padding-left:0}
+.hx-actions{gap:14px}.hx-actions .btn{padding:17px 32px;font-size:15px}
+@media(max-width:600px){.hx h1{font-size:34px}.hx-lede{font-size:15px;margin-bottom:24px}.hx-actions .btn{padding:14px 20px;font-size:14px}}

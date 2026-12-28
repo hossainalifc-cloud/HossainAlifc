@@ -56,10 +56,14 @@ export function mountChrome(s) {
 
 /* ------------------------------------------------------------ hero (no photo) */
 let typer = null;
+/* The top of the homepage is written without hyphens or dashes */
+const noDash = v => String(v ?? '').replace(/\s*[—–]\s*/g, ', ').replace(/(?<=[\p{L}\p{N}])-(?=\p{L})/gu, ' ');
 export function heroSection(s, videoHtml, {linkAttrs}) {
-  site = s; const e = ex(s), x = e.hero || {}, h = s.home, c = s.copy || {};
+  site = s; const e = ex(s), raw = e.hero || {}, h = s.home, c = s.copy || {};
+  const x = {...raw}; ['byline', 'title', 'titleAccent', 'lede', 'resultTitle', 'resultMeta'].forEach(k => { x[k] = noDash(x[k]); });
+  ['points', 'keywords', 'meters', 'steps'].forEach(k => { if (Array.isArray(x[k])) x[k] = x[k].map(noDash); });
   const img = x.visual === 'image' && x.imageUrl ? `<img class="hx-custom" src="${esc(x.imageUrl)}" alt="">` : '';
-  const board = `<div class="hx-board" aria-hidden="true"><div class="hx-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="hx-typed">${esc((x.keywords || [])[0] || '')}</span><span class="hx-caret"></span></div><div class="hx-result"><span class="hx-thumb">▶</span><span><strong>${esc(x.resultTitle)}</strong><small>${esc(x.resultMeta)}</small></span><span class="hx-rank">${esc(x.rank)}</span></div><div class="hx-meters">${((x.meters && x.meters.length) ? x.meters : ['Search visibility', 'Click-through rate', 'Audience retention']).slice(0, 4).map((m, i) => `<div class="hx-meter" style="--w:${Math.min(100, Math.max(5, Number((x.meterValues || [])[i]) || [86, 72, 92, 64][i]))}%;--d:${i * 220}ms"><span>${esc(m)}</span><i><b></b></i></div>`).join('')}</div><div class="hx-steps">${(x.steps || []).slice(0, 4).map(v => `<span>${esc(v)}</span>`).join('')}</div></div>`;
+  const board = `<div class="hx-board" aria-hidden="true"><div class="hx-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="hx-typed">${esc((x.keywords || [])[0] || '')}</span><span class="hx-caret"></span></div><div class="hx-result"><span class="hx-thumb">▶</span><span><strong>${esc(x.resultTitle)}</strong><small>${esc(x.resultMeta)}</small></span><span class="hx-rank">${esc(x.rank)}</span></div><div class="hx-meters">${((x.meters && x.meters.length) ? x.meters : ['Search visibility', 'Click through rate', 'Audience retention']).slice(0, 4).map((m, i) => `<div class="hx-meter" style="--w:${Math.min(100, Math.max(5, Number((x.meterValues || [])[i]) || [86, 72, 92, 64][i]))}%;--d:${i * 220}ms"><span>${esc(m)}</span><i><b></b></i></div>`).join('')}</div><div class="hx-steps">${(x.steps || []).slice(0, 4).map(v => `<span>${esc(v)}</span>`).join('')}</div></div>`;
   const baseVisual = img || (x.visual === 'none' ? '' : board);
   const visual = videoHtml ? `<div class="hx-stack">${baseVisual}${videoHtml}</div>` : baseVisual;
   clearInterval(typer); typer = null;
@@ -74,7 +78,7 @@ export function heroSection(s, videoHtml, {linkAttrs}) {
     }, 70);
   }
   const width = Math.min(520, Math.max(280, Number(e.heroBoardWidth) || 380));
-  return `<section class="hx" style="--board:${width}px">${backdrop(e.heroBg || {})}<div class="container hx-grid ${visual ? '' : 'solo'}"><div>${on(e.openForWork) && ['hero', 'both'].includes(e.openForWork.position) ? `<span class="avail"><i></i>${esc(e.openForWork?.label || 'Open for work')}</span>` : ''}<p class="hx-by"><b>${esc(h.nameLine)}</b><span>${esc(x.byline)}</span></p><h1>${esc(x.title)}<em>${esc(x.titleAccent)}</em></h1><p class="hx-lede">${esc(x.lede)}</p><div class="hx-actions"><a class="btn btn-red" ${linkAttrs(h.primaryCtaUrl || '/consultation')}>${esc(h.primaryCta)} →</a><a class="btn btn-outline" ${linkAttrs(h.secondaryCtaUrl || '/portfolio')}>${esc(h.secondaryCta)}</a><a class="btn btn-outline" href="/hire">${esc(c.hireButton || 'Hire Me')} ↗</a></div><ul class="hx-points">${(x.points || []).map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>${visual ? `<div>${visual}</div>` : ''}</div></section>`;
+  return `<section class="hx" style="--board:${width}px">${backdrop(e.heroBg || {})}<div class="container hx-grid ${visual ? '' : 'solo'}"><div>${on(e.openForWork) && ['hero', 'both'].includes(e.openForWork.position) ? `<span class="avail"><i></i>${esc(e.openForWork?.label || 'Open for work')}</span>` : ''}<p class="hx-by"><b>${esc(h.nameLine)}</b><span>${esc(x.byline)}</span></p><h1>${esc(x.title)}<em>${esc(x.titleAccent)}</em></h1><p class="hx-lede">${esc(x.lede)}</p><div class="hx-actions"><a class="btn btn-red" ${linkAttrs(h.primaryCtaUrl || '/consultation')}>${esc(h.primaryCta)} →</a>${x.showPortfolioButton ? `<a class="btn btn-outline" ${linkAttrs(h.secondaryCtaUrl || '/portfolio')}>${esc(h.secondaryCta)}</a>` : ''}<a class="btn btn-outline" href="/hire">${esc(c.hireButton || 'Hire Me')} ↗</a></div>${x.showPoints && (x.points || []).length ? `<ul class="hx-points">${x.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</div>${visual ? `<div>${visual}</div>` : ''}</div></section>`;
 }
 
 function backdrop(b) {
@@ -121,7 +125,7 @@ export function statCards(s, {safeLink, linkAttrs}) {
   return (s.home.stats || []).map((st, i) => {
     const href = safeLink(st.linkUrl), tag = href ? 'a' : 'div';
     const icon = ICONS[st.icon] || ICONS[fallback[i % fallback.length]];
-    return `<${tag} class="stat-item" ${href ? linkAttrs(href) : ''}><span class="stat-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></span><strong data-count="${esc(st.value)}">${esc(st.value)}</strong><span class="stat-label">${esc(st.label)}</span></${tag}>`;
+    return `<${tag} class="stat-item" ${href ? linkAttrs(href) : ''}><span class="stat-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></span><strong data-count="${esc(st.value)}">${esc(st.value)}</strong><span class="stat-label">${esc(noDash(st.label))}</span></${tag}>`;
   }).join('');
 }
 export function countUp(s) {

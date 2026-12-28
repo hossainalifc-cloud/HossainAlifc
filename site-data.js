@@ -1,4 +1,4 @@
-import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270112';
+import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270113';
 import {DEFAULT_ORDER} from './order.js?v=20270112';
 export const DEFAULT_SITE = {
   offers: DEFAULT_OFFERS,
@@ -48,7 +48,7 @@ export const DEFAULT_SITE = {
     stats: [
       { value:"4+ Years", label:"Experience", icon:"calendar", tone:"red", linkUrl:"/about" },
       { value:"30+", label:"Channels Managed", icon:"play", tone:"gold", linkUrl:"/portfolio" },
-      { value:"100%", label:"Organic-first Approach", icon:"shield", tone:"green", linkUrl:"/services/organic-promotion" },
+      { value:"100%", label:"Organic First Approach", icon:"shield", tone:"green", linkUrl:"/services/organic-promotion" },
       { value:"Certified", label:"Digital Marketer", icon:"award", tone:"blue", linkUrl:"/#home-credentials" },
       { value:"Trusted by", label:"Global Clients", icon:"globe", tone:"blue", linkUrl:"/testimonials" }
     ],
@@ -300,10 +300,10 @@ export const DEFAULT_SITE = {
     motion: {faq:true, process:true},
     filterStyle: {showCount:true, animate:true},
     hero: {byline:"YouTube SEO Specialist · Channel Growth Strategist", title:"Rank higher on YouTube.", titleAccent:"Grow with real viewers.",
-      lede:"I help creators and brands get more search traffic, higher click-through rate and longer watch time — through keyword research, optimized titles and thumbnails, and monetization-ready channel strategy. Every step is organic, policy-safe and backed by YouTube Analytics.",
-      points:["Search-first YouTube SEO", "100% organic, policy-safe growth", "Analytics-driven reporting"], visual:"board", imageUrl:"",
+      lede:"I help creators and brands get more search traffic, more clicks and longer watch time with keyword research, strong titles and thumbnails, and a clear channel strategy.",
+      points:["Organic growth only", "Follows YouTube rules", "Clear reports"], showPoints:false, showPortfolioButton:false, visual:"board", imageUrl:"",
       keywords:["how to grow a youtube channel","best keywords for my video","why are my views dropping"],
-      resultTitle:"Your video, optimized", resultMeta:"Title · Thumbnail · Description · Tags", rank:"#1", steps:["Audit","Keywords","Optimize","Grow"], meters:["Search visibility","Click-through rate","Audience retention"], meterValues:[86,72,92,64], showStatIcons:false},
+      resultTitle:"Your video, optimized", resultMeta:"Title · Thumbnail · Description · Tags", rank:"#1", steps:["Audit","Keywords","Optimize","Grow"], meters:["Search visibility","Click through rate","Audience retention"], meterValues:[86,72,92,64], showStatIcons:false},
     whatsapp: {enabled:true, label:"WhatsApp", number:"8801771616277", message:"Hi Hossain, I'd like help with my YouTube channel."},
     paySettings: {enabled:true, title:"Payment options", intro:"Choose the method that suits you. I will confirm the amount and details before you pay.", note:"Please do not send any payment until we have agreed on the scope and price."},
     payMethods: [
