@@ -48,4 +48,8 @@ body.ph-app .pa-reviews .tm-more{margin-top:4px}
 .pa-tools{margin-inline:-14px}
 body.ph-app .pa-tools .fx-tools{padding:6px 0 0;border:0}
 body.ph-grid #app-main#app-main#app-main .pa .tm-title{-webkit-line-clamp:2;max-height:2.6em;min-height:2.6em;overflow:hidden}
+body.ph-app .pa-video .hero-video-info strong{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0;padding:11px 10px;border-radius:12px;background:#e5202a;color:#fff;font-size:17px;font-weight:900;letter-spacing:.02em;box-shadow:0 0 0 3px rgba(255,255,255,.28)}
+body.ph-app .pa-video .hero-video-info strong::before{content:"▶";font-size:12px}
+body.ph-app .pa-video .hero-video-info{text-align:center}
+body.ph-app .pa-video .hero-video-info small{justify-content:center}
 }

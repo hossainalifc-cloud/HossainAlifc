@@ -32,8 +32,8 @@ export function phoneHome(s, {reviews, cover, video, testimonials, tools}) {
     `<div class="pa-glow pa-center"><small class="pa-kicker">${roles.map(esc).join(' · ')}</small><h1>${esc(hero.title || '')} <em>${esc(hero.titleAccent || '')}</em></h1><p>${esc(String(hero.lede || '').split('\n')[0])}</p><div class="pa-cta"><a class="pa-btn" href="/consultation">${esc(n.consultation || 'Free Consultation')}</a><a class="pa-btn line" href="/hire">${esc(n.hire || 'Hire Me')}</a></div></div>`,
     `<div class="pa-grid">${links.map(([k, href, label]) => `<a href="${href}"><i>${icon(k)}</i><span>${esc(label)}</span></a>`).join('')}</div>`,
     `<div class="pa-stats">${stats.map(x => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`,
-    top.length ? head(cfg.resultsTitle || 'Top Results', '/portfolio') + `<div class="pa-results n${count}">${top.slice(0, count).map(p => `<a href="/portfolio/${encodeURIComponent(p.id)}" aria-label="${esc(p.title)}"><img src="${esc(cover(p))}" alt="" loading="lazy"><span>${esc(p.title)}</span></a>`).join('')}</div>` : '',
     video ? `<div class="pa-video"><div class="pa-mark"><i>▶</i>${esc(cfg.videoLabel || 'Video Review')}</div>${video}</div>` : '',
+    top.length ? head(cfg.resultsTitle || 'Top Results', '/portfolio') + `<div class="pa-results n${count}">${top.slice(0, count).map(p => `<a href="/portfolio/${encodeURIComponent(p.id)}" aria-label="${esc(p.title)}"><img src="${esc(cover(p))}" alt="" loading="lazy"><span>${esc(p.title)}</span></a>`).join('')}</div>` : '',
     reviews.length ? `<div class="pa-reviews">${testimonials(() => head('Client Reviews', '/testimonials'))}</div>` : ''
   ];
   main.insertAdjacentHTML('afterbegin', `<div class="ph-only pa">${parts.join('')}</div>`);
