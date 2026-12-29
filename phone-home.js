@@ -1,5 +1,5 @@
 /* Phone only: the app style home screen. Admin → নাম, ছবি ও মেনু → "Phone home style". */
-import {phoneHero} from './phone-hero.js?v=20270207';
+import {phoneHero} from './phone-hero.js?v=20270210';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const P = {
   work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
