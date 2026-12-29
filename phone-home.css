@@ -47,5 +47,5 @@ body.ph-app .pa-reviews .tm-more{margin-top:4px}
 .pa-audit input,.pa-audit button{width:100%;box-sizing:border-box}
 .pa-tools{margin-inline:-14px}
 body.ph-app .pa-tools .fx-tools{padding:6px 0 0;border:0}
-body.ph-grid #app-main#app-main .pa .tm-wrap{--tm-h:178px}
+body.ph-grid #app-main#app-main#app-main .pa .tm-title{-webkit-line-clamp:2;max-height:2.6em;min-height:2.6em;overflow:hidden}
 }
