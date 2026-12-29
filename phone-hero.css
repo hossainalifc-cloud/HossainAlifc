@@ -111,7 +111,7 @@
 .hr-edit{margin:-14px -14px 0;padding:12px;background:#101014}
 .hr-view{position:relative;border-radius:12px;overflow:hidden}
 .hr-view img{display:block;width:100%;height:215px;object-fit:cover;object-position:50% 25%}
-.hr-view .hr-play{position:absolute;left:calc(50% - 26px);top:calc(50% - 26px)}
+.hr-view .hr-play{position:absolute;right:10px;bottom:10px}
 .hr-tracks{position:relative;margin-top:8px}
 .hr-tracks>div{display:flex;gap:3px;height:11px;margin-top:4px}
 .hr-tracks i{border-radius:4px;background:#e5484d}
