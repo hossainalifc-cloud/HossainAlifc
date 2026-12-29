@@ -1,4 +1,5 @@
 /* Phone only: the app style home screen. Admin → নাম, ছবি ও মেনু → "Phone home style". */
+import {phoneHero} from './phone-hero.js?v=20270207';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const P = {
   work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
@@ -29,7 +30,7 @@ export function phoneHome(s, {reviews, cover, video, testimonials, tools}) {
   const head = (t, href) => `<div class="pa-head"><h2>${esc(t)}</h2>${href ? `<a href="${href}">See All</a>` : ''}</div>`;
 
   const parts = [
-    `<div class="pa-glow pa-center"><small class="pa-kicker">${roles.map(esc).join(' · ')}</small><h1>${esc(hero.title || '')} <em>${esc(hero.titleAccent || '')}</em></h1><p>${esc(String(hero.lede || '').split('\n')[0])}</p><div class="pa-cta"><a class="pa-btn" href="/consultation">${esc(n.consultation || 'Free Consultation')}</a><a class="pa-btn line" href="/hire">${esc(n.hire || 'Hire Me')}</a></div></div>`,
+    phoneHero(s, window.__hero ?? cfg.hero),
     `<div class="pa-grid">${links.map(([k, href, label]) => `<a href="${href}"><i>${icon(k)}</i><span>${esc(label)}</span></a>`).join('')}</div>`,
     `<div class="pa-stats">${stats.map(x => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`,
     video ? `<div class="pa-video"><div class="pa-mark"><i>▶</i>${esc(cfg.videoLabel || 'Video Review')}</div>${video}</div>` : '',

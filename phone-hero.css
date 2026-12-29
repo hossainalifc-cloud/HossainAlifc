@@ -1,0 +1,82 @@
+/* top box designs for the phone home (phone-hero.js) */
+@media(max-width:600px){
+.pa .hr{border:1px solid var(--l);border-radius:22px;padding:14px;text-align:center;overflow:hidden;background:var(--c)}
+.pa .hr h1{font-size:26px;margin:12px 0 4px}
+.pa .hr p{margin:8px 0 14px}
+.pa .hr .pa-kicker{display:block;line-height:1.7}
+.hr svg{width:18px;height:18px}
+.hr-play{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--a);color:#fff;animation:hr-pulse 2s infinite}
+.hr .hr-play svg{width:24px;height:24px}
+.hr-chan{display:flex;align-items:center;gap:10px;text-align:left}
+.hr-chan img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--a)}
+.hr-chan>div{min-width:0;flex:1}
+.hr-chan b{display:block;font-size:14.5px}
+.hr-chan small{display:block;font-size:10.5px;color:var(--m);line-height:1.45}
+.hr-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.hr-actions span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;border:1px solid var(--l);font-size:10px;font-weight:700}
+.hr-actions span:last-child{background:var(--a);border-color:var(--a);color:#fff}
+.hr-bars{display:flex;align-items:flex-end;gap:4px;height:100%}
+.hr-bars i{flex:1;border-radius:4px 4px 0 0;background:var(--a);animation:hr-rise .8s var(--d) both}
+/* 1 video player */
+.hr1{padding:0 0 14px!important}
+.hr-screen{position:relative;background:radial-gradient(circle at 50% 30%,#4a1013,#0b0b0d);color:#fff;padding:26px 14px 16px;display:flex;flex-direction:column;align-items:center}
+.pa .hr-screen h1{color:#fff}
+.hr-line{align-self:stretch;height:4px;border-radius:4px;background:#ffffff40;margin-top:12px}
+.hr-line i{display:block;height:100%;border-radius:4px;background:#ff2d2d;animation:hr-load 6s linear infinite}
+.hr1>.pa-kicker{margin:12px 12px 0}
+.hr1>p{padding:0 14px}
+.hr1>.pa-cta{margin:0 14px}
+/* 2 channel page */
+.hr2{padding-top:0!important}
+.hr-banner{margin:0 -14px 10px;height:66px;padding:12px 18px 0;background:linear-gradient(135deg,#2a0b0d,#b21f24)}
+.hr-banner .hr-bars i{background:#ffffff55}
+.hr-tabs{display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid var(--l)}
+.pa .hr-tabs a{flex:1;padding:10px 2px 0;font-size:12px;font-weight:800;color:var(--m)}
+/* 3 search */
+.hr-search{display:flex;align-items:center;gap:9px;border:1px solid var(--l);border-radius:99px;padding:10px 14px;text-align:left;font-size:12.5px}
+.hr-search span{overflow:hidden;white-space:nowrap;border-right:2px solid var(--a);animation:hr-type 4s steps(30) infinite alternate}
+.hr-rank{display:flex;gap:10px;align-items:center;margin-top:9px;padding:9px;border-radius:14px;border:2px solid var(--a)}
+.hr-rank b{width:54px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--a);color:#fff}
+.hr-rank div{flex:1}
+.hr-rank i{display:block;height:7px;border-radius:7px;background:var(--l);margin:4px 0}
+.hr-rank i+i{width:60%}
+/* 4 video card */
+.hr-thumb{position:relative;margin:-14px -14px 12px;background:#0b0b0d}
+.hr-thumb>img{display:block;width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:top}
+.hr-thumb>div{position:absolute;inset:auto 0 0;padding:44px 12px 12px;background:linear-gradient(transparent,#000e);color:#fff}
+.pa .hr-thumb h1{color:#fff;margin:0}
+.hr-thumb .hr-play{position:absolute;top:12px;right:12px}
+/* 5 growth chart */
+.hr-chart{position:relative;height:96px;margin:12px 0;padding-top:24px}
+.hr-chart>span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--c);border:1px solid var(--l);color:var(--a)}
+/* 6 orbit */
+.hr-orbit{position:relative;width:210px;height:210px;margin:4px auto}
+.hr-orbit>img{position:absolute;inset:45px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--a)}
+.hr-orbit i{position:absolute;left:87px;top:87px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#fff;animation:hr-orbit 18s linear infinite;animation-delay:calc(var(--i) * -3s)}
+/* 7 thumbnail */
+.hr-yt{position:relative;margin:-14px -14px 12px;padding:16px 14px;min-height:190px;background:linear-gradient(115deg,#111 55%,#c4161c 55%);color:#fff;text-align:left;display:flex;align-items:center}
+.hr-yt img{position:absolute;right:12px;bottom:14px;width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #ffd60a}
+.pa .hr-yt h1{position:relative;z-index:1;margin:0;width:64%;font-size:23px;font-weight:900;text-transform:uppercase;color:#fff}
+.hr-yt h1 span{display:block}
+.pa .hr-yt h1 em{color:#ffd60a;margin-top:6px}
+.hr-yt>b{position:absolute;right:14px;top:12px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#ffd60a;color:#111}
+/* 8 subscribe */
+.hr-chan>a{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:99px;background:var(--text);color:var(--bg)!important;font-size:12px;font-weight:800}
+/* 9 analytics */
+.hr-studio{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 4px}
+.hr-studio div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:1px solid var(--l);min-width:0;color:var(--a)}
+.hr-studio span{font-size:10.5px;font-weight:800;color:var(--text)}
+.hr-studio .spark{width:100%;height:24px}
+.spark path{fill:none;stroke:#18a558;stroke-width:2.5;stroke-dasharray:1;animation:hr-draw 1.6s ease both}
+/* 10 social post */
+.hr10{text-align:left!important}
+.pa .hr10 .pa-cta{text-align:center}
+.hr-tags{font-size:12px;font-weight:700;color:#2f7de1;margin-bottom:12px}
+}
+@keyframes hr-pulse{0%{box-shadow:0 0 0 0 #ff2d2d88}100%{box-shadow:0 0 0 16px #ff2d2d00}}
+@keyframes hr-rise{from{transform:scaleY(0);transform-origin:bottom}}
+@keyframes hr-load{from{width:4%}to{width:100%}}
+@keyframes hr-type{0%{max-width:0}70%,100%{max-width:100%}}
+@keyframes hr-orbit{from{transform:rotate(0) translateX(87px) rotate(0)}to{transform:rotate(360deg) translateX(87px) rotate(-360deg)}}
+@keyframes hr-draw{from{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:reduce){.hr *{animation-duration:0s!important;animation-iteration-count:1!important}}
