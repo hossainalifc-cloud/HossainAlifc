@@ -390,8 +390,8 @@ document.addEventListener('click', ev => {
   }
 });
 document.addEventListener('submit', async ev => {
-  if (ev.target.id !== 'audit-form') return; ev.preventDefault();
-  const f = ev.target, msg = f.querySelector('#audit-msg'), a = ex(site).audit || {}, btn = f.querySelector('button');
+  if (ev.target.id !== 'audit-form' && !ev.target.classList?.contains('audit-form')) return; ev.preventDefault();
+  const f = ev.target, msg = f.querySelector('.audit-msg'), a = ex(site).audit || {}, btn = f.querySelector('button');
   btn.disabled = true;
   try {
     const d = new FormData(f); const email = d.get('email');
