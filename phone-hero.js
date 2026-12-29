@@ -1,7 +1,7 @@
 /* Phone home: the top box only. Admin → নাম, ছবি ও মেনু → "Phone top box design". '0' is the plain one. */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const I = {
-  camera: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1"/>',
+  camera: '<path d="M4 8h3.500L9 6h6l1.500 2H20v11H4z"/><circle cx="12" cy="13" r="3.200"/>',
   heart: '<path d="M12 20s-7.500-4.500-7.500-10a4.200 4.200 0 0 1 7.500-2.600A4.200 4.200 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/>',
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
   like: '<path d="M7 11v9H4v-9zM7 11l4-7c2 0 2.500 1.500 2 3.500L12.500 10H19a1.800 1.800 0 0 1 1.700 2.200l-1.500 6.300A2 2 0 0 1 17.300 20H7"/>',
