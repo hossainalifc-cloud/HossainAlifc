@@ -312,6 +312,10 @@ app.addEventListener('click',e=>{
   if(window.__back){window.__back();return;}
   if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.assign('/');
 });
+/* Phone theme: Admin → নাম, ছবি ও মেনু → "ফোন থিম". Fonts load only when a theme is on, and only on phones. */
+const SKIN_FONTS=['','Manrope:wght@400;600;800','Plus+Jakarta+Sans:wght@400;600;800','Outfit:wght@400;600;800','Space+Grotesk:wght@400;500;700','Fraunces:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;600;800','Roboto:wght@400;500;700;900','Cormorant+Garamond:ital,wght@0,600;1,600&family=Jost:wght@400;500;700','Nunito:wght@400;700;900','IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@600','Sora:wght@400;600;800'];
+function phoneSkin(){const k=Number(window.__skin??site.phone?.skin)||0,on=SKIN_FONTS[k]?k:0;document.body.dataset.skin=on;if(!on||!matchMedia('(max-width:600px)').matches)return;
+  let l=document.getElementById('skin-font');if(!l){l=document.createElement('link');l.id='skin-font';l.rel='stylesheet';document.head.append(l);}l.href=`https://fonts.googleapis.com/css2?family=${SKIN_FONTS[on]}&display=swap`;}
 async function route(){
   if(site.phone?.tabs!==false&&matchMedia('(max-width:600px)').matches&&location.pathname==='/'){const to={'#home-pricing':'/pricing','#home-portfolio':'/portfolio'}[(window.__route?window.__route():location).hash];if(to){if(window.__route)location.hash='!'+to;else location.replace(to);return;}}
   unmountTestimonials();unmountCredentials();
@@ -323,7 +327,7 @@ async function route(){
   applySeo();syncBack();
   phoneBar(site,path||'home');document.body.classList.toggle('ph-tabs',phoneTabs());document.body.classList.toggle('ph-home-route',path==='home');
   document.body.classList.toggle('ph-hide-board',site.phone?.hideBoard!==false);
-  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);document.body.dataset.ph=['a','c'].includes(site.phone?.style)?site.phone.style:'b';phonePriceMore();
+  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);document.body.dataset.ph=['a','c'].includes(site.phone?.style)?site.phone.style:'b';phonePriceMore();phoneSkin();
   const priceNav=document.querySelector('[data-nav="pricing"]');if(priceNav&&site.pricing?.enabled===false)priceNav.hidden=true;
 }
 
