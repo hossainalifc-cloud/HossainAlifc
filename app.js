@@ -4,7 +4,7 @@ import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
 import {phoneHome} from './phone-home.js?v=20270302';
 import {DEFAULT_SITE} from './site-data.js?v=20270207';
-import {mountChrome,homeExtras,toolsSection,speedTools,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270204';
+import {mountChrome,homeExtras,toolsSection,speedTools,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270304';
 import {upgradeContent} from './upgrade.js?v=20270119';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
@@ -315,7 +315,9 @@ app.addEventListener('click',e=>{
 });
 /* Phone theme: Admin → নাম, ছবি ও মেনু → "ফোন থিম". Fonts load only when a theme is on, and only on phones. */
 const SKIN_FONTS=['','Manrope:wght@400;600;800','Plus+Jakarta+Sans:wght@400;600;800','Outfit:wght@400;600;800','Space+Grotesk:wght@400;500;700','Fraunces:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;600;800','Roboto:wght@400;500;700;900','Cormorant+Garamond:ital,wght@0,600;1,600&family=Jost:wght@400;500;700','Nunito:wght@400;700;900','IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@600','Sora:wght@400;600;800'];
-function phoneSkin(){const k=Number(window.__skin??site.phone?.skin)||0,on=SKIN_FONTS[k]?k:0;document.body.dataset.skin=on;if(!on||!matchMedia('(max-width:600px)').matches)return;
+function phoneSkin(){const k=Number(window.__skin??site.phone?.skin)||0,on=SKIN_FONTS[k]?k:0;document.body.dataset.skin=on;
+  /* Clean White opens light on phones until the visitor picks day or night */
+  if(on===1&&matchMedia('(max-width:600px)').matches){let s=null;try{s=localStorage.getItem('ha-theme')}catch(e){}if(!s)applyTheme('light');}if(!on||!matchMedia('(max-width:600px)').matches)return;
   let l=document.getElementById('skin-font');if(!l){l=document.createElement('link');l.id='skin-font';l.rel='stylesheet';document.head.append(l);}l.href=`https://fonts.googleapis.com/css2?family=${SKIN_FONTS[on]}&display=swap`;}
 async function route(){
   if(site.phone?.tabs!==false&&matchMedia('(max-width:600px)').matches&&location.pathname==='/'){const to={'#home-pricing':'/pricing','#home-portfolio':'/portfolio'}[(window.__route?window.__route():location).hash];if(to){if(window.__route)location.hash='!'+to;else location.replace(to);return;}}
