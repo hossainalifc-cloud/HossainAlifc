@@ -7,7 +7,7 @@ export const DEFAULT_SITE = {
   cardGlow: true,
   bigSectionNames: true,
   titleCaseHeadings: true,
-  phone: {ring3d:true, desktopRing:true, desktopPlay:true, homeCredentials:true, skin:'1', hero:'3', home:'1', resultsCount:'6', videoLabel:'Video Review', tabs:true, workLabel:'Work', resultsTitle:'Top Results', contactTitle:'Let’s Talk', writeLabel:'Send A Message', categories:true, categoriesTitle:'What I Do', bar:true, hideBoard:true, twoColumns:true, style:'b'},
+  phone: {ring3d:true, colors:true, homeCredentials:true, skin:'1', hero:'3', home:'1', resultsCount:'6', videoLabel:'Video Review', tabs:true, workLabel:'Work', resultsTitle:'Top Results', contactTitle:'Let’s Talk', writeLabel:'Send A Message', categories:true, categoriesTitle:'What I Do', bar:true, hideBoard:true, twoColumns:true, style:'b'},
   backButton: {enabled: true, label: 'Back'},
   brand: {
     name: "Hossain Ali",

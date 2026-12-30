@@ -1,5 +1,5 @@
-/* 3D menu ring (phone and computer) and 3D play button (computer). Plain CSS 3D, no library.
-   Admin → নাম, ছবি ও মেনু → "3D রিং মেনু" / "3D প্লে বাটন". */
+/* Phone only: the 3D menu ring and the colour picker under it. Plain CSS 3D, no library.
+   Admin → নাম, ছবি ও মেনু → "3D রিং মেনু" / "রং বাছার বাটন". */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const P = {
   work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
@@ -9,13 +9,29 @@ const P = {
   about: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-5.5 7-5.5s6.2 1.5 7 5.5"/>',
   contact: '<path d="M4 5h16v11H9l-5 4z"/>'
 };
+/* id, name, colour. The visitor's choice is remembered on their own phone. */
+export const COLORS = [['red', 'Red', '#e5262f'], ['blue', 'Blue', '#1463d8'], ['green', 'Green', '#078a5b'], ['orange', 'Orange', '#c25e00'], ['purple', 'Purple', '#6a35d9'], ['pink', 'Pink', '#d1206a'], ['teal', 'Teal', '#0b7f8c']];
+const saved = () => { try { return localStorage.getItem('ha-color'); } catch (e) { return null; } };
+export function applyColor(id) {
+  const ok = COLORS.some(c => c[0] === id) ? id : '';
+  if (ok) document.body.dataset.tint = ok; else delete document.body.dataset.tint;
+  document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === (ok || 'red'))));
+}
+export const restoreColor = s => applyColor(s.phone?.colors === false ? '' : saved());
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-color]'); if (!b) return;
+  try { localStorage.setItem('ha-color', b.dataset.color); } catch (er) {}
+  applyColor(b.dataset.color);
+});
+const swatches = () => `<div class="r3-colors"><small>Choose Your Color</small><div>${COLORS.map(([id, name, hex]) => `<button type="button" data-color="${id}" style="--sw:${hex}" aria-label="${name}" aria-pressed="false"></button>`).join('')}</div></div>`;
+
 export function ring3d(s) {
   const n = s.nav, vis = s.navVisibility || {};
   const items = [['work', '/portfolio', s.phone?.workLabel || 'Work', 'See Real Results'], ['services', '/services', n.services, 'What I Do'], ['pricing', '/pricing', n.pricing || 'Pricing', 'Plans And Prices'], ['reviews', '/testimonials', 'Reviews', 'Client Feedback'], ['about', '/about', 'About', 'Who I Am'], ['contact', '/contact', n.contact, 'Let’s Talk']]
     .filter(([k]) => vis[{work: 'portfolio', reviews: 'testimonials'}[k] || k] !== false && !(k === 'pricing' && s.pricing?.enabled === false));
   if (items.length < 3) return '';
   return `<nav class="r3" aria-label="Sections"><div class="r3-view"><div class="r3-spin">${items.map(([k, href, label, sub]) => `<a class="r3-face r3-${k}" href="${href}" draggable="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg><strong>${esc(label)}</strong><span>${esc(sub)}</span></a>`).join('')}</div></div>
-  <div class="r3-ctl"><button type="button" data-r3="1" aria-label="Previous">‹</button><small>Drag To Turn · Tap To Open</small><button type="button" data-r3="-1" aria-label="Next">›</button></div></nav>`;
+  <div class="r3-ctl"><button type="button" data-r3="1" aria-label="Previous">‹</button><small>Drag To Turn · Tap To Open</small><button type="button" data-r3="-1" aria-label="Next">›</button></div>${s.phone?.colors === false ? '' : swatches()}</nav>`;
 }
 let dragged = false;
 /* runs before every other click handler, so a swipe never opens a page */
@@ -41,7 +57,7 @@ export function mountRing(scope = document) {
       if (!root.isConnected) return;
       if (seen) {
         if (to !== null) { a += (to - a) * .14; if (Math.abs(to - a) < .1) { a = to; to = null; } }
-        else if (x === null && !still && now > hold && !root.matches(':focus-within') && !(matchMedia('(hover: hover)').matches && view.matches(':hover'))) a += .25;
+        else if (x === null && !still && now > hold && !root.matches(':focus-within') && !(matchMedia('(hover: hover)').matches && view.matches(':hover'))) a -= .25;
         spin.style.transform = `translateZ(calc(var(--r, 150px) * -1)) rotateX(-7deg) rotateY(${a}deg)`;
         faces.forEach((f, i) => { const c = Math.cos((i * step + a) * Math.PI / 180); f.style.opacity = String(.45 + .55 * Math.max(0, c)); f.style.pointerEvents = c > .2 ? 'auto' : 'none'; });
       }
@@ -51,17 +67,3 @@ export function mountRing(scope = document) {
   });
 }
 
-/* computers only: the ring under the numbers bar, and the play button in place of the animated board */
-export function mount3dHome(s) {
-  const cfg = s.phone || {}, board = document.querySelector('.hx .hx-board');
-  if (cfg.desktopPlay !== false && board) {
-    const layers = Array.from({length: 14}, (_, i) => `<i style="transform:translateZ(${-i * 4}px)"></i>`).join('');
-    board.insertAdjacentHTML('beforebegin', `<div class="p3" aria-hidden="true"><div class="p3-body">${layers}<b></b></div><em></em><em></em><em></em><em></em></div>`);
-    board.classList.add('p3-hidden');
-    const box = board.previousElementSibling, body = box.querySelector('.p3-body');
-    box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); body.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 60 + 'deg'); body.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -40 + 'deg'); });
-    box.addEventListener('pointerleave', () => { body.style.removeProperty('--rx'); body.style.removeProperty('--ry'); });
-  }
-  const after = document.querySelector('.stats-wrap');
-  if (cfg.desktopRing !== false && after) { const html = ring3d(s); if (html) after.insertAdjacentHTML('afterend', `<div class="r3-desk container">${html}</div>`); }
-}

@@ -1,4 +1,4 @@
-/* 3D menu ring and play button (ring3d.js) */
+/* 3D menu ring and colour picker, phones only (ring3d.js) */
 .r3{--w:200px;--h:220px;text-align:center;user-select:none;-webkit-user-select:none}
 .r3-view{height:calc(var(--h) + 70px);perspective:1100px;display:grid;place-items:center;touch-action:pan-y;cursor:grab;overflow:hidden}
 .r3-spin{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d}
@@ -11,22 +11,40 @@ body .r3 a.r3-face{position:absolute;inset:0;display:flex;flex-direction:column;
 .r3-ctl{display:flex;align-items:center;justify-content:center;gap:14px}
 .r3-ctl button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:22px;line-height:1;cursor:pointer;padding:0}
 .r3-ctl small{font-size:12px;color:var(--muted);font-weight:700}
-.r3-desk{display:none}
-.p3{display:none}
-@media(max-width:600px){.r3{--w:142px;--h:170px}.r3-view{height:calc(var(--h) + 52px);perspective:850px}.pa .r3 svg{width:36px;height:36px}.r3-face strong{font-size:18px}.r3-face span{font-size:11px}}
-@media(min-width:601px){
-.r3-desk{display:block;padding-top:44px;padding-bottom:6px}
-.hx .hx-board.p3-hidden{display:none}
-.p3{display:grid;place-items:center;position:relative;height:320px;perspective:900px}
-.p3-body{position:relative;width:240px;height:168px;transform-style:preserve-3d;transform:rotateX(var(--rx,10deg)) rotateY(var(--ry,-22deg));transition:transform .25s;animation:p3-float 5s ease-in-out infinite}
-.p3-body i{position:absolute;inset:0;border-radius:42px;background:#97101c}
-.p3-body i:first-child{background:linear-gradient(145deg,#ff5a50,#d3101f);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
-.p3-body b{position:absolute;left:92px;top:47px;border-left:66px solid #fff;border-top:37px solid transparent;border-bottom:37px solid transparent;transform:translateZ(30px);filter:drop-shadow(-8px 8px 6px rgba(0,0,0,.28))}
-.p3 em{position:absolute;width:26px;height:26px;border-radius:50%;left:calc(50% - 13px);top:calc(50% - 13px);animation:p3-orbit 9s linear infinite;background:radial-gradient(circle at 32% 30%,#fff,#4aa0ff 45%,#1442a8)}
-.p3 em:nth-of-type(2){background:radial-gradient(circle at 32% 30%,#fff,#2bbd80 45%,#056b47);animation-delay:-2.25s}
-.p3 em:nth-of-type(3){background:radial-gradient(circle at 32% 30%,#fff,#ffad2e 45%,#c25e00);animation-delay:-4.5s}
-.p3 em:nth-of-type(4){background:radial-gradient(circle at 32% 30%,#fff,#a67cff 45%,#4b1fb0);animation-delay:-6.75s}
+.r3-colors{margin-top:14px}
+.r3-colors small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.r3-colors div{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+body .r3-colors button{width:32px;height:32px;padding:0;border-radius:50%;border:3px solid var(--card);background:var(--sw);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+body .r3-colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sw);transform:scale(1.12)}
+@media(max-width:600px){.r3{--w:142px;--h:170px}.r3-view{height:calc(var(--h) + 52px);perspective:850px}.pa .r3 svg{width:36px;height:36px}.r3-face strong{font-size:18px}.r3-face span{font-size:11px}
+html[data-theme="light"] body[data-tint="red"][data-tint]{--accent:#e5262f;--accent2:#e5262f;--red:#e5262f;--blue:#e5262f;--cyan:#e5262f;--a:#e5262f;--bg:color-mix(in srgb,#e5262f 9%,#fbfbfd);--bg2:color-mix(in srgb,#e5262f 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="red"][data-tint] .pa{--a:#e5262f}
+html[data-theme="dark"] body[data-tint="red"][data-tint]{--accent:#ff453a;--accent2:#ff453a;--red:#ff453a;--blue:#ff453a;--cyan:#ff453a;--a:#ff453a;--bg:color-mix(in srgb,#ff453a 10%,#000);--bg2:color-mix(in srgb,#ff453a 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="red"][data-tint] .pa{--a:#ff453a}
+html[data-theme="light"] body[data-tint="blue"][data-tint]{--accent:#1463d8;--accent2:#1463d8;--red:#1463d8;--blue:#1463d8;--cyan:#1463d8;--a:#1463d8;--bg:color-mix(in srgb,#1463d8 9%,#fbfbfd);--bg2:color-mix(in srgb,#1463d8 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="blue"][data-tint] .pa{--a:#1463d8}
+html[data-theme="dark"] body[data-tint="blue"][data-tint]{--accent:#3b82f6;--accent2:#3b82f6;--red:#3b82f6;--blue:#3b82f6;--cyan:#3b82f6;--a:#3b82f6;--bg:color-mix(in srgb,#3b82f6 10%,#000);--bg2:color-mix(in srgb,#3b82f6 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="blue"][data-tint] .pa{--a:#3b82f6}
+html[data-theme="light"] body[data-tint="green"][data-tint]{--accent:#078a5b;--accent2:#078a5b;--red:#078a5b;--blue:#078a5b;--cyan:#078a5b;--a:#078a5b;--bg:color-mix(in srgb,#078a5b 9%,#fbfbfd);--bg2:color-mix(in srgb,#078a5b 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="green"][data-tint] .pa{--a:#078a5b}
+html[data-theme="dark"] body[data-tint="green"][data-tint]{--accent:#12a870;--accent2:#12a870;--red:#12a870;--blue:#12a870;--cyan:#12a870;--a:#12a870;--bg:color-mix(in srgb,#12a870 10%,#000);--bg2:color-mix(in srgb,#12a870 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="green"][data-tint] .pa{--a:#12a870}
+html[data-theme="light"] body[data-tint="orange"][data-tint]{--accent:#c25e00;--accent2:#c25e00;--red:#c25e00;--blue:#c25e00;--cyan:#c25e00;--a:#c25e00;--bg:color-mix(in srgb,#c25e00 9%,#fbfbfd);--bg2:color-mix(in srgb,#c25e00 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="orange"][data-tint] .pa{--a:#c25e00}
+html[data-theme="dark"] body[data-tint="orange"][data-tint]{--accent:#e8720c;--accent2:#e8720c;--red:#e8720c;--blue:#e8720c;--cyan:#e8720c;--a:#e8720c;--bg:color-mix(in srgb,#e8720c 10%,#000);--bg2:color-mix(in srgb,#e8720c 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="orange"][data-tint] .pa{--a:#e8720c}
+html[data-theme="light"] body[data-tint="purple"][data-tint]{--accent:#6a35d9;--accent2:#6a35d9;--red:#6a35d9;--blue:#6a35d9;--cyan:#6a35d9;--a:#6a35d9;--bg:color-mix(in srgb,#6a35d9 9%,#fbfbfd);--bg2:color-mix(in srgb,#6a35d9 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="purple"][data-tint] .pa{--a:#6a35d9}
+html[data-theme="dark"] body[data-tint="purple"][data-tint]{--accent:#8b5cf6;--accent2:#8b5cf6;--red:#8b5cf6;--blue:#8b5cf6;--cyan:#8b5cf6;--a:#8b5cf6;--bg:color-mix(in srgb,#8b5cf6 10%,#000);--bg2:color-mix(in srgb,#8b5cf6 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="purple"][data-tint] .pa{--a:#8b5cf6}
+html[data-theme="light"] body[data-tint="pink"][data-tint]{--accent:#d1206a;--accent2:#d1206a;--red:#d1206a;--blue:#d1206a;--cyan:#d1206a;--a:#d1206a;--bg:color-mix(in srgb,#d1206a 9%,#fbfbfd);--bg2:color-mix(in srgb,#d1206a 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="pink"][data-tint] .pa{--a:#d1206a}
+html[data-theme="dark"] body[data-tint="pink"][data-tint]{--accent:#ec4899;--accent2:#ec4899;--red:#ec4899;--blue:#ec4899;--cyan:#ec4899;--a:#ec4899;--bg:color-mix(in srgb,#ec4899 10%,#000);--bg2:color-mix(in srgb,#ec4899 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="pink"][data-tint] .pa{--a:#ec4899}
+html[data-theme="light"] body[data-tint="teal"][data-tint]{--accent:#0b7f8c;--accent2:#0b7f8c;--red:#0b7f8c;--blue:#0b7f8c;--cyan:#0b7f8c;--a:#0b7f8c;--bg:color-mix(in srgb,#0b7f8c 9%,#fbfbfd);--bg2:color-mix(in srgb,#0b7f8c 14%,#f4f4f7);background:var(--bg)}
+html[data-theme="light"] body[data-tint="teal"][data-tint] .pa{--a:#0b7f8c}
+html[data-theme="dark"] body[data-tint="teal"][data-tint]{--accent:#129aaa;--accent2:#129aaa;--red:#129aaa;--blue:#129aaa;--cyan:#129aaa;--a:#129aaa;--bg:color-mix(in srgb,#129aaa 10%,#000);--bg2:color-mix(in srgb,#129aaa 14%,#141416);background:var(--bg)}
+html[data-theme="dark"] body[data-tint="teal"][data-tint] .pa{--a:#129aaa}
+body[data-tint] .pa-video .hero-video-info strong,body[data-tint] .hero-video-play{background:var(--accent)!important}
+body[data-tint] .site-header.scrolled{background:color-mix(in srgb,var(--bg) 90%,transparent)!important}
 }
-@keyframes p3-float{50%{translate:0 -12px}}
-@keyframes p3-orbit{0%{translate:170px 0;scale:1;z-index:2}25%{translate:0 118px;scale:1.25;z-index:2}50%{translate:-170px 0;scale:1;z-index:0}75%{translate:0 -118px;scale:.65;z-index:0}100%{translate:170px 0;scale:1;z-index:2}}
-@media(prefers-reduced-motion:reduce){.p3-body,.p3 em{animation:none}.p3 em{display:none}}
