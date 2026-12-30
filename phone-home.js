@@ -1,4 +1,5 @@
 /* Phone only: the app style home screen. Admin → নাম, ছবি ও মেনু → "Phone home style". */
+import {ring3d} from './ring3d.js?v=20270305';
 import {phoneHero} from './phone-hero.js?v=20270215';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const P = {
@@ -31,7 +32,7 @@ export function phoneHome(s, {reviews, cover, video, testimonials, tools, creden
 
   const parts = [
     phoneHero(s, window.__hero ?? cfg.hero),
-    `<div class="pa-grid">${links.map(([k, href, label]) => `<a href="${href}"><i>${icon(k)}</i><span>${esc(label)}</span></a>`).join('')}</div>`,
+    (cfg.ring3d !== false && ring3d(s)) || `<div class="pa-grid">${links.map(([k, href, label]) => `<a href="${href}"><i>${icon(k)}</i><span>${esc(label)}</span></a>`).join('')}</div>`,
     `<div class="pa-stats">${stats.map(x => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`,
     video ? `<div class="pa-video"><div class="pa-mark"><i>▶</i>${esc(cfg.videoLabel || 'Video Review')}</div>${video}</div>` : '',
     top.length ? head(cfg.resultsTitle || 'Top Results', '/portfolio') + `<div class="pa-results n${count}">${top.slice(0, count).map(p => `<a href="/portfolio/${encodeURIComponent(p.id)}" aria-label="${esc(p.title)}"><img src="${esc(cover(p))}" alt="" loading="lazy"><span>${esc(p.title)}</span></a>`).join('')}</div>` : '',

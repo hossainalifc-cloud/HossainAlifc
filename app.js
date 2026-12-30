@@ -2,7 +2,8 @@ import {pricingSection} from './pricing.js?v=20270119';
 import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {phoneHome} from './phone-home.js?v=20270302';
+import {mount3dHome,mountRing} from './ring3d.js?v=20270305';
+import {phoneHome} from './phone-home.js?v=20270305';
 import {DEFAULT_SITE} from './site-data.js?v=20270207';
 import {mountChrome,homeExtras,toolsSection,speedTools,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270304';
 import {upgradeContent} from './upgrade.js?v=20270119';
@@ -162,7 +163,7 @@ function renderHome(){
     ${faqSection()}${renderCustomSections('beforeCta')}<section class="section" id="home-cta">${ctaBlock()}</section>`;
   const homeVisibility=site.homeVisibility||{};const sectionIds={about:'about-preview',services:'home-services',pricing:'home-pricing',why:'home-why',process:'home-process',portfolio:'home-portfolio',testimonials:'home-testimonials',faq:'home-faq',cta:'home-cta'};for(const [key,id] of Object.entries(sectionIds))if(homeVisibility[key]===false)document.getElementById(id)?.remove();
   mountTestimonials(app);mountCredentials(app);mountServiceTabs(app);homeExtras(site);phoneCategories(site,visibleServices);countUp(site);homeResults();homeMotion(site);
-  phoneHome(site,{reviews:publishedReviews,cover:projectCover,video:heroVideoSpotlight(),tools:toolsSection(site),credentials:site.phone?.homeCredentials===false?'':credentialsBlock(site),testimonials:head=>testimonialsBlock(site,publishedReviews,previewDraft,head,'')});mountTestimonials(app);mountCredentials(app);
+  phoneHome(site,{reviews:publishedReviews,cover:projectCover,video:heroVideoSpotlight(),tools:toolsSection(site),credentials:site.phone?.homeCredentials===false?'':credentialsBlock(site),testimonials:head=>testimonialsBlock(site,publishedReviews,previewDraft,head,'')});mountTestimonials(app);mountCredentials(app);mount3dHome(site);mountRing(app);
 }
 let statsRO=null;
 function homeMotion(s){
