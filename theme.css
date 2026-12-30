@@ -195,3 +195,5 @@ html[data-theme="light"] .pc-media{background:var(--card2)}
 .svc-grid .service-card:active{transform:translateY(-3px) scale(.98)!important}
 .svc-grid .service-card .learn-link span,.svc-grid .service-card .service-options-count{display:inline-block;transition:transform .3s,background .3s,color .3s}
 @media(prefers-reduced-motion:reduce){.svc-grid .service-card:hover,.svc-grid .service-card:active{transform:none!important}}
+/* phones and tablets: the day/night button sits before the menu button */
+@media(max-width:900px){.header-inner .header-tools{order:2;margin-left:auto}.header-inner .mobile-menu-toggle{order:3;margin-left:0}}
