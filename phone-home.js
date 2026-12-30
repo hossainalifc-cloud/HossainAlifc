@@ -13,7 +13,7 @@ const P = {
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
 
-export function phoneHome(s, {reviews, cover, video, testimonials, tools}) {
+export function phoneHome(s, {reviews, cover, video, testimonials, tools, credentials}) {
   const main = document.getElementById('app-main');
   const on = s.phone?.home !== 'classic' && s.phone?.tabs !== false;
   document.body.classList.toggle('ph-app', on);
@@ -36,6 +36,7 @@ export function phoneHome(s, {reviews, cover, video, testimonials, tools}) {
     video ? `<div class="pa-video"><div class="pa-mark"><i>▶</i>${esc(cfg.videoLabel || 'Video Review')}</div>${video}</div>` : '',
     top.length ? head(cfg.resultsTitle || 'Top Results', '/portfolio') + `<div class="pa-results n${count}">${top.slice(0, count).map(p => `<a href="/portfolio/${encodeURIComponent(p.id)}" aria-label="${esc(p.title)}"><img src="${esc(cover(p))}" alt="" loading="lazy"><span>${esc(p.title)}</span></a>`).join('')}</div>` : '',
     reviews.length ? `<div class="pa-reviews">${testimonials(() => head('Client Reviews', '/testimonials'))}</div>` : ''
+    ,credentials ? `<div class="pa-creds">${credentials.replace('id="home-credentials"', '')}</div>` : ''
   ];
   main.insertAdjacentHTML('afterbegin', `<div class="ph-only pa">${parts.join('')}</div>`);
   const pa = main.querySelector('.pa');
