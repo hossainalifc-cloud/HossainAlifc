@@ -1,5 +1,5 @@
-/* Phone only: the 3D menu ring. Tapping a card paints the site in that card's colour. Plain CSS 3D, no library.
-   Admin → নাম, ছবি ও মেনু → "3D রিং মেনু" / "কার্ডের রঙে সাইট". */
+/* Phone only: the 3D menu ring, and a colour for each section. Plain CSS 3D, no library.
+   Admin → নাম, ছবি ও মেনু → "3D রিং মেনু" / "আলাদা রং". */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const P = {
   work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
@@ -9,25 +9,21 @@ const P = {
   about: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-5.5 7-5.5s6.2 1.5 7 5.5"/>',
   contact: '<path d="M4 5h16v11H9l-5 4z"/>'
 };
-/* each card has its own colour; the choice is remembered on the visitor's own phone */
-const TINT = {work: 'red', services: 'blue', pricing: 'green', reviews: 'orange', about: 'purple', contact: 'slate'};
-const saved = () => { try { return localStorage.getItem('ha-color'); } catch (e) { return null; } };
-export function applyColor(id) {
-  const ok = Object.values(TINT).includes(id) ? id : '';
-  if (ok) document.body.dataset.tint = ok; else delete document.body.dataset.tint;
+/* Each section has the colour of its ring card. Home always shows the site's own colours.
+   Pages that are not on the ring (order, consultation…) keep the colour you came from. */
+const TINT = {portfolio: 'red', services: 'blue', pricing: 'green', testimonials: 'orange', about: 'purple', contact: 'slate'};
+export function tintFor(s, path) {
+  const b = document.body;
+  if (s.phone?.colors === false || path === 'home') delete b.dataset.tint;
+  else if (TINT[path]) b.dataset.tint = TINT[path];
 }
-export const restoreColor = s => applyColor(s.phone?.colors === false ? '' : saved());
-if (typeof document !== 'undefined') document.addEventListener('click', e => {
-  const b = e.target.closest?.('[data-color]'); if (!b) return;
-  try { localStorage.setItem('ha-color', b.dataset.color); } catch (er) {}
-  applyColor(b.dataset.color);
-});
+
 export function ring3d(s) {
   const n = s.nav, vis = s.navVisibility || {};
   const items = [['work', '/portfolio', s.phone?.workLabel || 'Work', 'See Real Results'], ['services', '/services', n.services, 'What I Do'], ['pricing', '/pricing', n.pricing || 'Pricing', 'Plans And Prices'], ['reviews', '/testimonials', 'Reviews', 'Client Feedback'], ['about', '/about', 'About', 'Who I Am'], ['contact', '/contact', n.contact, 'Let’s Talk']]
     .filter(([k]) => vis[{work: 'portfolio', reviews: 'testimonials'}[k] || k] !== false && !(k === 'pricing' && s.pricing?.enabled === false));
   if (items.length < 3) return '';
-  return `<nav class="r3" aria-label="Sections"><div class="r3-view"><div class="r3-spin">${items.map(([k, href, label, sub]) => `<a class="r3-face r3-${k}" href="${href}" draggable="false"${s.phone?.colors === false ? '' : ` data-color="${TINT[k]}"`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg><strong>${esc(label)}</strong><span>${esc(sub)}</span></a>`).join('')}</div></div>
+  return `<nav class="r3" aria-label="Sections"><div class="r3-view"><div class="r3-spin">${items.map(([k, href, label, sub]) => `<a class="r3-face r3-${k}" href="${href}" draggable="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg><strong>${esc(label)}</strong><span>${esc(sub)}</span></a>`).join('')}</div></div>
   <div class="r3-ctl"><button type="button" data-r3="1" aria-label="Previous">‹</button><small>Drag To Turn · Tap To Open</small><button type="button" data-r3="-1" aria-label="Next">›</button></div></nav>`;
 }
 let dragged = false;

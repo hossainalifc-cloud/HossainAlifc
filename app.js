@@ -2,8 +2,8 @@ import {pricingSection} from './pricing.js?v=20270119';
 import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
-import {mountRing,restoreColor} from './ring3d.js?v=20270307';
-import {phoneHome} from './phone-home.js?v=20270307';
+import {mountRing,tintFor} from './ring3d.js?v=20270308';
+import {phoneHome} from './phone-home.js?v=20270308';
 import {DEFAULT_SITE} from './site-data.js?v=20270207';
 import {mountChrome,homeExtras,toolsSection,speedTools,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270304';
 import {upgradeContent} from './upgrade.js?v=20270119';
@@ -331,7 +331,7 @@ async function route(){
   applySeo();syncBack();
   phoneBar(site,path||'home');document.body.classList.toggle('ph-tabs',phoneTabs());document.body.classList.toggle('ph-home-route',path==='home');
   document.body.classList.toggle('ph-hide-board',site.phone?.hideBoard!==false);
-  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);document.body.dataset.ph=['a','c'].includes(site.phone?.style)?site.phone.style:'b';phonePriceMore();phoneSkin();restoreColor(site);
+  document.body.classList.toggle('ph-grid',site.phone?.twoColumns!==false);document.body.dataset.ph=['a','c'].includes(site.phone?.style)?site.phone.style:'b';phonePriceMore();phoneSkin();tintFor(site,path||'home');
   const priceNav=document.querySelector('[data-nav="pricing"]');if(priceNav&&site.pricing?.enabled===false)priceNav.hidden=true;
 }
 

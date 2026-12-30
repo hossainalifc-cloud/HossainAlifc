@@ -1,4 +1,4 @@
-/* 3D menu ring, phones only; tapping a card recolours the site (ring3d.js) */
+/* 3D menu ring, phones only; each section has its own colour (ring3d.js) */
 .r3{--w:200px;--h:220px;text-align:center;user-select:none;-webkit-user-select:none}
 .r3-view{height:calc(var(--h) + 70px);perspective:1100px;display:grid;place-items:center;touch-action:pan-y;cursor:grab;overflow:hidden}
 .r3-spin{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d}
