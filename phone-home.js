@@ -1,5 +1,5 @@
 /* Phone only: the app style home screen. Admin → নাম, ছবি ও মেনু → "Phone home style". */
-import {ring3d} from './ring3d.js?v=20270306';
+import {ring3d} from './ring3d.js?v=20270307';
 import {phoneHero} from './phone-hero.js?v=20270215';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
 const P = {
