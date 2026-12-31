@@ -5,7 +5,7 @@ const out=path.join(root,'dist');
 fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out,{recursive:true});
 for(const item of fs.readdirSync(root,{withFileTypes:true})){
-  if(['dist','node_modules','.git','supabase','tests','docs','scripts','.env','.env.example','.gitignore'].includes(item.name)||['server.js','package.json','package-lock.json','start_windows.bat'].includes(item.name)||/\.md$/i.test(item.name)) continue; /* internal files are not published */
+  if(['api','dist','node_modules','.git','supabase','tests','docs','scripts','.env','.env.example','.gitignore'].includes(item.name)||['server.js','package.json','package-lock.json','start_windows.bat'].includes(item.name)||/\.md$/i.test(item.name)) continue; /* internal files are not published */
   const src=path.join(root,item.name),dest=path.join(out,item.name);
   fs.cpSync(src,dest,{recursive:true});
 }

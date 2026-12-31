@@ -3,6 +3,7 @@ import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
 import {mountRing,tintFor} from './ring3d.js?v=20270309';
+import {mountAiChat} from './chat.js?v=20270401';
 import {phoneHome} from './phone-home.js?v=20270309';
 import {DEFAULT_SITE} from './site-data.js?v=20270207';
 import {mountChrome,homeExtras,toolsSection,speedTools,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270304';
@@ -374,7 +375,7 @@ if(cached?.result?.content){
 }else{
   try{const live=await fetchLive();useContent(live.result);if(live.reviews)remoteReviews=live.reviews;saveCache(live);}catch(e){console.warn('Could not load live content; showing default content.',e);site=structuredClone(DEFAULT_SITE);}
 }
-if(!/[?&]ha_measure=1/.test(location.search))applyDesignOverrides(site);document.documentElement.dataset.swipePower=site.extras?.sliders?.swipePower||100;renderDropdown();setBrand();mountChrome(site);
+if(!/[?&]ha_measure=1/.test(location.search))applyDesignOverrides(site);document.documentElement.dataset.swipePower=site.extras?.sliders?.swipePower||100;renderDropdown();setBrand();mountChrome(site);mountAiChat(site);
 /* remember the brand so the next reload paints the right photo immediately */
 try{localStorage.setItem('ha-brand',JSON.stringify({logo:site.brand.logoUrl,name:site.brand.name,tagline:site.brand.tagline}));}catch(e){}
 try{await route();}finally{document.documentElement.classList.remove('booting');}
