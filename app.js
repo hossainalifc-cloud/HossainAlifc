@@ -1,4 +1,4 @@
-import {pricingSection} from './pricing.js?v=20270127';
+import {pricingSection} from './pricing.js?v=20270128';
 import {orderPage,bindOrderPage} from './order.js?v=20270119';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
@@ -7,7 +7,7 @@ import {mountAiChat} from './chat.js?v=20270402';
 import {phoneHome} from './phone-home.js?v=20270309';
 import {DEFAULT_SITE} from './site-data.js?v=20270207';
 import {mountChrome,homeExtras,toolsSection,speedTools,heroSection,popPhoto,paymentsSection,bindPayments,statCards,countUp,markFilter,projectCard as fxProjectCard,portfolioHead,enhanceForm,applyTheme,serviceSections,mountServiceTabs,portfolioGrid,refreshGrid,resetGridFilter, phoneCategories, phoneBar, phonePriceMore} from './extras.js?v=20270304';
-import {upgradeContent} from './upgrade.js?v=20270127';
+import {upgradeContent} from './upgrade.js?v=20270128';
 let previewDraft=false;
 import {testimonialsBlock,mountTestimonials,unmountTestimonials} from './testimonials-ui.js?v=20261215';
 import {collectPublicTestimonials} from './testimonials-core.js?v=20261215';

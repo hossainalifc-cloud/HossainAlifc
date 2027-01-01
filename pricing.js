@@ -13,9 +13,11 @@ export const DEFAULT_PRICING = {
   tabThird: 'Monetization',
   monetizationReadiness: true,
   monetizationFullPrice: '$800',
+  monetizationSubPrice: '$300',
+  monetizationHourPrice: '$500',
   monetizationMinPrice: '$149',
   readinessTitle: 'Monetization Readiness',
-  readinessNote: 'Move the sliders to your current numbers. We show your remaining gap and an estimated investment — pro-rated from the full monetization package. Final quote after audit; approval is YouTube\u2019s decision.',
+  readinessNote: 'Move the sliders to your current numbers. We show how much is done, how much is left, and an estimated investment — $300 toward subscribers plus $500 toward watch hours. Final quote after audit; approval is YouTube\u2019s decision.',
   strategyTiers: ['2=38', '5=36', '6=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
   channelLabel: 'Channel edit + videos: add channel optimization',
@@ -67,20 +69,23 @@ export const clampQty = n => Math.min(200, Math.max(1, Math.round(Number(n)) || 
 const tierText = tiers => tierList(tiers).map(([n, p]) => `${n}+ videos: ${money(p)} each`).join(' · ');
 export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, tiers); return {unit, total: unit * qty, save: (base - unit) * qty}; }
 
-/* Gap-priced estimate for the Monetization tab. The full package price is split half/half:
-   subscriber gap work + watch-hours gap work. A small remaining gap still uses the minimum
-   launch engagement; a channel at both targets uses the audit/application-check price.
-   This estimates the service fee only — YPP approval always remains YouTube's decision. */
-export function monetizationEstimate(subs, hours, fullPrice = 800, minPrice = 149, auditPrice = 49) {
+/* Gap-priced estimate for the Monetization tab. The total package is split by budget:
+   subscribers $300 + watch hours $500 (= $800 when nothing is done yet). Only the remaining
+   gap is charged, at $0.30 per remaining subscriber and $0.125 per remaining hour by default.
+   A small remaining gap uses the minimum launch engagement; a channel at both targets uses
+   the audit/application-check price. This estimates the service fee only — YPP approval
+   always remains YouTube's decision. */
+export function monetizationEstimate(subs, hours, subBudget = 300, hourBudget = 500, minPrice = 149, auditPrice = 49) {
   const sub = Math.max(0, Number(subs) || 0), hr = Math.max(0, Number(hours) || 0);
-  const full = Math.max(0, Number(fullPrice) || 800), min = Math.max(0, Number(minPrice) || 0), audit = Math.max(0, Number(auditPrice) || 0);
+  const sBudget = Math.max(0, Number(subBudget) || 0), hBudget = Math.max(0, Number(hourBudget) || 0);
+  const min = Math.max(0, Number(minPrice) || 0), audit = Math.max(0, Number(auditPrice) || 0);
   const subProgress = Math.min(sub / 1000, 1), hrProgress = Math.min(hr / 4000, 1);
   const subGap = Math.max(0, 1000 - sub), hrGap = Math.max(0, 4000 - hr);
-  const subCost = Math.round(subGap / 1000 * full / 2), hrCost = Math.round(hrGap / 4000 * full / 2);
+  const subCost = Math.round(subGap / 1000 * sBudget), hrCost = Math.round(hrGap / 4000 * hBudget);
   const gapTotal = subCost + hrCost, eligible = subGap === 0 && hrGap === 0;
   return {sub, hr, subProgress, hrProgress, totalPct: Math.round((subProgress + hrProgress) / 2 * 100),
     subPct: Math.round(subProgress * 100), hrPct: Math.round(hrProgress * 100),
-    subGap, hrGap, subCost, hrCost, gapTotal, eligible,
+    subGap, hrGap, subCost, hrCost, gapTotal, eligible, subBudget: sBudget, hourBudget: hBudget, fullTotal: sBudget + hBudget,
     estimated: eligible ? audit : Math.max(gapTotal, min)};
 }
 
@@ -91,25 +96,36 @@ function readinessBlock(p, items) {
   const byId = id => (items || []).find(o => o.id === id);
   const audit = byId('monetization-audit') || items?.[0], launch = byId('ypp-launch') || items?.[1], full = byId('full-monetization');
   const fullPrice = amount(full?.priceLabel) ?? amount(p.monetizationFullPrice) ?? 800;
+  const subBudget = amount(p.monetizationSubPrice) ?? Math.round(fullPrice * 300 / 800);
+  const hourBudget = amount(p.monetizationHourPrice) ?? Math.max(0, fullPrice - subBudget);
   const minPrice = amount(launch?.priceLabel) ?? amount(p.monetizationMinPrice) ?? 149;
   const auditPrice = amount(audit?.priceLabel) ?? 49;
-  const est = monetizationEstimate(420, 1200, fullPrice, minPrice, auditPrice);
-  return `<div class="mr-box" data-mr-root data-mr-full="${fullPrice}" data-mr-min="${minPrice}" data-mr-audit="${auditPrice}" data-rec-audit="${esc(audit?.name || 'Monetization Readiness Audit')}" data-rec-launch="${esc(launch?.name || 'YPP Launch Accelerator')}" data-rec-full="${esc(full?.name || 'Full Channel Monetization')}">
+  const est = monetizationEstimate(420, 1200, subBudget, hourBudget, minPrice, auditPrice);
+  return `<div class="mr-box" data-mr-root data-mr-full="${est.fullTotal}" data-mr-subbudget="${subBudget}" data-mr-hourbudget="${hourBudget}" data-mr-min="${minPrice}" data-mr-audit="${auditPrice}" data-rec-audit="${esc(audit?.name || 'Monetization Readiness Audit')}" data-rec-launch="${esc(launch?.name || 'YPP Launch Accelerator')}" data-rec-full="${esc(full?.name || 'Full Channel Monetization')}">
     <div class="mr-head"><span class="eyebrow">${esc(p.readinessTitle || 'Monetization Readiness')}</span>
       <h3>${esc(p.readinessTitle || 'Monetization Readiness')}</h3>
-      <p>${esc(p.readinessNote || 'Move the sliders to your current channel numbers. This shows eligibility progress only — not an income projection or a guarantee.')}</p></div>
+      <p>${esc(p.readinessNote || 'Move the sliders to your current channel numbers. This shows eligibility progress only — not an income projection or a guarantee.')}</p>
+      <div class="mr-pack"><div><h4>${esc(full?.name || 'Full Channel Monetization')}</h4><p>${money(subBudget)} subscribers + ${money(hourBudget)} watch hours</p></div><strong>${money(est.fullTotal)}</strong></div></div>
     <div class="mr-grid"><div class="mr-inputs">
       <label>Public subscribers <b data-mr-sub-val>420</b><input type="range" min="0" max="2000" step="10" value="420" data-mr-sub aria-label="Public subscribers"></label>
       <label>Valid public watch hours (12 months) <b data-mr-hr-val>1,200 h</b><input type="range" min="0" max="6000" step="100" value="1200" data-mr-hr aria-label="Valid public watch hours"></label>
     </div><div class="mr-output">
-      <small>Total eligibility progress</small><strong class="mr-pct" data-mr-pct aria-live="polite">${est.totalPct}%</strong>
+      <small>Your channel progress</small><strong class="mr-pct" data-mr-pct aria-live="polite">${est.totalPct}%</strong>
       <div class="mr-bar"><i data-mr-bar style="width:${est.totalPct}%"></i></div>
-      <div class="mr-split"><span>Subscribers / 1,000 <b data-mr-sub-pct>${est.subPct}%</b></span><span>Watch hours / 4,000 <b data-mr-hr-pct>${est.hrPct}%</b></span></div>
-      <div class="mr-gap"><span data-mr-gap-sub>${est.subGap.toLocaleString('en-US')} subscribers to go</span><span data-mr-gap-hr>${est.hrGap.toLocaleString('en-US')} hours to go</span></div>
+      <p class="mr-readyline" data-mr-readyline>Your channel is ${est.totalPct}% ready — ${100 - est.totalPct}% work remaining.</p>
+      <div class="mr-split">
+        <div class="mr-metric"><div class="mr-metric-top"><span>Subscribers / 1,000</span><b data-mr-sub-pct>${est.subPct}% done</b></div>
+          <div class="mr-bar mr-bar-sm"><i data-mr-sub-bar style="width:${est.subPct}%"></i></div>
+          <small data-mr-gap-sub>${est.subGap.toLocaleString('en-US')} subscribers to go</small></div>
+        <div class="mr-metric"><div class="mr-metric-top"><span>Watch hours / 4,000</span><b data-mr-hr-pct>${est.hrPct}% done</b></div>
+          <div class="mr-bar mr-bar-sm"><i data-mr-hr-bar style="width:${est.hrPct}%"></i></div>
+          <small data-mr-gap-hr>${est.hrGap.toLocaleString('en-US')} hours to go</small></div>
+      </div>
       <div class="mr-costs">
-        <div class="mr-costrow"><span>Subscriber gap work</span><b data-mr-sub-cost>${money(est.subCost)}</b></div>
-        <div class="mr-costrow"><span>Watch-hours gap work</span><b data-mr-hr-cost>${money(est.hrCost)}</b></div>
+        <div class="mr-costrow"><span>Subscribers still needed</span><b data-mr-sub-cost>${money(est.subCost)}</b></div>
+        <div class="mr-costrow"><span>Watch hours still needed</span><b data-mr-hr-cost>${money(est.hrCost)}</b></div>
         <div class="mr-costrow mr-costtotal"><span>Estimated investment to monetize</span><strong data-mr-total>${money(est.estimated)}</strong></div>
+        <p class="mr-formula" data-mr-formula></p>
         <p class="mr-costnote" data-mr-note></p>
       </div>
       <p class="mr-rec">Suggested starting point <b data-mr-rec>—</b></p>
@@ -164,26 +180,34 @@ if (typeof document !== 'undefined') {
   /* Monetization Readiness % sliders: eligibility progress only, not an income projection */
   const mrDraw = root => { if (!root) return;
     const sub = Number(root.querySelector('[data-mr-sub]')?.value || 0), hr = Number(root.querySelector('[data-mr-hr]')?.value || 0);
-    const full = Number(root.dataset.mrFull || 800), min = Number(root.dataset.mrMin || 149), audit = Number(root.dataset.mrAudit || 49);
-    const e = monetizationEstimate(sub, hr, full, min, audit);
+    const sBudget = Number(root.dataset.mrSubbudget || 300), hBudget = Number(root.dataset.mrHourbudget || 500);
+    const min = Number(root.dataset.mrMin || 149), audit = Number(root.dataset.mrAudit || 49);
+    const e = monetizationEstimate(sub, hr, sBudget, hBudget, min, audit);
     const set = (sel, v) => { const el = root.querySelector(sel); if (el) el.textContent = v; };
+    const width = (sel, v) => { const el = root.querySelector(sel); if (el) el.style.width = v; };
     set('[data-mr-sub-val]', sub.toLocaleString('en-US'));
     set('[data-mr-hr-val]', hr.toLocaleString('en-US') + ' h');
     set('[data-mr-pct]', e.totalPct + '%');
-    set('[data-mr-sub-pct]', e.subPct + '%');
-    set('[data-mr-hr-pct]', e.hrPct + '%');
-    const bar = root.querySelector('[data-mr-bar]'); if (bar) bar.style.width = e.totalPct + '%';
+    set('[data-mr-readyline]', e.eligible ? 'Both targets reached — your channel is ready to apply.' : `Your channel is ${e.totalPct}% ready — ${100 - e.totalPct}% work remaining.`);
+    set('[data-mr-sub-pct]', e.subPct + '% done');
+    set('[data-mr-hr-pct]', e.hrPct + '% done');
+    width('[data-mr-bar]', e.totalPct + '%');
+    width('[data-mr-sub-bar]', e.subPct + '%');
+    width('[data-mr-hr-bar]', e.hrPct + '%');
     set('[data-mr-gap-sub]', e.subGap ? `${e.subGap.toLocaleString('en-US')} subscribers to go` : 'Subscriber target reached');
     set('[data-mr-gap-hr]', e.hrGap ? `${e.hrGap.toLocaleString('en-US')} hours to go` : 'Watch-hours target reached');
     set('[data-mr-sub-cost]', money(e.subCost));
     set('[data-mr-hr-cost]', money(e.hrCost));
     set('[data-mr-total]', money(e.estimated));
+    const rate = n => { let s = n.toFixed(3); if (s.endsWith('0')) s = s.slice(0, -1); return s; };
+    set('[data-mr-formula]', e.eligible ? 'No gap work needed — both numeric targets are reached.'
+      : `$${rate(sBudget / 1000)} × ${e.subGap.toLocaleString('en-US')} subscribers  +  $${rate(hBudget / 4000)} × ${e.hrGap.toLocaleString('en-US')} hours`);
     const fullName = root.dataset.recFull || 'Full Channel Monetization', launchName = root.dataset.recLaunch || 'YPP Launch Accelerator', auditName = root.dataset.recAudit || 'Monetization Readiness Audit';
     set('[data-mr-note]', e.eligible
       ? `Numeric targets met. Final YPP approval is YouTube\u2019s decision — start with the ${money(audit)} application readiness check.`
       : e.gapTotal < min
         ? `Your remaining gap is small, so the minimum ${launchName} engagement of ${money(min)} applies. Final quote confirmed after your audit.`
-        : `Pro-rated from the ${money(full)} ${fullName} package by your remaining gap. Final quote confirmed after your audit — organic work only, no approval guarantee.`);
+        : `Based on ${money(sBudget)} for subscribers + ${money(hBudget)} for watch hours (${money(e.fullTotal)} ${fullName} in total). Final quote confirmed after your audit — organic work only, no approval guarantee.`);
     set('[data-mr-rec]', e.eligible ? `${auditName} — ${money(audit)}` : e.totalPct >= 75 ? `${launchName} — ${money(e.estimated)}` : `${fullName} — ${money(e.estimated)}`);
   };
   document.addEventListener('input', e => { if (e.target.matches?.('[data-mr-sub],[data-mr-hr]')) mrDraw(e.target.closest('[data-mr-root]')); });

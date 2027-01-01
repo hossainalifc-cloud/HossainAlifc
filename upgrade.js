@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270127';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270128';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -56,6 +56,18 @@ export function upgradeContent(raw) {
     if (c.pricing.monetizationFullPrice === undefined) c.pricing.monetizationFullPrice = '$800';
     if (c.pricing.monetizationMinPrice === undefined) c.pricing.monetizationMinPrice = '$149';
     c.meta = {...(c.meta || {}), monetizationV2: 1};
+  }
+  /* The $800 total is budgeted as $300 toward subscribers + $500 toward watch hours.
+     Sites saved with only a full price keep the same 37.5% / 62.5% split. */
+  if (!c.meta?.monetizationV3) {
+    c.pricing = c.pricing || {};
+    if (c.pricing.monetizationSubPrice === undefined || c.pricing.monetizationHourPrice === undefined) {
+      const fullAmt = Number(String(c.pricing.monetizationFullPrice || '$800').replace(/[$,\s]/g, '')) || 800;
+      const subAmt = Math.round(fullAmt * 300 / 800) || 300;
+      if (c.pricing.monetizationSubPrice === undefined) c.pricing.monetizationSubPrice = '$' + subAmt;
+      if (c.pricing.monetizationHourPrice === undefined) c.pricing.monetizationHourPrice = '$' + Math.max(0, fullAmt - subAmt);
+    }
+    c.meta = {...(c.meta || {}), monetizationV3: 1};
   }
   /* The research points added to the strategy packages; a list you have edited yourself is left alone */
   const OLD_STRATEGY = {'strategy-single': ['Topic and keyword research', 'Title and thumbnail concept', 'Opening hook ideas', 'Video outline with talking points', 'Call to action and end screen plan'],

@@ -39,7 +39,20 @@
 .mr-costtotal{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--text);font-weight:700}
 .mr-costtotal strong{font-size:24px;line-height:1.1;color:var(--accent);white-space:nowrap}
 .mr-costnote{margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
-@media(max-width:700px){.mr-box{padding:20px 18px}.mr-grid{grid-template-columns:minmax(0,1fr);gap:20px}.mr-pct{font-size:36px}}
+/* separate Total Monetization package block + plain-language progress */
+.mr-pack{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding:14px 18px;border:1px solid var(--accent);border-radius:14px;background:var(--card2)}
+.mr-pack h4{margin:0;font-size:15px;line-height:1.35;color:var(--text)}
+.mr-pack p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.mr-pack strong{font-size:26px;line-height:1;color:var(--accent);white-space:nowrap}
+.mr-readyline{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--text)}
+.mr-split{margin-top:18px}
+.mr-metric{min-width:0}
+.mr-metric-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+.mr-metric-top b{color:var(--text);white-space:nowrap}
+.mr-bar-sm{height:8px;margin:8px 0 6px}
+.mr-metric small{display:block;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--accent);font-weight:800}
+.mr-formula{margin:10px 0 0;font-size:12px;font-weight:700;color:var(--text);word-break:break-word}
+@media(max-width:700px){.mr-box{padding:20px 18px}.mr-grid{grid-template-columns:minmax(0,1fr);gap:20px}.mr-pct{font-size:36px}.mr-split{grid-template-columns:minmax(0,1fr)}.mr-pack{padding:12px 14px}.mr-pack strong{font-size:22px}}
 @media(max-width:600px){.pr-grid{gap:16px}.pr-card{padding:20px 18px}.pr-price{margin:12px 0;padding-bottom:12px}.pr-price strong{font-size:28px}.pr-card ul{gap:6px;font-size:13.5px}}
 
 /* ---------- order page (two steps) ---------- */
