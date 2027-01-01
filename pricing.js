@@ -10,7 +10,10 @@ export const DEFAULT_PRICING = {
   /* Content Strategy has its own tab and its own quantity discount */
   tabYoutube: 'YouTube SEO',
   tabStrategy: 'Content Strategy',
-  tabThird: '',
+  tabThird: 'Monetization',
+  monetizationReadiness: true,
+  readinessTitle: 'Monetization Readiness',
+  readinessNote: 'Move the sliders to your current channel numbers. This shows eligibility progress only — not an income projection or a guarantee.',
   strategyTiers: ['2=38', '5=36', '6=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
   channelLabel: 'Channel edit + videos: add channel optimization',
@@ -33,7 +36,14 @@ export const DEFAULT_OFFERS = [
   offer('strategy-ten', '10 Video Content Plan', {category: 'strategy', priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Best value', featured: true, description: 'Know what to publish next for ten videos. Save $50.',
     features: ['Everything in Single Video Content Strategy, for 10 videos', 'High-demand, low-competition topic discovery', 'Early trend tracking before topics get crowded', 'Channel audit to avoid repeating topics', 'Priority ranking of all 10 topics', 'Target audience and competitor review', 'Content pillars and series ideas', 'Content calendar with publishing schedule', 'Shorts ideas from your long videos']}),
   offer('strategy-custom', 'Custom Content Strategy', {category: 'strategy', priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Plan as many videos as you want. The more you order, the less each one costs.',
-    features: ['Everything in Single Video Content Strategy, for each video', 'Choose any number of videos', 'Discount applied automatically']})
+    features: ['Everything in Single Video Content Strategy, for each video', 'Choose any number of videos', 'Discount applied automatically']}),
+  /* Monetization tab (third pricing tab). Prices and features are editable in Admin -> Pricing & Offers. */
+  offer('monetization-audit', 'Monetization Readiness Audit', {category: 'third', priceLabel: '$49', priceNote: 'one-time', description: 'Know the exact gap between your channel and a clean YPP application.',
+    features: ['YPP eligibility and watch-hour gap report', 'Ad-safety and policy-risk review', 'Channel, metadata and packaging review', '30-day prioritized action roadmap', '45-minute walkthrough call']}),
+  offer('ypp-launch', 'YPP Launch Accelerator', {category: 'third', priceLabel: '$149', priceNote: '60 days', badge: 'Most Chosen', featured: true, description: 'Done-with-you optimization toward a well-prepared monetization application.',
+    features: ['Public watch-hour growth plan', 'SEO optimization on up to 12 videos', 'Title, thumbnail and playlist upgrades', 'Policy and ad-safety checklist', 'Bi-weekly check-ins', 'YPP application support']}),
+  offer('revenue-partner', 'Revenue Partner', {category: 'third', priceLabel: '$399', priceNote: 'per month', description: 'Ongoing growth and revenue management for channels operating like a business.',
+    features: ['Continuous SEO and content strategy', 'Ad placement and mid-roll guidance', 'Shorts, Memberships and diversification', 'Monthly RPM, CTR and retention review', 'Priority WhatsApp and strategy call']})
 ];
 /* The tabs of the pricing section. A third one appears once it is given a name in Admin. */
 export const pricingTabs = pricing => { const p = {...DEFAULT_PRICING, ...(pricing || {})};
@@ -52,6 +62,25 @@ export const unitPrice = (base, qty, tiers) => tierList(tiers).reduce((u, [n, p]
 export const clampQty = n => Math.min(200, Math.max(1, Math.round(Number(n)) || 1));
 const tierText = tiers => tierList(tiers).map(([n, p]) => `${n}+ videos: ${money(p)} each`).join(' · ');
 export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, tiers); return {unit, total: unit * qty, save: (base - unit) * qty}; }
+
+/* Monetization Readiness % widget (third pricing tab). Admin-controlled via pricing.monetizationReadiness. */
+function readinessBlock(p, items) {
+  if (p.monetizationReadiness === false) return '';
+  const names = [items?.[0]?.name || 'Readiness Audit', items?.[1]?.name || 'YPP Launch', items?.[2]?.name || 'Revenue Partner'];
+  return `<div class="mr-box" data-mr-root data-rec1="${esc(names[0])}" data-rec2="${esc(names[1])}" data-rec3="${esc(names[2])}">
+    <div class="mr-head"><span class="eyebrow">${esc(p.readinessTitle || 'Monetization Readiness')}</span>
+      <h3>${esc(p.readinessTitle || 'Monetization Readiness')}</h3>
+      <p>${esc(p.readinessNote || 'Move the sliders to your current channel numbers. This shows eligibility progress only — not an income projection or a guarantee.')}</p></div>
+    <div class="mr-grid"><div class="mr-inputs">
+      <label>Public subscribers <b data-mr-sub-val>420</b><input type="range" min="0" max="2000" step="10" value="420" data-mr-sub aria-label="Public subscribers"></label>
+      <label>Valid public watch hours (12 months) <b data-mr-hr-val>1,200 h</b><input type="range" min="0" max="6000" step="100" value="1200" data-mr-hr aria-label="Valid public watch hours"></label>
+    </div><div class="mr-output">
+      <small>Total eligibility progress</small><strong class="mr-pct" data-mr-pct aria-live="polite">0%</strong>
+      <div class="mr-bar"><i data-mr-bar></i></div>
+      <div class="mr-split"><span>Subscribers / 1,000 <b data-mr-sub-pct>0%</b></span><span>Watch hours / 4,000 <b data-mr-hr-pct>0%</b></span></div>
+      <p class="mr-rec">Suggested starting point <b data-mr-rec>—</b></p>
+    </div></div></div>`;
+}
 
 export function pricingSection(site) {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, list = visibleOffers(site);
@@ -75,7 +104,8 @@ export function pricingSection(site) {
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
-  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}</div>`).join('')}</div></div>`;
+  const panelExtra = (id, items) => id === 'third' ? readinessBlock(p, items) : '';
+  const plans = groups.length < 2 ? grid(list) + panelExtra(groups[0]?.[0], groups[0]?.[2] || list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}${panelExtra(k, items)}</div>`).join('')}</div></div>`;
   return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
 
@@ -97,7 +127,22 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input[type=number]'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
   document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box && e.target.type === 'number') redraw(box, e.target.value); });
   document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (!box) return; const input = box.querySelector('input[type=number]'); input.value = redraw(box, input.value); });
+  /* Monetization Readiness % sliders: eligibility progress only, not an income projection */
+  const mrDraw = root => { if (!root) return;
+    const sub = Number(root.querySelector('[data-mr-sub]')?.value || 0), hr = Number(root.querySelector('[data-mr-hr]')?.value || 0);
+    const sp = Math.min(sub / 1000, 1), hp = Math.min(hr / 4000, 1), total = Math.round((sp + hp) / 2 * 100);
+    const set = (sel, v) => { const el = root.querySelector(sel); if (el) el.textContent = v; };
+    set('[data-mr-sub-val]', sub.toLocaleString('en-US'));
+    set('[data-mr-hr-val]', hr.toLocaleString('en-US') + ' h');
+    set('[data-mr-pct]', total + '%');
+    set('[data-mr-sub-pct]', Math.round(sp * 100) + '%');
+    set('[data-mr-hr-pct]', Math.round(hp * 100) + '%');
+    const bar = root.querySelector('[data-mr-bar]'); if (bar) bar.style.width = total + '%';
+    set('[data-mr-rec]', total >= 100 ? (root.dataset.rec3 || 'Revenue Partner') : total >= 50 ? (root.dataset.rec2 || 'YPP Launch') : (root.dataset.rec1 || 'Readiness Audit'));
+  };
+  document.addEventListener('input', e => { if (e.target.matches?.('[data-mr-sub],[data-mr-hr]')) mrDraw(e.target.closest('[data-mr-root]')); });
   const seen = 'IntersectionObserver' in window && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('go'); seen.unobserve(x.target); } }), {threshold: .3});
-  const watch = () => document.querySelectorAll('.pr-steps:not([data-w])').forEach(el => { el.dataset.w = '1'; if (seen) { el.classList.add('wait'); seen.observe(el); } });
+  const watch = () => { document.querySelectorAll('.pr-steps:not([data-w])').forEach(el => { el.dataset.w = '1'; if (seen) { el.classList.add('wait'); seen.observe(el); } });
+    document.querySelectorAll('[data-mr-root]:not([data-mr-w])').forEach(el => { el.dataset.mrW = '1'; mrDraw(el); }); };
   new MutationObserver(watch).observe(document.documentElement, {childList: true, subtree: true});
 }
