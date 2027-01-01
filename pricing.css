@@ -393,3 +393,18 @@ body.ph-grid #app-main#app-main .cr-card .cr-title a{pointer-events:none}
 .mo .mo-rule{grid-area:rule;margin-top:12px}.mo .mo-note{grid-area:note}
 }
 @media(prefers-reduced-motion:reduce){.mo,.mo-plaque{animation:none}.mo-ring .mo-arc{transition:none}}
+
+/* equal, shorter plan cards on tablets and computers (phones already fold their cards) */
+.pr-more{display:none}
+@media(min-width:601px){
+.pr-short .pr-grid{grid-template-columns:repeat(auto-fit,minmax(260px,286px));justify-content:center}
+.pr-short .pr-card{height:502px}
+.pr-short .pr-card.pr-open{height:auto;min-height:502px;align-self:start}
+.pr-short .pr-body{flex:1 1 0;min-height:0;overflow:hidden}
+.pr-short .pr-open .pr-body{flex:none;overflow:visible}
+.pr-short .pr-body.cut{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.pr-short .pr-card:not(.pr-open) :is(.pr-tiers,.pr-channel){display:none}
+.pr-short .pr-picker{margin-bottom:10px;padding:9px}
+.pr-short .pr-more:not([hidden]){display:block;align-self:center;margin:4px 0 10px;border:0;background:none;color:var(--accent);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pr-short .pr-cta{flex:none}
+}

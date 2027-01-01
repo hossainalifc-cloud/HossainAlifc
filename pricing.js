@@ -13,6 +13,8 @@ export const DEFAULT_PRICING = {
   tabThird: '',
   strategyTiers: ['2=38', '5=36', '6=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
+  /* equal, shorter plan cards; whatever does not fit opens with "See Details" */
+  shortCards: true,
   channelLabel: 'Channel edit + videos: add channel optimization',
   channelPrice: '$120',
   disclaimer: 'View and subscriber numbers are targets, not guarantees. Results depend on your content, niche and audience. Organic methods only.'
@@ -183,16 +185,17 @@ export function pricingSection(site) {
     <h3>${esc(o.name)}</h3>${o.description ? `<p class="pr-desc">${esc(o.description)}</p>` : ''}
     <div class="pr-price">${o.oldPrice ? `<s>${esc(o.oldPrice)}</s> ` : ''}<strong>${esc(o.priceLabel)}</strong>${o.priceNote ? `<small>${esc(o.priceNote)}</small>` : ''}</div>
     ${picker(o)}
-    <ul>${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-    ${o.target ? `<p class="pr-target">${esc(o.target)}</p>` : ''}
+    <div class="pr-body"><ul>${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    ${o.target ? `<p class="pr-target">${esc(o.target)}</p>` : ''}</div>
+    ${p.shortCards === false ? '' : '<button type="button" class="pr-more" aria-expanded="false" hidden>See Details</button>'}
     <a class="btn pr-cta" href="/order?package=${encodeURIComponent(o.id)}${o.custom ? '&qty=2' : ''}">${esc(o.ctaLabel || 'Choose this plan')}</a>
   </article>`;
   const steps = (p.steps || []).filter(Boolean);
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
-  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' && p.mono?.enabled !== false ? '<button type="button" class="mo-jump" data-mo-jump>Calculate Your Own Price ↓</button>' : ''}${grid(items)}${k === 'monetization' ? monoSection(site) : ''}</div>`).join('')}</div></div>`;
-  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${groups.some(g => g[0] === 'monetization') ? '' : monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
+  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' && p.mono?.enabled !== false ? '<button type="button" class="mo-jump" data-mo-jump>Calculate Your Own Price ↓</button>' : ''}${grid(items)}</div>`).join('')}</div></div>`;
+  return `<section class="section pr-section${p.shortCards === false ? '' : ' pr-short'}" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
 
 /* The quantity picker on the custom card, and the steps appearing one after another. */
@@ -213,6 +216,21 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input[type=number]'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
   document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box && e.target.type === 'number') redraw(box, e.target.value); });
   document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (!box) return; const input = box.querySelector('input[type=number]'); input.value = redraw(box, input.value); });
+  /* "See Details" appears only on a card that really has something tucked away */
+  const check = card => {
+    const more = card.querySelector('.pr-more'), body = card.querySelector('.pr-body'); if (!more || !body.offsetParent) return;
+    const open = card.classList.contains('pr-open'), cut = !open && body.scrollHeight > body.clientHeight + 2;
+    body.classList.toggle('cut', cut);
+    more.hidden = !(open || cut || card.querySelector('.pr-picker'));
+  };
+  const sizes = 'ResizeObserver' in window && new ResizeObserver(list => list.forEach(x => check(x.target.closest('.pr-card'))));
+  const fit = () => document.querySelectorAll('.pr-short .pr-body:not([data-w])').forEach(el => { el.dataset.w = '1'; if (sizes) sizes.observe(el); });
+  new MutationObserver(fit).observe(document.documentElement, {childList: true, subtree: true});
+  document.addEventListener('click', e => {
+    const more = e.target.closest?.('.pr-more'); if (!more) return;
+    const card = more.closest('.pr-card'), open = card.classList.toggle('pr-open');
+    more.textContent = open ? 'Hide Details' : 'See Details'; more.setAttribute('aria-expanded', String(open)); check(card);
+  });
   const seen = 'IntersectionObserver' in window && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('go'); seen.unobserve(x.target); } }), {threshold: .3});
   const watch = () => document.querySelectorAll('.pr-steps:not([data-w])').forEach(el => { el.dataset.w = '1'; if (seen) { el.classList.add('wait'); seen.observe(el); } });
   new MutationObserver(watch).observe(document.documentElement, {childList: true, subtree: true});

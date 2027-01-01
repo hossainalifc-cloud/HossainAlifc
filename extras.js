@@ -469,12 +469,13 @@ export function phoneBar(s, path) {
 
 /* Phone: packages start short; the button (hidden on computers) opens the full details */
 export function phonePriceMore() {
-  document.querySelectorAll('.pr-card > ul').forEach(ul => {
-    if (!ul.children.length || ul.nextElementSibling?.classList.contains('ph-more')) return;
+  document.querySelectorAll('.pr-card > .pr-body > ul').forEach(ul => {
+    const body = ul.parentElement;
+    if (!ul.children.length || body.nextElementSibling?.classList.contains('ph-more')) return;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ph-more';
     const label = open => { btn.textContent = open ? 'Hide Details' : 'Details'; btn.setAttribute('aria-expanded', String(open)); };
     label(false);
-    btn.addEventListener('click', () => label(ul.parentElement.classList.toggle('ph-open')));
-    ul.after(btn);
+    btn.addEventListener('click', () => label(btn.closest('.pr-card').classList.toggle('ph-open')));
+    body.after(btn);
   });
 }
