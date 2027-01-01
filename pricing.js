@@ -94,17 +94,16 @@ export function monoSection(site) {
   const meter = (key, value, big) => `<div class="mo-meter${big ? ' mo-big' : ''}" role="img" aria-label="Progress"><i data-mo-bar="${key}" style="width:${value}%"></i></div>`;
   const part = (label, key, k, done, need, cost) => `<div class="mo-part"><div><b>${label}</b><span><em data-mo-pct="${key}">${done}%</em> done · <em data-mo-left="${key}">${100 - done}%</em> left</span></div>${meter(key, done)}<div><span><em data-mo-need="${key}">${num(need)}</em> to go</span><b data-mo-cost="${key}">${money(cost)}</b></div></div>`;
   return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}">
-    <h3>${esc(m.title)}</h3><p class="mo-intro">${esc(m.intro)}</p>
+    <span class="mo-eyebrow">Instant Estimate</span><h3>${esc(m.title)}</h3><p class="mo-intro">${esc(m.intro)}</p>
     <div class="mo-grid"><div>${field('subs', 'Your Subscribers Now', q.reqS)}${field('hours', 'Watch Hours (Last 12 Months)', q.reqH)}
       <p class="mo-rule">Needed: <b>${num(q.reqS)}</b> subscribers and <b>${num(q.reqH)}</b> watch hours.${soon ? ` From ${when}: <b>${num(Number(m.newHours))}</b> watch hours.` : ''}</p></div>
     <div class="mo-result" aria-live="polite">
-      <div class="mo-done"><b data-mo-pct="done">${q.done}%</b><span>of the way to monetization</span></div>
-      ${meter('done', q.done, true)}
+      <div class="mo-gauge" data-mo-gauge style="--p:${q.done}"><div class="mo-dial"><b data-mo-pct="done">${q.done}%</b><span>Completed</span></div></div>
       ${part('Subscribers', 'subs', 'Subs', q.doneSubs, q.needSubs, q.costSubs)}
       ${part('Watch Hours', 'hours', 'Hours', q.doneHours, q.needHours, q.costHours)}
-      <small class="mo-label">Your Price</small><strong data-mo-price><s data-mo-regular${q.regular > q.price ? '' : ' hidden'}>${money(q.regular)}</s> <span>${money(q.price)}</span></strong>
+      <div class="mo-plaque"><small class="mo-label">Your Price</small><strong data-mo-price><s data-mo-regular${q.regular > q.price ? '' : ' hidden'}>${money(q.regular)}</s> <span>${money(q.price)}</span></strong>
       <p data-mo-best${q.regular > q.price ? '' : ' hidden'}>Full Package price applied.</p>
-      <p data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p>
+      <p data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p></div>
       <button type="button" class="btn" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>Ask On WhatsApp</a>` : ''}</div></div>
     <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="btn">Send Request</button><p role="status"></p></form>
     <p class="mo-note">${esc(m.note)}</p></div>`;
@@ -120,11 +119,20 @@ if (typeof document !== 'undefined') {
       put(`[data-mo-pct="${k}"]`, done + '%'); put(`[data-mo-left="${k}"]`, 100 - done + '%'); put(`[data-mo-need="${k}"]`, num(need)); put(`[data-mo-cost="${k}"]`, money(cost));
       box.querySelector(`[data-mo-bar="${k}"]`).style.width = done + '%';
     }
-    put('[data-mo-pct="done"]', q.done + '%'); box.querySelector('[data-mo-bar="done"]').style.width = q.done + '%';
+    put('[data-mo-pct="done"]', q.done + '%'); box.querySelector('[data-mo-gauge]').style.setProperty('--p', q.done);
     put('[data-mo-price] span', money(q.price)); put('[data-mo-regular]', money(q.regular));
     box.querySelector('[data-mo-regular]').hidden = box.querySelector('[data-mo-best]').hidden = !(q.regular > q.price);
     box.querySelector('[data-mo-ready]').hidden = q.needSubs + q.needHours > 0;
   });
+  /* a gentle 3D tilt that follows the mouse; touch screens and reduced motion stay flat */
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = e.target.closest?.('.mo-result'); if (!card) return;
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg)`;
+  }, {passive: true});
+  document.addEventListener('pointerout', e => { const card = e.target.closest?.('.mo-result'); if (card && !card.contains(e.relatedTarget)) card.style.transform = ''; });
+  document.addEventListener('click', e => { if (e.target.closest?.('[data-mo-jump]')) document.getElementById('monetization')?.scrollIntoView({behavior: 'smooth', block: 'start'}); });
   document.addEventListener('click', e => {
     const box = e.target.closest?.('.mo'); if (!box) return;
     if (e.target.closest('[data-mo-open]')) { const f = box.querySelector('.mo-form'); f.hidden = false; f.querySelector('input').focus(); }
@@ -166,7 +174,7 @@ export function pricingSection(site) {
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
-  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' ? monoSection(site) + '<h3 class="mo-packs">Monetization Packages</h3>' : ''}${grid(items)}</div>`).join('')}</div></div>`;
+  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' && p.mono?.enabled !== false ? '<button type="button" class="mo-jump" data-mo-jump>Calculate Your Own Price ↓</button>' : ''}${grid(items)}${k === 'monetization' ? monoSection(site) : ''}</div>`).join('')}</div></div>`;
   return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${groups.some(g => g[0] === 'monetization') ? '' : monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
 
