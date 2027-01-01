@@ -348,7 +348,9 @@ export function mountServiceTabs(scope = document) {
     });
     /* a link like /services#svc-social opens the Digital Marketing tab */
     const want = (location.hash.match(/^#svc-(youtube|social|ads|editing)$/) || [])[1];
-    activate(tabs.find(t => t.dataset.svcTab === want)?.dataset.svcTab || tabs[0].dataset.svcTab, false, true);
+    /* /pricing#monetization opens the Monetization tab */
+    const mono = /#monetization$/.test(location.hash) && tabs.find(t => t.dataset.svcTab === 'monetization');
+    activate(mono ? 'monetization' : tabs.find(t => t.dataset.svcTab === want)?.dataset.svcTab || tabs[0].dataset.svcTab, false, true);
     requestAnimationFrame(place); if (document.fonts?.ready) document.fonts.ready.then(place);
     if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(place)).observe(root);
   });

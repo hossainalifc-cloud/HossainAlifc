@@ -20,17 +20,21 @@ export const DEFAULT_PRICING = {
 /* Channel monetization calculator. One price for the whole journey; the visitor pays for the part still missing.
    YouTube raises the watch-hour requirement for new applications on newDate, and the calculator follows it by itself. */
 export const DEFAULT_MONO = {enabled: true, title: 'Monetization Price Calculator', intro: 'Enter what your channel has now and see your price.',
-  price: 800, hoursShare: 60, minPrice: 120, subs: 1000, hours: 4000, newHours: 8000, newDate: '2027-02-01',
+  tab: 'Monetization', priceSubs: 300, priceHours: 500, minPrice: 120, subs: 1000, hours: 4000, newHours: 8000, newDate: '2027-02-01',
   note: 'Organic growth work only. No bought views, watch hours or subscribers. Results cannot be guaranteed, and YouTube decides approval.'};
 export const monoHours = (m, now = new Date()) => Number(m.newHours) > 0 && m.newDate && now >= new Date(m.newDate + 'T00:00:00') ? Number(m.newHours) : Number(m.hours);
-export function monoQuote(m, haveSubs, haveHours, now) {
-  const reqS = Number(m.subs) || 1000, reqH = monoHours(m, now) || 4000, total = Number(m.price) || 0;
-  const needSubs = Math.max(0, reqS - Math.max(0, Math.floor(Number(haveSubs) || 0))), needHours = Math.max(0, reqH - Math.max(0, Math.floor(Number(haveHours) || 0)));
-  const share = Math.min(100, Math.max(0, Number(m.hoursShare))) / 100;
-  const raw = total * (share * needHours / reqH + (1 - share) * needSubs / reqS);
-  /* rounded to $5, never under the minimum and never over the full price */
-  const price = Math.min(total, Math.max(Number(m.minPrice) || 0, Math.round(raw / 5) * 5));
-  return {reqS, reqH, needSubs, needHours, price};
+export function monoQuote(m, haveSubs, haveHours, packagePrice = 0, now) {
+  const reqS = Number(m.subs) || 1000, reqH = monoHours(m, now) || 4000, pS = Number(m.priceSubs) || 0, pH = Number(m.priceHours) || 0;
+  const got = (v, req) => Math.min(req, Math.max(0, Math.floor(Number(v) || 0)));
+  const subs = got(haveSubs, reqS), hours = got(haveHours, reqH), needSubs = reqS - subs, needHours = reqH - hours;
+  /* each part is charged for the share still missing; rounded to $5, never under the minimum */
+  const costSubs = pS * needSubs / reqS, costHours = pH * needHours / reqH;
+  const regular = Math.min(pS + pH, Math.max(Number(m.minPrice) || 0, Math.round((costSubs + costHours) / 5) * 5));
+  /* nobody pays more than the full package costs */
+  const price = packagePrice > 0 ? Math.min(regular, packagePrice) : regular;
+  const doneSubs = Math.floor(subs / reqS * 100), doneHours = Math.floor(hours / reqH * 100);
+  const done = pS + pH ? Math.floor((pS * subs / reqS + pH * hours / reqH) / (pS + pH) * 100) : 0;
+  return {reqS, reqH, needSubs, needHours, doneSubs, doneHours, done, costSubs: Math.round(costSubs), costHours: Math.round(costHours), regular, price};
 }
 const num = n => n.toLocaleString('en-US');
 
@@ -50,11 +54,20 @@ export const DEFAULT_OFFERS = [
   offer('strategy-ten', '10 Video Content Plan', {category: 'strategy', priceLabel: '$350', oldPrice: '$400', priceNote: '10 videos', badge: 'Best value', featured: true, description: 'Know what to publish next for ten videos. Save $50.',
     features: ['Everything in Single Video Content Strategy, for 10 videos', 'High-demand, low-competition topic discovery', 'Early trend tracking before topics get crowded', 'Channel audit to avoid repeating topics', 'Priority ranking of all 10 topics', 'Target audience and competitor review', 'Content pillars and series ideas', 'Content calendar with publishing schedule', 'Shorts ideas from your long videos']}),
   offer('strategy-custom', 'Custom Content Strategy', {category: 'strategy', priceLabel: '$40', priceNote: 'per video', custom: true, tiered: true, description: 'Plan as many videos as you want. The more you order, the less each one costs.',
-    features: ['Everything in Single Video Content Strategy, for each video', 'Choose any number of videos', 'Discount applied automatically']})
+    features: ['Everything in Single Video Content Strategy, for each video', 'Choose any number of videos', 'Discount applied automatically']}),
+  offer('mono-full', 'Full Monetization Package', {category: 'monetization', priceLabel: '$750', oldPrice: '$800', priceNote: 'per channel', badge: 'Best value', featured: true, description: 'Subscribers and watch hours together, from audit to application. Save $50.',
+    features: ['Channel audit and growth plan', 'YouTube SEO for your videos', 'Content and topic strategy', 'Organic promotion campaigns', 'Progress report on subscribers and watch hours', 'Application check and support']}),
+  offer('mono-hours', 'Watch Hours Growth', {category: 'monetization', priceLabel: '$500', priceNote: 'per channel', description: 'For channels that have subscribers but need more watch time.',
+    features: ['Retention and watch time review', 'Long video topic plan', 'Titles, thumbnails and playlists', 'Organic promotion of your videos', 'Watch hours progress report']}),
+  offer('mono-subs', 'Subscriber Growth', {category: 'monetization', priceLabel: '$300', priceNote: 'per channel', description: 'For channels that have watch time but need more subscribers.',
+    features: ['Channel page and branding check', 'Video ideas that bring subscribers', 'End screen and call to action plan', 'Organic social media promotion', 'Subscriber progress report']}),
+  offer('mono-check', 'Monetization Readiness Check', {category: 'monetization', priceLabel: '$120', priceNote: 'per channel', description: 'Find out what stands between your channel and approval.',
+    features: ['Policy and content review', 'Requirement progress check', 'List of risks to fix', 'Written action plan']})
 ];
 /* The tabs of the pricing section. A third one appears once it is given a name in Admin. */
 export const pricingTabs = pricing => { const p = {...DEFAULT_PRICING, ...(pricing || {})};
-  return [['youtube', p.tabYoutube], ['strategy', p.tabStrategy], ...(String(p.tabThird || '').trim() ? [['third', p.tabThird]] : [])]; };
+  return [['youtube', p.tabYoutube], ['strategy', p.tabStrategy], ...(String(p.tabThird || '').trim() ? [['third', p.tabThird]] : []),
+    ...(p.mono?.enabled === false ? [] : [['monetization', p.mono?.tab || DEFAULT_MONO.tab]])]; };
 export const tabOf = (o, pricing) => pricingTabs(pricing).some(([id]) => id === o.category) ? o.category : 'youtube';
 export const tiersFor = (pricing, o) => { const p = {...DEFAULT_PRICING, ...(pricing || {})}; return o?.category === 'strategy' ? p.strategyTiers : p.tiers; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -73,31 +86,43 @@ export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, t
 export function monoSection(site) {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, m = {...DEFAULT_MONO, ...(p.mono || {})};
   if (p.enabled === false || m.enabled === false) return '';
-  const q = monoQuote(m, 0, 0), soon = Number(m.newHours) > 0 && q.reqH !== Number(m.newHours) && m.newDate;
+  const pack = amount(visibleOffers(site).find(o => o.id === 'mono-full')?.priceLabel) || 0;
+  const q = monoQuote(m, 0, 0, pack), soon = Number(m.newHours) > 0 && q.reqH !== Number(m.newHours) && m.newDate;
   const when = soon ? new Date(m.newDate + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
   const field = (key, label, max) => `<label class="mo-field"><span>${label}</span><input type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"><input type="range" min="0" max="${max}" step="${key === 'subs' ? 10 : 50}" value="0" data-mo-range="${key}" aria-label="${label}"></label>`;
   const wa = /^https:\/\/wa\.me\//.test(site.contact?.whatsapp || '') ? site.contact.whatsapp : '';
-  return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-wa="${esc(wa)}">
+  const meter = (key, value, big) => `<div class="mo-meter${big ? ' mo-big' : ''}" role="img" aria-label="Progress"><i data-mo-bar="${key}" style="width:${value}%"></i></div>`;
+  const part = (label, key, k, done, need, cost) => `<div class="mo-part"><div><b>${label}</b><span><em data-mo-pct="${key}">${done}%</em> done · <em data-mo-left="${key}">${100 - done}%</em> left</span></div>${meter(key, done)}<div><span><em data-mo-need="${key}">${num(need)}</em> to go</span><b data-mo-cost="${key}">${money(cost)}</b></div></div>`;
+  return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}">
     <h3>${esc(m.title)}</h3><p class="mo-intro">${esc(m.intro)}</p>
     <div class="mo-grid"><div>${field('subs', 'Your Subscribers Now', q.reqS)}${field('hours', 'Watch Hours (Last 12 Months)', q.reqH)}
       <p class="mo-rule">Needed: <b>${num(q.reqS)}</b> subscribers and <b>${num(q.reqH)}</b> watch hours.${soon ? ` From ${when}: <b>${num(Number(m.newHours))}</b> watch hours.` : ''}</p></div>
-    <div class="mo-result" aria-live="polite"><small>Your Price</small><strong data-mo-price>${money(q.price)}</strong>
-      <ul><li>Subscribers To Go <b data-mo-need="subs">${num(q.needSubs)}</b></li><li>Watch Hours To Go <b data-mo-need="hours">${num(q.needHours)}</b></li></ul>
+    <div class="mo-result" aria-live="polite">
+      <div class="mo-done"><b data-mo-pct="done">${q.done}%</b><span>of the way to monetization</span></div>
+      ${meter('done', q.done, true)}
+      ${part('Subscribers', 'subs', 'Subs', q.doneSubs, q.needSubs, q.costSubs)}
+      ${part('Watch Hours', 'hours', 'Hours', q.doneHours, q.needHours, q.costHours)}
+      <small class="mo-label">Your Price</small><strong data-mo-price><s data-mo-regular${q.regular > q.price ? '' : ' hidden'}>${money(q.regular)}</s> <span>${money(q.price)}</span></strong>
+      <p data-mo-best${q.regular > q.price ? '' : ' hidden'}>Full Package price applied.</p>
       <p data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p>
       <button type="button" class="btn" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>Ask On WhatsApp</a>` : ''}</div></div>
     <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="btn">Send Request</button><p role="status"></p></form>
     <p class="mo-note">${esc(m.note)}</p></div>`;
 }
 if (typeof document !== 'undefined') {
-  const read = box => { const m = JSON.parse(box.dataset.moCfg), have = k => box.querySelector(`[data-mo="${k}"]`).value; return {m, subs: have('subs'), hours: have('hours'), ...monoQuote(m, have('subs'), have('hours'))}; };
-  const summary = q => `Channel monetization\nSubscribers now: ${Number(q.subs) || 0}\nWatch hours now: ${Number(q.hours) || 0}\nTo go: ${q.needSubs} subscribers, ${q.needHours} watch hours\nPrice shown: ${money(q.price)}`;
+  const read = box => { const m = JSON.parse(box.dataset.moCfg), have = k => box.querySelector(`[data-mo="${k}"]`).value; return {subs: have('subs'), hours: have('hours'), ...monoQuote(m, have('subs'), have('hours'), Number(box.dataset.pack))}; };
+  const summary = q => `Channel monetization\nSubscribers now: ${Number(q.subs) || 0} (${q.doneSubs}% done)\nWatch hours now: ${Number(q.hours) || 0} (${q.doneHours}% done)\nTo go: ${q.needSubs} subscribers, ${q.needHours} watch hours\nPrice shown: ${money(q.price)}`;
   document.addEventListener('input', e => {
     const box = e.target.closest?.('.mo'), key = e.target.dataset?.mo || e.target.dataset?.moRange; if (!box || !key) return;
     box.querySelector(e.target.dataset.mo ? `[data-mo-range="${key}"]` : `[data-mo="${key}"]`).value = e.target.value;
-    const q = read(box);
-    box.querySelector('[data-mo-price]').textContent = money(q.price);
-    box.querySelector('[data-mo-need="subs"]').textContent = num(q.needSubs);
-    box.querySelector('[data-mo-need="hours"]').textContent = num(q.needHours);
+    const q = read(box), put = (sel, v) => { box.querySelector(sel).textContent = v; };
+    for (const [k, done, need, cost] of [['subs', q.doneSubs, q.needSubs, q.costSubs], ['hours', q.doneHours, q.needHours, q.costHours]]) {
+      put(`[data-mo-pct="${k}"]`, done + '%'); put(`[data-mo-left="${k}"]`, 100 - done + '%'); put(`[data-mo-need="${k}"]`, num(need)); put(`[data-mo-cost="${k}"]`, money(cost));
+      box.querySelector(`[data-mo-bar="${k}"]`).style.width = done + '%';
+    }
+    put('[data-mo-pct="done"]', q.done + '%'); box.querySelector('[data-mo-bar="done"]').style.width = q.done + '%';
+    put('[data-mo-price] span', money(q.price)); put('[data-mo-regular]', money(q.regular));
+    box.querySelector('[data-mo-regular]').hidden = box.querySelector('[data-mo-best]').hidden = !(q.regular > q.price);
     box.querySelector('[data-mo-ready]').hidden = q.needSubs + q.needHours > 0;
   });
   document.addEventListener('click', e => {
@@ -120,7 +145,7 @@ if (typeof document !== 'undefined') {
 }
 
 export function pricingSection(site) {
-  const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, list = visibleOffers(site);
+  const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, list = visibleOffers(site).filter(o => o.category !== 'monetization' || p.mono?.enabled !== false);
   if (p.enabled === false || !list.length) return '';
   const picker = o => { const base = amount(o.priceLabel); if (!o.custom || base === null) return '';
     const tiers = tiersFor(p, o), q = quoteFor(base, 2, tiers);
@@ -141,8 +166,8 @@ export function pricingSection(site) {
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
-  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}</div>`).join('')}</div></div>`;
-  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
+  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' ? monoSection(site) + '<h3 class="mo-packs">Monetization Packages</h3>' : ''}${grid(items)}</div>`).join('')}</div></div>`;
+  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${groups.some(g => g[0] === 'monetization') ? '' : monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
 
 /* The quantity picker on the custom card, and the steps appearing one after another. */

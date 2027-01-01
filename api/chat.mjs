@@ -59,7 +59,7 @@ Quantity discount, videos=price per video. YouTube SEO: ${(s.pricing?.tiers || [
 ${clip(s.pricing?.channelLabel, 100)}: +${clip(s.pricing?.channelPrice, 20)}
 Order totals by number of videos:
 ${s.pricing?.enabled === false ? '' : totals(s)}
-${s.pricing?.enabled === false || s.pricing?.mono?.enabled === false ? '' : `Channel monetization: $${s.pricing?.mono?.price || 800} for the whole journey, less if the channel already has some subscribers and watch hours. For their own price, send them to the calculator at /pricing#monetization. ${clip(s.pricing?.mono?.note || 'Organic only. No guarantee; YouTube decides approval.', 250)}
+${s.pricing?.enabled === false || s.pricing?.mono?.enabled === false ? '' : `Channel monetization: the subscribers part is $${s.pricing?.mono?.priceSubs ?? 300} and the watch hours part $${s.pricing?.mono?.priceHours ?? 500}, each charged only for the share still missing. Packages are listed under PRICES. For their own price, send them to the calculator at /pricing#monetization. ${clip(s.pricing?.mono?.note || 'Organic only. No guarantee; YouTube decides approval.', 250)}
 YouTube needs 1,000 subscribers and 4,000 watch hours in 12 months; for new applications from 1 February 2027 it needs 8,000 watch hours.`}
 To order, the visitor opens /pricing and presses the button on a plan.
 Order process: ${(s.pricing?.steps || []).map(x => clip(x, 120)).join(' > ')}

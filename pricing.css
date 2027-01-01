@@ -344,3 +344,15 @@ body.ph-grid #app-main#app-main .cr-card .cr-title a{pointer-events:none}
 .mo-form .btn{grid-column:1/-1;justify-content:center;background:var(--accent,#e5262f);color:#fff;border:0;cursor:pointer}.mo-form p{grid-column:1/-1;margin:0;text-align:center;font-size:13px}
 .mo-note{margin:16px 0 0;font-size:11.5px;text-align:center;opacity:.7}
 @media(max-width:600px){.mo{padding:18px 14px;margin-top:24px}.mo h3{font-size:19px}.mo-grid,.mo-form{grid-template-columns:1fr}.mo-result strong{font-size:38px}}
+
+.mo{margin-top:6px}
+.mo-done b{display:block;font-size:34px;line-height:1.1}.mo-done span{font-size:12.5px;opacity:.75}
+.mo-meter{height:8px;border-radius:99px;background:rgba(128,128,140,.25);overflow:hidden;margin:7px 0}
+.mo-meter i{display:block;height:100%;border-radius:99px;background:var(--accent,#e5262f);transition:width .45s cubic-bezier(.22,.8,.3,1)}
+.mo-meter.mo-big{height:14px;margin:10px 0 16px}
+.mo-part{text-align:left;padding:10px 0;border-top:1px solid var(--line,#333);font-size:12.5px}
+.mo-part>div:not(.mo-meter){display:flex;justify-content:space-between;gap:8px}.mo-part em{font-style:normal;font-weight:800}
+.mo-label{display:block;font-weight:800;opacity:.7;margin-top:10px;font-size:12px}
+.mo-result strong s{font-size:20px;opacity:.5}.mo-result [hidden]{display:none}
+.mo-packs{text-align:center;margin:30px 0 16px;font-size:21px}
+@media(prefers-reduced-motion:reduce){.mo-meter i{transition:none}}
