@@ -161,6 +161,13 @@ h2{font-size:clamp(27px,3.6vw,44px)}h3{font-size:19px;letter-spacing:-.025em}
 .rsplit div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);font-size:11px;color:var(--mut)}
 .rsplit b{display:block;font-size:15px;color:var(--tx);font-family:ui-monospace,monospace}
 .rrec{font-size:11.5px;color:var(--mut);margin-bottom:12px}.rrec b{display:block;color:var(--tx);font-size:16px;margin-top:3px}
+.rgap{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px;font-size:12px;font-weight:700;color:var(--red)}
+.rcosts{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.rcostrow{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:12.5px;color:var(--mut)}
+.rcostrow b{color:var(--tx);white-space:nowrap}
+.rcostrow.rtot{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;color:var(--tx);font-weight:700}
+.rtot strong{font-size:22px;color:var(--red);white-space:nowrap}
+.rnote{font-size:11px;line-height:1.55;color:var(--mut);margin:8px 0 0}
 .qbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:20px;padding:15px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:12px}
 .qbar b{color:var(--red)}
 /* existing offers */
@@ -265,9 +272,10 @@ const MONETIZATION={
   title:'A clear path from eligible to earning.',
   intro:'One-time and ongoing monetization support, built on YouTube’s policies. Approval, eligibility and earnings are decided by YouTube and are never guaranteed.',
   tiers:[
-    {name:'Monetization Readiness Audit',priceLabel:'$49',priceNote:'one-time',description:'Know the exact gap between your channel and a clean YPP application.',features:['YPP eligibility & watch-hour gap report','Ad-safety and policy-risk scan','Content, metadata and packaging review','30-day prioritized action roadmap','45-minute walkthrough call']},
-    {name:'YPP Launch Accelerator',priceLabel:'$149',priceNote:'60 days',featured:true,description:'Done-with-you optimization toward a well-prepared monetization application.',features:['Public watch-hour growth plan','SEO optimization on up to 12 videos','Title, thumbnail and playlist upgrades','Policy and ad-safety checklist','Bi-weekly check-ins + application support','Monthly performance report']},
-    {name:'Revenue Partner',priceLabel:'$399',priceNote:'per month',description:'Ongoing growth and revenue management for channels operating like a business.',features:['Continuous SEO and content strategy','Ad placement & mid-roll guidance','Shorts, Memberships and diversification','Monthly RPM, CTR and retention review','Priority WhatsApp and strategy call']}
+    {id:'monetization-audit',name:'Monetization Readiness Audit',priceLabel:'$49',priceNote:'one-time',description:'Know the exact gap between your channel and a clean YPP application.',features:['YPP eligibility & watch-hour gap report','Ad-safety and policy-risk scan','Content, metadata and packaging review','30-day prioritized action roadmap','45-minute walkthrough call']},
+    {id:'ypp-launch',name:'YPP Launch Accelerator',priceLabel:'$149',priceNote:'starting at',description:'For channels close to eligibility: a focused sprint priced by your remaining gap (use the calculator below).',features:['Subscriber and watch-hour gap plan','SEO optimization on up to 12 videos','Title, thumbnail and playlist upgrades','Policy and ad-safety checklist','Bi-weekly check-ins + application support']},
+    {id:'full-monetization',name:'Full Channel Monetization',priceLabel:'$800',priceNote:'complete package',badge:'Complete Package',featured:true,description:'End-to-end, done-for-you program from your current numbers to a ready YPP application.',features:['Everything in YPP Launch Accelerator','Subscriber growth plan (organic)','Public watch-hour growth plan','Full channel setup and policy cleanup','Regular progress reports until application-ready','YPP application preparation and support']},
+    {name:'Revenue Partner',priceLabel:'$399',priceNote:'per month',description:'After monetization: ongoing growth and revenue management for channels operating like a business.',features:['Continuous SEO and content strategy','Ad placement & mid-roll guidance','Shorts, Memberships and diversification','Monthly RPM, CTR and retention review','Priority WhatsApp and strategy call']}
   ],
   addons:[['Channel Branding','$79'],['Ad-Safety Cleanup','$69'],['Shorts Monetization Setup','$59'],['Revenue Diversification','$99']]
 };
@@ -383,7 +391,11 @@ function renderOffers(){
   const p=SITE.pricing||{},offers=(SITE.offers||[]).filter(x=>x.published!==false);
   if(p.enabled===false)return '';
   const M=SITE.monetization&&SITE.monetization.enabled!==false?SITE.monetization:MONETIZATION;
-  const mtiers=M.tiers||MONETIZATION.tiers;
+  const th=offers.filter(o=>o.category==='third');
+  const mtiers=th.length?th:(M.tiers||MONETIZATION.tiers);
+  const amt=v=>{const mm=/^\$\s*([\d,]+(?:\.\d+)?)/.exec(String(v||''));return mm?Number(mm[1].replace(/,/g,'')):null;};
+  const tAudit=mtiers.find(t=>t.id==='monetization-audit')||mtiers[0],tLaunch=mtiers.find(t=>t.id==='ypp-launch')||mtiers[1],tFull=mtiers.find(t=>t.id==='full-monetization');
+  const mFull=amt(tFull?.priceLabel)??amt(p.monetizationFullPrice)??800,mMin=amt(tLaunch?.priceLabel)??amt(p.monetizationMinPrice)??149,mAudit=amt(tAudit?.priceLabel)??49;
   const tabs=[['youtube',p.tabYoutube||'YouTube SEO'],['strategy',p.tabStrategy||'Content Strategy'],['third',p.tabThird||'Monetization']];
   const tiers=(p.tiers||[]).map(x=>String(x).split('=').map(Number)).filter(([n,q])=>n>1&&q>0).sort((a,b)=>a[0]-b[0]);
   const offerCard=o=>`<article class="card offer reveal ${o.featured?'feat':''}">${o.badge?`<span class="badge">${esc(o.badge)}</span>`:''}<h3>${esc(o.name)}</h3>
@@ -395,22 +407,29 @@ function renderOffers(){
   const panels=[
     ['youtube',yt.map(offerCard).join('')],
     ['strategy',st.map(offerCard).join('')+(tiers.length?`<div class="qbar"><b>Quantity discount (per video):</b>${tiers.map(([n,q])=>`<span class="chip">${n} videos = $${q}/video</span>`).join('')}</div>`:'')],
-    ['third',`<div class="offers" style="margin-top:0">${mtiers.map((t,i)=>`<article class="card offer reveal ${t.featured?'feat':''}">${t.featured?'<span class="badge">Most Chosen</span>':''}
+    ['third',`<div class="offers" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${mtiers.map((t,i)=>`<article class="card offer reveal ${t.featured?'feat':''}">${t.featured?`<span class="badge">${esc(t.badge||'Most Chosen')}</span>`:''}
       <h3>${esc(t.name)}</h3><div class="op">${esc(t.priceLabel)} <small>${esc(t.priceNote||'')}</small></div><p>${esc(t.description||'')}</p>
       <ul>${(t.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
       <button class="btn ${t.featured?'btn-r':'btn-o'}" data-cta>${esc(C.hireButton||'Hire Me')} →</button></article>`).join('')}</div>
-      <div class="card readiness reveal" style="margin-top:18px"><div>
-        <span class="eyebrow">MONETIZATION READINESS %</span><h3>${esc(M.readinessTitle||'Monetization Readiness')}</h3>
-        <p>${esc(M.readinessNote||'Move the sliders to your channel’s current numbers. This measures eligibility progress only — not an income projection or a guarantee.')}</p>
+      <div class="card readiness reveal" style="margin-top:18px" data-mfull="${mFull}" data-mmin="${mMin}" data-maudit="${mAudit}" data-name-audit="${esc(tAudit?.name||'Monetization Readiness Audit')}" data-name-launch="${esc(tLaunch?.name||'YPP Launch Accelerator')}" data-name-full="${esc(tFull?.name||'Full Channel Monetization')}"><div>
+        <span class="eyebrow">MONETIZATION READINESS %</span><h3>${esc(p.readinessTitle||M.readinessTitle||'Monetization Readiness')}</h3>
+        <p>${esc(p.readinessNote||M.readinessNote||'Move the sliders to your current numbers. We show your remaining gap and an estimated investment — pro-rated from the full monetization package. Final quote after audit; approval is YouTube’s decision.')}</p>
         <div class="slider"><label>Public subscribers <b id="mSubsV">420</b></label><input id="mSubs" type="range" min="0" max="2000" value="420" step="10"></div>
         <div class="slider"><label>Valid public watch hours (12 months) <b id="mHrsV">1,200 h</b></label><input id="mHrs" type="range" min="0" max="6000" value="1200" step="100"></div>
       </div><div><div style="font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.12em">TOTAL ELIGIBILITY PROGRESS</div>
         <div class="rpct" id="mPct">0%</div><div class="rmeter"><i id="mBar"></i></div>
         <div class="rsplit"><div>Subscribers / 1,000<b id="mSubPct">0%</b></div><div>Watch hours / 4,000<b id="mHrPct">0%</b></div></div>
+        <div class="rgap"><span id="mGapSub">580 subscribers to go</span><span id="mGapHr">2,800 hours to go</span></div>
+        <div class="rcosts">
+          <div class="rcostrow"><span>Subscriber gap work</span><b id="mSubCost">$232</b></div>
+          <div class="rcostrow"><span>Watch-hours gap work</span><b id="mHrCost">$280</b></div>
+          <div class="rcostrow rtot"><span>Estimated investment to monetize</span><strong id="mTotal">$512</strong></div>
+          <p class="rnote" id="mNote"></p>
+        </div>
         <div class="rrec">Suggested starting point<b id="mRec">—</b></div>
         <button class="btn btn-r" data-cta>${esc((SITE.nav||{}).consultation||'Get a Free Consultation')} →</button></div></div>
       ${(M.addons||[]).length?`<div class="qbar"><b>Add-ons:</b>${M.addons.map(a=>`<span class="chip">${esc(a[0])} <b style="color:var(--red)">${esc(a[1])}</b></span>`).join('')}</div>`:''}
-      <div class="adminhint"><b>Admin control:</b> Admin → Pricing &amp; Offers → “Third tab name” = <code>Monetization</code>; packages editable in the Offers list (Tab = Monetization). Readiness % toggle can be added to the same panel on upgrade.</div>`]
+      <div class="adminhint"><b>Admin control:</b> Admin → Pricing &amp; Offers → tab name <code>Monetization</code>, calculator on/off, full package price (<code>$800</code>) and minimum engagement (<code>$149</code>); all package prices editable in the Offers list.</div>`]
   ];
   return `<section id="pricing"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(p.eyebrow||'Pricing Plan')}</span><h2 style="margin-top:12px">${esc(p.title||'Pricing Plan')}</h2><p>${esc(p.intro||'')}</p></div>
     <div class="ptabs reveal" role="tablist">${tabs.map(([k,name],i)=>`<button type="button" class="ptab ${i===0?'on':''}" data-ptab="${k}" role="tab"><span>${esc(name)}</span><em>${(panels[i][1].match(/class="card offer/g)||[]).length}</em></button>`).join('')}</div>
@@ -477,10 +496,20 @@ function bind(){
     return `<article class="card scard reveal" data-detail="service" data-id="${esc(s.id)}" tabindex="0"><div class="ico">${esc(s.icon||'↗')}</div><h3>${esc(s.name)}</h3><p>${esc(s.summary||'')}</p>${kids.length?`<div class="subs">${kids.map(k=>`<a href="#services" data-detail="service" data-id="${esc(k.id)}">↳ ${esc(k.name)}</a>`).join('')}</div>`:''}<span class="more">${esc(C.learnMore||'Learn More')} →</span></article>`;};
   document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-stab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.stab,list=k==='all'?tops:tops.filter(x=>k==='youtube'?x.category==='youtube':x.category!=='youtube');$('#svcGrid').innerHTML=list.map(card).join('');$('#svcGrid').querySelectorAll('.reveal').forEach(e=>io.observe(e));});
   document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-step]').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
-  const ms=$('#mSubs'),mh=$('#mHrs'),M=SITE.monetization&&SITE.monetization.enabled!==false?SITE.monetization:MONETIZATION;
-  const calc=()=>{if(!ms)return;const s=+ms.value,h=+mh.value,sp=Math.min(100,Math.round(s/1000*100)),hp=Math.min(100,Math.round(h/4000*100)),p=Math.round((sp+hp)/2),t=M.tiers||MONETIZATION.tiers;
-    $('#mSubsV').textContent=s.toLocaleString();$('#mHrsV').textContent=h.toLocaleString()+' h';$('#mPct').textContent=p+'%';$('#mBar').style.width=p+'%';$('#mSubPct').textContent=sp+'%';$('#mHrPct').textContent=hp+'%';
-    $('#mRec').textContent=p>=100?(t[2]?.name||'Revenue Partner'):p>=60?(t[1]?.name||'YPP Launch'):(t[0]?.name||'Readiness Audit');};
+  const ms=$('#mSubs'),mh=$('#mHrs');
+  const calc=()=>{if(!ms)return;const s=+ms.value,h=+mh.value,box=ms.closest('[data-mfull]')||document;
+    const full=Number(box.dataset?.mfull||800),mn=Number(box.dataset?.mmin||149),au=Number(box.dataset?.maudit||49),usd=n=>'$'+n.toLocaleString('en-US');
+    const sp=Math.min(s/1000,1),hp=Math.min(h/4000,1),p=Math.round((sp+hp)/2*100);
+    const sGap=Math.max(0,1000-s),hGap=Math.max(0,4000-h),sCost=Math.round(sGap/1000*full/2),hCost=Math.round(hGap/4000*full/2),gapT=sCost+hCost,elig=!sGap&&!hGap;
+    const est=elig?au:Math.max(gapT,mn);
+    $('#mSubsV').textContent=s.toLocaleString();$('#mHrsV').textContent=h.toLocaleString()+' h';$('#mPct').textContent=p+'%';$('#mBar').style.width=p+'%';$('#mSubPct').textContent=Math.round(sp*100)+'%';$('#mHrPct').textContent=Math.round(hp*100)+'%';
+    const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+    set('#mGapSub',sGap?`${sGap.toLocaleString()} subscribers to go`:'Subscriber target reached');
+    set('#mGapHr',hGap?`${hGap.toLocaleString()} hours to go`:'Watch-hours target reached');
+    set('#mSubCost',usd(sCost));set('#mHrCost',usd(hCost));set('#mTotal',usd(est));
+    const aN=box.dataset?.nameAudit||'Monetization Readiness Audit',lN=box.dataset?.nameLaunch||'YPP Launch Accelerator',fN=box.dataset?.nameFull||'Full Channel Monetization';
+    set('#mNote',elig?`Numeric targets met. Final YPP approval is YouTube’s decision — start with the ${usd(au)} application readiness check.`:gapT<mn?`Your remaining gap is small, so the minimum ${lN} engagement of ${usd(mn)} applies. Final quote confirmed after your audit.`:`Pro-rated from the ${usd(full)} ${fN} package by your remaining gap. Final quote confirmed after your audit — organic work only, no approval guarantee.`);
+    set('#mRec',elig?`${aN} — ${usd(au)}`:p>=75?`${lN} — ${usd(est)}`:`${fN} — ${usd(est)}`);};
   if(ms){ms.oninput=mh.oninput=calc;calc();}
   document.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{const k=b.dataset.ptab;
     document.querySelectorAll('[data-ptab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
@@ -533,11 +562,11 @@ $('#notesBtn').onclick=()=>show(`<span class="eyebrow">UPDATE NOTES · কী �
   <div style="color:var(--mut);font-size:13px;line-height:1.8">
     <p><b style="color:var(--tx)">১. আপনার আসল ডাটা:</b> <code>site-data.js</code> থেকে ৪১টি ডাটা কী, ২৮টি সার্ভিস, ২২টি পোর্টফোলিও, ৭টি অফার, ১৬৮টি কপি স্ট্রিং এম্বেড করা হয়েছে। স্ক্রিনশটের “Rank higher on YouTube. Grow with real viewers.” হিরো, সার্চ বোর্ড, Client Video Review কার্ড ও ৫টি স্ট্যাট হুবহু রাখা হয়েছে।</p>
     <p><b style="color:var(--tx)">২. রেড অ্যান্ড ব্ল্যাক স্টাইল:</b> আপনার থিমের <code>#0b0b0d</code> + <code>#ff4b44</code> টোকেন, লাইট/ডার্ক টগল, স্মুথ রিভিল ও মার্কি।</p>
-    <p><b style="color:var(--tx)">৩. Pricing-এ নতুন তৃতীয় ট্যাব:</b> <b>YouTube SEO</b> · <b>Content Strategy</b> · <b>Monetization</b> — তৃতীয় ট্যাবে Readiness Audit $49, YPP Launch $149, Revenue Partner $399/mo + ৪টি add-on।</p>
-    <p><b style="color:var(--tx)">৪. Monetization Readiness %:</b> ওই ট্যাবের ভেতরেই সাবস্ক্রাইবার ও watch-hour স্লাইডার → মোট eligibility %, আলাদা %, প্রগ্রেস বার ও প্যাকেজ সুপারিশ।</p>
-    <p><b style="color:var(--tx)">৫. অ্যাডমিন কন্ট্রোল:</b> <code>pricing.tabThird = "Monetization"</code> লিখলেই ট্যাব আসে (আপনার সাইটে এই অপশন আগে থেকেই আছে); প্যাকেজগুলো Admin → Pricing &amp; Offers-এ এডিট করা যাবে।</p>
+    <p><b style="color:var(--tx)">৩. Pricing-এ তৃতীয় ট্যাব (Monetization):</b> Audit <b>$49</b>, YPP Launch <b>$149 starting at</b>, <b>Full Channel Monetization $800</b> (মূল প্যাকেজ), পরে Revenue Partner $399/mo।</p>
+    <p><b style="color:var(--tx)">৪. Readiness % + দামের ক্যালকুলেটর:</b> সাবস্ক্রাইবার ও watch-hour স্লাইডার দিলে eligibility %, বাকি gap, subscriber অংশের খরচ, watch-hours অংশের খরচ — আর মোট আনুমানিক ডলার (যেমন 420 subs + 1,200h → <b>$512</b>)। শেষ ফাইনাল দাম অডিটের পর নিশ্চিত হবে, approval YouTube-এর হাতে।</p>
+    <p><b style="color:var(--tx)">৫. অ্যাডমিন কন্ট্রোল:</b> Admin → Pricing &amp; Offers থেকে full প্যাকেজের দাম (<code>$800</code>), minimum (<code>$149</code>), ক্যালকুলেটর অন/অফ, শিরোনাম ও নোট বদলানো যাবে; প্যাকেজের দাম Offers লিস্ট থেকেও এডিট হবে।</p>
     <p><b style="color:var(--tx)">৬. সিঙ্ক:</b> <code>↻ Sync</code> চাপলে লাইভ Supabase <code>site_content</code> থেকে নতুন ডাটা আনে; <code>Draft</code> দিয়ে ড্রাফট প্রিভিউ।</p>
-    <p><b style="color:var(--red)">মূল সাইটে কোনো আপগ্রেড করা হয়নি।</b> “আপগ্রেড করো” বললে তখনই প্রয়োগ করব।</p>
+    <p><b style="color:var(--red)">কাজটি ওয়ার্ক ব্রাঞ্চে করা হয়েছে — লাইভ সাইট অপরিবর্তিত।</b> “আপলোড করো” বললে main-এ পুশ করে Vercel-এর ধাপ বলব।</p>
   </div>`);
 $('#draftBtn').onclick=()=>{const u=new URL(location.href);if(u.searchParams.get('preview')==='draft')u.searchParams.delete('preview');else u.searchParams.set('preview','draft');location.href=u.toString();};
 try{document.documentElement.dataset.theme=localStorage.getItem('ha-theme')||'dark'}catch(e){}

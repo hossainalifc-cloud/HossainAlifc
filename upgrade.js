@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270126';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270127';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -39,6 +39,23 @@ export function upgradeContent(raw) {
   if (c.offers?.length && !c.meta?.monetizationOffers) {
     c.offers.push(...DEFAULT_OFFERS.filter(o => o.category === 'third' && !c.offers.some(x => x.id === o.id)).map(o => ({...o, features: [...o.features]})));
     c.meta = {...(c.meta || {}), monetizationOffers: 1};
+  }
+  /* $800 Full Channel Monetization joins the tab once; the Launch plan becomes gap-priced
+     ("starting at" $149) instead of a fixed 60-day package. Edited packages are left alone. */
+  if (!c.meta?.monetizationV2) {
+    const launch = (c.offers || []).find(o => o.id === 'ypp-launch');
+    if (launch && launch.priceLabel === '$149' && launch.priceNote === '60 days') { launch.priceNote = 'starting at'; launch.featured = false; if (launch.badge === 'Most Chosen') launch.badge = ''; }
+    if (c.offers?.length) {
+      /* place Full Channel Monetization right before Revenue Partner, whatever order earlier steps left it in */
+      let fi = c.offers.findIndex(o => o.id === 'full-monetization');
+      const copy = fi >= 0 ? c.offers.splice(fi, 1)[0] : {...DEFAULT_OFFERS.find(o => o.id === 'full-monetization'), features: [...DEFAULT_OFFERS.find(o => o.id === 'full-monetization').features]};
+      const at = c.offers.findIndex(o => o.id === 'revenue-partner');
+      if (at >= 0) c.offers.splice(at, 0, copy); else c.offers.push(copy);
+    }
+    c.pricing = c.pricing || {};
+    if (c.pricing.monetizationFullPrice === undefined) c.pricing.monetizationFullPrice = '$800';
+    if (c.pricing.monetizationMinPrice === undefined) c.pricing.monetizationMinPrice = '$149';
+    c.meta = {...(c.meta || {}), monetizationV2: 1};
   }
   /* The research points added to the strategy packages; a list you have edited yourself is left alone */
   const OLD_STRATEGY = {'strategy-single': ['Topic and keyword research', 'Title and thumbnail concept', 'Opening hook ideas', 'Video outline with talking points', 'Call to action and end screen plan'],

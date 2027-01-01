@@ -12,8 +12,10 @@ export const DEFAULT_PRICING = {
   tabStrategy: 'Content Strategy',
   tabThird: 'Monetization',
   monetizationReadiness: true,
+  monetizationFullPrice: '$800',
+  monetizationMinPrice: '$149',
   readinessTitle: 'Monetization Readiness',
-  readinessNote: 'Move the sliders to your current channel numbers. This shows eligibility progress only — not an income projection or a guarantee.',
+  readinessNote: 'Move the sliders to your current numbers. We show your remaining gap and an estimated investment — pro-rated from the full monetization package. Final quote after audit; approval is YouTube\u2019s decision.',
   strategyTiers: ['2=38', '5=36', '6=35'],
   steps: ['You send your channel or video link', 'I research keywords, competitors and your current setup', 'I do the optimization and share it with you', 'You get a short report with next steps'],
   channelLabel: 'Channel edit + videos: add channel optimization',
@@ -40,9 +42,11 @@ export const DEFAULT_OFFERS = [
   /* Monetization tab (third pricing tab). Prices and features are editable in Admin -> Pricing & Offers. */
   offer('monetization-audit', 'Monetization Readiness Audit', {category: 'third', priceLabel: '$49', priceNote: 'one-time', description: 'Know the exact gap between your channel and a clean YPP application.',
     features: ['YPP eligibility and watch-hour gap report', 'Ad-safety and policy-risk review', 'Channel, metadata and packaging review', '30-day prioritized action roadmap', '45-minute walkthrough call']}),
-  offer('ypp-launch', 'YPP Launch Accelerator', {category: 'third', priceLabel: '$149', priceNote: '60 days', badge: 'Most Chosen', featured: true, description: 'Done-with-you optimization toward a well-prepared monetization application.',
-    features: ['Public watch-hour growth plan', 'SEO optimization on up to 12 videos', 'Title, thumbnail and playlist upgrades', 'Policy and ad-safety checklist', 'Bi-weekly check-ins', 'YPP application support']}),
-  offer('revenue-partner', 'Revenue Partner', {category: 'third', priceLabel: '$399', priceNote: 'per month', description: 'Ongoing growth and revenue management for channels operating like a business.',
+  offer('ypp-launch', 'YPP Launch Accelerator', {category: 'third', priceLabel: '$149', priceNote: 'starting at', description: 'For channels close to eligibility: a focused sprint priced by your remaining gap (use the calculator below).',
+    features: ['Subscriber and watch-hour gap plan', 'SEO optimization on up to 12 videos', 'Title, thumbnail and playlist upgrades', 'Policy and ad-safety checklist', 'Bi-weekly check-ins', 'YPP application support']}),
+  offer('full-monetization', 'Full Channel Monetization', {category: 'third', priceLabel: '$800', priceNote: 'complete package', badge: 'Complete Package', featured: true, description: 'End-to-end, done-for-you program from your current numbers to a ready YPP application.',
+    features: ['Everything in YPP Launch Accelerator', 'Subscriber growth plan (organic)', 'Public watch-hour growth plan', 'Full channel setup and policy cleanup', 'Regular progress reports until application-ready', 'YPP application preparation and support']}),
+  offer('revenue-partner', 'Revenue Partner', {category: 'third', priceLabel: '$399', priceNote: 'per month', description: 'After monetization: ongoing growth and revenue management for channels operating like a business.',
     features: ['Continuous SEO and content strategy', 'Ad placement and mid-roll guidance', 'Shorts, Memberships and diversification', 'Monthly RPM, CTR and retention review', 'Priority WhatsApp and strategy call']})
 ];
 /* The tabs of the pricing section. A third one appears once it is given a name in Admin. */
@@ -63,11 +67,34 @@ export const clampQty = n => Math.min(200, Math.max(1, Math.round(Number(n)) || 
 const tierText = tiers => tierList(tiers).map(([n, p]) => `${n}+ videos: ${money(p)} each`).join(' · ');
 export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, tiers); return {unit, total: unit * qty, save: (base - unit) * qty}; }
 
-/* Monetization Readiness % widget (third pricing tab). Admin-controlled via pricing.monetizationReadiness. */
+/* Gap-priced estimate for the Monetization tab. The full package price is split half/half:
+   subscriber gap work + watch-hours gap work. A small remaining gap still uses the minimum
+   launch engagement; a channel at both targets uses the audit/application-check price.
+   This estimates the service fee only — YPP approval always remains YouTube's decision. */
+export function monetizationEstimate(subs, hours, fullPrice = 800, minPrice = 149, auditPrice = 49) {
+  const sub = Math.max(0, Number(subs) || 0), hr = Math.max(0, Number(hours) || 0);
+  const full = Math.max(0, Number(fullPrice) || 800), min = Math.max(0, Number(minPrice) || 0), audit = Math.max(0, Number(auditPrice) || 0);
+  const subProgress = Math.min(sub / 1000, 1), hrProgress = Math.min(hr / 4000, 1);
+  const subGap = Math.max(0, 1000 - sub), hrGap = Math.max(0, 4000 - hr);
+  const subCost = Math.round(subGap / 1000 * full / 2), hrCost = Math.round(hrGap / 4000 * full / 2);
+  const gapTotal = subCost + hrCost, eligible = subGap === 0 && hrGap === 0;
+  return {sub, hr, subProgress, hrProgress, totalPct: Math.round((subProgress + hrProgress) / 2 * 100),
+    subPct: Math.round(subProgress * 100), hrPct: Math.round(hrProgress * 100),
+    subGap, hrGap, subCost, hrCost, gapTotal, eligible,
+    estimated: eligible ? audit : Math.max(gapTotal, min)};
+}
+
+/* Monetization Readiness % + price calculator (third pricing tab).
+   Admin-controlled via pricing.monetizationReadiness / monetizationFullPrice / monetizationMinPrice and the offers' prices. */
 function readinessBlock(p, items) {
   if (p.monetizationReadiness === false) return '';
-  const names = [items?.[0]?.name || 'Readiness Audit', items?.[1]?.name || 'YPP Launch', items?.[2]?.name || 'Revenue Partner'];
-  return `<div class="mr-box" data-mr-root data-rec1="${esc(names[0])}" data-rec2="${esc(names[1])}" data-rec3="${esc(names[2])}">
+  const byId = id => (items || []).find(o => o.id === id);
+  const audit = byId('monetization-audit') || items?.[0], launch = byId('ypp-launch') || items?.[1], full = byId('full-monetization');
+  const fullPrice = amount(full?.priceLabel) ?? amount(p.monetizationFullPrice) ?? 800;
+  const minPrice = amount(launch?.priceLabel) ?? amount(p.monetizationMinPrice) ?? 149;
+  const auditPrice = amount(audit?.priceLabel) ?? 49;
+  const est = monetizationEstimate(420, 1200, fullPrice, minPrice, auditPrice);
+  return `<div class="mr-box" data-mr-root data-mr-full="${fullPrice}" data-mr-min="${minPrice}" data-mr-audit="${auditPrice}" data-rec-audit="${esc(audit?.name || 'Monetization Readiness Audit')}" data-rec-launch="${esc(launch?.name || 'YPP Launch Accelerator')}" data-rec-full="${esc(full?.name || 'Full Channel Monetization')}">
     <div class="mr-head"><span class="eyebrow">${esc(p.readinessTitle || 'Monetization Readiness')}</span>
       <h3>${esc(p.readinessTitle || 'Monetization Readiness')}</h3>
       <p>${esc(p.readinessNote || 'Move the sliders to your current channel numbers. This shows eligibility progress only — not an income projection or a guarantee.')}</p></div>
@@ -75,9 +102,16 @@ function readinessBlock(p, items) {
       <label>Public subscribers <b data-mr-sub-val>420</b><input type="range" min="0" max="2000" step="10" value="420" data-mr-sub aria-label="Public subscribers"></label>
       <label>Valid public watch hours (12 months) <b data-mr-hr-val>1,200 h</b><input type="range" min="0" max="6000" step="100" value="1200" data-mr-hr aria-label="Valid public watch hours"></label>
     </div><div class="mr-output">
-      <small>Total eligibility progress</small><strong class="mr-pct" data-mr-pct aria-live="polite">0%</strong>
-      <div class="mr-bar"><i data-mr-bar></i></div>
-      <div class="mr-split"><span>Subscribers / 1,000 <b data-mr-sub-pct>0%</b></span><span>Watch hours / 4,000 <b data-mr-hr-pct>0%</b></span></div>
+      <small>Total eligibility progress</small><strong class="mr-pct" data-mr-pct aria-live="polite">${est.totalPct}%</strong>
+      <div class="mr-bar"><i data-mr-bar style="width:${est.totalPct}%"></i></div>
+      <div class="mr-split"><span>Subscribers / 1,000 <b data-mr-sub-pct>${est.subPct}%</b></span><span>Watch hours / 4,000 <b data-mr-hr-pct>${est.hrPct}%</b></span></div>
+      <div class="mr-gap"><span data-mr-gap-sub>${est.subGap.toLocaleString('en-US')} subscribers to go</span><span data-mr-gap-hr>${est.hrGap.toLocaleString('en-US')} hours to go</span></div>
+      <div class="mr-costs">
+        <div class="mr-costrow"><span>Subscriber gap work</span><b data-mr-sub-cost>${money(est.subCost)}</b></div>
+        <div class="mr-costrow"><span>Watch-hours gap work</span><b data-mr-hr-cost>${money(est.hrCost)}</b></div>
+        <div class="mr-costrow mr-costtotal"><span>Estimated investment to monetize</span><strong data-mr-total>${money(est.estimated)}</strong></div>
+        <p class="mr-costnote" data-mr-note></p>
+      </div>
       <p class="mr-rec">Suggested starting point <b data-mr-rec>—</b></p>
     </div></div></div>`;
 }
@@ -130,15 +164,27 @@ if (typeof document !== 'undefined') {
   /* Monetization Readiness % sliders: eligibility progress only, not an income projection */
   const mrDraw = root => { if (!root) return;
     const sub = Number(root.querySelector('[data-mr-sub]')?.value || 0), hr = Number(root.querySelector('[data-mr-hr]')?.value || 0);
-    const sp = Math.min(sub / 1000, 1), hp = Math.min(hr / 4000, 1), total = Math.round((sp + hp) / 2 * 100);
+    const full = Number(root.dataset.mrFull || 800), min = Number(root.dataset.mrMin || 149), audit = Number(root.dataset.mrAudit || 49);
+    const e = monetizationEstimate(sub, hr, full, min, audit);
     const set = (sel, v) => { const el = root.querySelector(sel); if (el) el.textContent = v; };
     set('[data-mr-sub-val]', sub.toLocaleString('en-US'));
     set('[data-mr-hr-val]', hr.toLocaleString('en-US') + ' h');
-    set('[data-mr-pct]', total + '%');
-    set('[data-mr-sub-pct]', Math.round(sp * 100) + '%');
-    set('[data-mr-hr-pct]', Math.round(hp * 100) + '%');
-    const bar = root.querySelector('[data-mr-bar]'); if (bar) bar.style.width = total + '%';
-    set('[data-mr-rec]', total >= 100 ? (root.dataset.rec3 || 'Revenue Partner') : total >= 50 ? (root.dataset.rec2 || 'YPP Launch') : (root.dataset.rec1 || 'Readiness Audit'));
+    set('[data-mr-pct]', e.totalPct + '%');
+    set('[data-mr-sub-pct]', e.subPct + '%');
+    set('[data-mr-hr-pct]', e.hrPct + '%');
+    const bar = root.querySelector('[data-mr-bar]'); if (bar) bar.style.width = e.totalPct + '%';
+    set('[data-mr-gap-sub]', e.subGap ? `${e.subGap.toLocaleString('en-US')} subscribers to go` : 'Subscriber target reached');
+    set('[data-mr-gap-hr]', e.hrGap ? `${e.hrGap.toLocaleString('en-US')} hours to go` : 'Watch-hours target reached');
+    set('[data-mr-sub-cost]', money(e.subCost));
+    set('[data-mr-hr-cost]', money(e.hrCost));
+    set('[data-mr-total]', money(e.estimated));
+    const fullName = root.dataset.recFull || 'Full Channel Monetization', launchName = root.dataset.recLaunch || 'YPP Launch Accelerator', auditName = root.dataset.recAudit || 'Monetization Readiness Audit';
+    set('[data-mr-note]', e.eligible
+      ? `Numeric targets met. Final YPP approval is YouTube\u2019s decision — start with the ${money(audit)} application readiness check.`
+      : e.gapTotal < min
+        ? `Your remaining gap is small, so the minimum ${launchName} engagement of ${money(min)} applies. Final quote confirmed after your audit.`
+        : `Pro-rated from the ${money(full)} ${fullName} package by your remaining gap. Final quote confirmed after your audit — organic work only, no approval guarantee.`);
+    set('[data-mr-rec]', e.eligible ? `${auditName} — ${money(audit)}` : e.totalPct >= 75 ? `${launchName} — ${money(e.estimated)}` : `${fullName} — ${money(e.estimated)}`);
   };
   document.addEventListener('input', e => { if (e.target.matches?.('[data-mr-sub],[data-mr-hr]')) mrDraw(e.target.closest('[data-mr-root]')); });
   const seen = 'IntersectionObserver' in window && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('go'); seen.unobserve(x.target); } }), {threshold: .3});
