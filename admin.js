@@ -1,5 +1,5 @@
 import {PAGE_SEO} from './seo-pages.js?v=20270101';
-import {DEFAULT_PRICING, DEFAULT_MONO} from './pricing.js?v=20270408';
+import {DEFAULT_PRICING, DEFAULT_MONO} from './pricing.js?v=20270409';
 import {starterPosts} from './admin-blog-starters.js?v=20261230';
 import {DEFAULT_SITE} from './site-data.js?v=20270408';
 import {getSupabase,loadAdminContent,saveDraft,publishSite,uploadMedia,adminSignIn,getAdminSession,adminSignOut} from './backend.js?v=20261215';
