@@ -17,6 +17,23 @@ export const DEFAULT_PRICING = {
   channelPrice: '$120',
   disclaimer: 'View and subscriber numbers are targets, not guarantees. Results depend on your content, niche and audience. Organic methods only.'
 };
+/* Channel monetization calculator. One price for the whole journey; the visitor pays for the part still missing.
+   YouTube raises the watch-hour requirement for new applications on newDate, and the calculator follows it by itself. */
+export const DEFAULT_MONO = {enabled: true, title: 'Monetization Price Calculator', intro: 'Enter what your channel has now and see your price.',
+  price: 800, hoursShare: 60, minPrice: 120, subs: 1000, hours: 4000, newHours: 8000, newDate: '2027-02-01',
+  note: 'Organic growth work only. No bought views, watch hours or subscribers. Results cannot be guaranteed, and YouTube decides approval.'};
+export const monoHours = (m, now = new Date()) => Number(m.newHours) > 0 && m.newDate && now >= new Date(m.newDate + 'T00:00:00') ? Number(m.newHours) : Number(m.hours);
+export function monoQuote(m, haveSubs, haveHours, now) {
+  const reqS = Number(m.subs) || 1000, reqH = monoHours(m, now) || 4000, total = Number(m.price) || 0;
+  const needSubs = Math.max(0, reqS - Math.max(0, Math.floor(Number(haveSubs) || 0))), needHours = Math.max(0, reqH - Math.max(0, Math.floor(Number(haveHours) || 0)));
+  const share = Math.min(100, Math.max(0, Number(m.hoursShare))) / 100;
+  const raw = total * (share * needHours / reqH + (1 - share) * needSubs / reqS);
+  /* rounded to $5, never under the minimum and never over the full price */
+  const price = Math.min(total, Math.max(Number(m.minPrice) || 0, Math.round(raw / 5) * 5));
+  return {reqS, reqH, needSubs, needHours, price};
+}
+const num = n => n.toLocaleString('en-US');
+
 export const TEN_TARGET = 'Target for each video: 3,000–3,500 views and 20–50 subscribers (a target, not a guarantee).';
 const offer = (id, name, extra) => ({id, name, badge: '', priceLabel: 'Custom quote', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, custom: false, tiered: false, category: 'youtube', ...extra});
 export const DEFAULT_OFFERS = [
@@ -53,6 +70,55 @@ export const clampQty = n => Math.min(200, Math.max(1, Math.round(Number(n)) || 
 const tierText = tiers => tierList(tiers).map(([n, p]) => `${n}+ videos: ${money(p)} each`).join(' · ');
 export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, tiers); return {unit, total: unit * qty, save: (base - unit) * qty}; }
 
+export function monoSection(site) {
+  const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, m = {...DEFAULT_MONO, ...(p.mono || {})};
+  if (p.enabled === false || m.enabled === false) return '';
+  const q = monoQuote(m, 0, 0), soon = Number(m.newHours) > 0 && q.reqH !== Number(m.newHours) && m.newDate;
+  const when = soon ? new Date(m.newDate + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+  const field = (key, label, max) => `<label class="mo-field"><span>${label}</span><input type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"><input type="range" min="0" max="${max}" step="${key === 'subs' ? 10 : 50}" value="0" data-mo-range="${key}" aria-label="${label}"></label>`;
+  const wa = /^https:\/\/wa\.me\//.test(site.contact?.whatsapp || '') ? site.contact.whatsapp : '';
+  return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-wa="${esc(wa)}">
+    <h3>${esc(m.title)}</h3><p class="mo-intro">${esc(m.intro)}</p>
+    <div class="mo-grid"><div>${field('subs', 'Your Subscribers Now', q.reqS)}${field('hours', 'Watch Hours (Last 12 Months)', q.reqH)}
+      <p class="mo-rule">Needed: <b>${num(q.reqS)}</b> subscribers and <b>${num(q.reqH)}</b> watch hours.${soon ? ` From ${when}: <b>${num(Number(m.newHours))}</b> watch hours.` : ''}</p></div>
+    <div class="mo-result" aria-live="polite"><small>Your Price</small><strong data-mo-price>${money(q.price)}</strong>
+      <ul><li>Subscribers To Go <b data-mo-need="subs">${num(q.needSubs)}</b></li><li>Watch Hours To Go <b data-mo-need="hours">${num(q.needHours)}</b></li></ul>
+      <p data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p>
+      <button type="button" class="btn" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>Ask On WhatsApp</a>` : ''}</div></div>
+    <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="btn">Send Request</button><p role="status"></p></form>
+    <p class="mo-note">${esc(m.note)}</p></div>`;
+}
+if (typeof document !== 'undefined') {
+  const read = box => { const m = JSON.parse(box.dataset.moCfg), have = k => box.querySelector(`[data-mo="${k}"]`).value; return {m, subs: have('subs'), hours: have('hours'), ...monoQuote(m, have('subs'), have('hours'))}; };
+  const summary = q => `Channel monetization\nSubscribers now: ${Number(q.subs) || 0}\nWatch hours now: ${Number(q.hours) || 0}\nTo go: ${q.needSubs} subscribers, ${q.needHours} watch hours\nPrice shown: ${money(q.price)}`;
+  document.addEventListener('input', e => {
+    const box = e.target.closest?.('.mo'), key = e.target.dataset?.mo || e.target.dataset?.moRange; if (!box || !key) return;
+    box.querySelector(e.target.dataset.mo ? `[data-mo-range="${key}"]` : `[data-mo="${key}"]`).value = e.target.value;
+    const q = read(box);
+    box.querySelector('[data-mo-price]').textContent = money(q.price);
+    box.querySelector('[data-mo-need="subs"]').textContent = num(q.needSubs);
+    box.querySelector('[data-mo-need="hours"]').textContent = num(q.needHours);
+    box.querySelector('[data-mo-ready]').hidden = q.needSubs + q.needHours > 0;
+  });
+  document.addEventListener('click', e => {
+    const box = e.target.closest?.('.mo'); if (!box) return;
+    if (e.target.closest('[data-mo-open]')) { const f = box.querySelector('.mo-form'); f.hidden = false; f.querySelector('input').focus(); }
+    const wa = e.target.closest('[data-mo-wa]');
+    if (wa) wa.href = box.dataset.wa + (box.dataset.wa.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent('Hello, I want channel monetization help.\n' + summary(read(box)));
+  });
+  document.addEventListener('submit', async e => {
+    const form = e.target.closest?.('.mo-form'); if (!form) return; e.preventDefault();
+    const box = form.closest('.mo'), d = new FormData(form), q = read(box), msg = form.querySelector('p'), btn = form.querySelector('button');
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const {submitLead} = await import('./backend.js?v=20261215');
+      await submitLead({name: d.get('name'), email: d.get('email'), service: 'Channel Monetization', budget: money(q.price), details: `[MONETIZATION REQUEST]\n${summary(q)}\nChannel: ${d.get('channel')}\nWhatsApp: ${d.get('phone') || '-'}`});
+      msg.textContent = 'Thank you. Your request has been sent.'; form.querySelectorAll('input').forEach(i => i.value = '');
+    } catch (err) { msg.textContent = 'Could not send. Please try again or use WhatsApp.'; }
+    btn.disabled = false;
+  });
+}
+
 export function pricingSection(site) {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, list = visibleOffers(site);
   if (p.enabled === false || !list.length) return '';
@@ -76,7 +142,7 @@ export function pricingSection(site) {
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
   const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}</div>`).join('')}</div></div>`;
-  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
+  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
 
 /* The quantity picker on the custom card, and the steps appearing one after another. */
