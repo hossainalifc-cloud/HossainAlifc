@@ -1,4 +1,4 @@
-import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270409';
+import {DEFAULT_OFFERS,DEFAULT_PRICING} from './pricing.js?v=20270411';
 import {DEFAULT_ORDER} from './order.js?v=20270409';
 export const DEFAULT_SITE = {
   chat: {enabled:true, name:'Ask Hossain AI', greeting:'Hi! I am the AI assistant of this website. Ask me about services, prices or how an order works.', questions:'What Are Your Prices?\nWhat Services Do You Offer?\nHow Does An Order Work?\nDo You Guarantee Views?', notes:'', model:'', teaser:'Need Help? Ask Me'},

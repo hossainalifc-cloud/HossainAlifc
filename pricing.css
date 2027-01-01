@@ -439,3 +439,23 @@ body.ph-grid #app-main#app-main .cr-card .cr-title a{pointer-events:none}
 .mo-plaque{margin:6px 0;padding:10px 14px}.mo-plaque strong{font-size:30px}
 .mo-inc ul{justify-content:flex-start}.mo .mo-rule{margin-top:8px}.mo .mo-note{margin-top:2px}
 }
+
+/* brighter running lights, with a soft glow around the card */
+.mo{position:relative;isolation:isolate;background:conic-gradient(from var(--mo-turn),rgba(232,199,126,.34),#fff3cd 12%,rgba(232,199,126,.34) 28%,rgba(232,199,126,.34) 52%,var(--mo-a) 68%,rgba(232,199,126,.34) 84%);padding:2px}
+.mo::after{content:'';position:absolute;inset:-3px;z-index:-1;border-radius:inherit;background:inherit;filter:blur(11px);opacity:.72;pointer-events:none}
+.mo-inc summary{list-style:none;margin:0 0 5px;font-size:11px;font-weight:800;color:var(--gold);cursor:default}
+.mo-inc summary::-webkit-details-marker{display:none}
+@media(min-width:601px){.mo-inc summary{pointer-events:none}}
+
+/* phone: a shorter calculator */
+@media(max-width:600px){
+.mo{margin:20px 8px 0;border-radius:18px}.mo-in{border-radius:16px;padding:11px}
+.mo .mo-head p,.mo-stage{display:none}.mo-head{gap:10px;margin-bottom:7px}.mo .mo-head h3{font-size:14px;margin:0}
+.mo-ring{width:40px;height:40px}.mo-ring b{font-size:10px}.mo-ring circle{stroke-width:8}
+.mo-chips{margin-bottom:3px}.mo-chips button{padding:4px;font-size:10.5px}
+.mo-field{padding:4px 0 3px}.mo-top input{width:76px;padding:1px 8px}.mo input[type=range]{height:20px}.mo-sub{font-size:10px}
+.mo-plaque{margin:6px 0;padding:5px 12px}.mo-plaque strong{font-size:22px}.mo-plaque small{font-size:11px}.mo-best{font-size:9.5px}
+.mo-go,.mo-wa{padding:8px 10px;font-size:12px}
+.mo-inc{margin-top:7px;padding-top:6px}.mo-inc summary{margin:0;text-align:center;cursor:pointer}.mo-inc summary::after{content:' ▾'}.mo-inc[open] summary::after{content:' ▴'}.mo-inc[open] ul{margin-top:6px}
+.mo .mo-rule,.mo .mo-note{margin-top:5px;font-size:9.5px;line-height:1.4}.mo .mo-note{margin-top:2px}
+}

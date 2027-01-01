@@ -108,7 +108,7 @@ export function monoSection(site) {
     <p class="mo-ready" data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p>
     <div class="mo-acts"><button type="button" class="mo-go" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>WhatsApp</a>` : ''}</div>
     <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="mo-go">Send Request</button><p role="status"></p></form>
-    ${String(m.points || '').trim() ? `<div class="mo-inc"><h4>What Is Included</h4><ul>${String(m.points).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${String(m.points || '').trim() ? `<details class="mo-inc"${globalThis.matchMedia?.('(max-width:600px)').matches ? '' : ' open'}><summary>What Is Included</summary><ul>${String(m.points).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
     <p class="mo-rule">Needed: ${num(q.reqS)} subscribers and ${num(q.reqH)} watch hours (last 12 months).${soon ? ` From ${when}: ${num(Number(m.newHours))} watch hours.` : ''}</p>
     <p class="mo-note">${esc(m.note)}</p></div></div>`;
 }
