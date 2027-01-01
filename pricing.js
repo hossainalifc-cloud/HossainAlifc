@@ -20,7 +20,8 @@ export const DEFAULT_PRICING = {
 /* Channel monetization calculator. One price for the whole journey; the visitor pays for the part still missing.
    YouTube raises the watch-hour requirement for new applications on newDate, and the calculator follows it by itself. */
 export const DEFAULT_MONO = {enabled: true, title: 'Monetization Price Calculator', intro: 'Enter what your channel has now and see your price.',
-  tab: 'Monetization', priceSubs: 300, priceHours: 500, minPrice: 120, subs: 1000, hours: 4000, newHours: 8000, newDate: '2027-02-01',
+  tab: 'Monetization', priceSubs: 300, priceHours: 500, minPrice: 120, subs: 1000, hours: 4000,
+  points: 'Channel Audit And Growth Plan\nYouTube SEO And Content Strategy\nOrganic Promotion\nProgress Report\nApplication Check And Support', newHours: 8000, newDate: '2027-02-01',
   note: 'Organic growth work only. No bought views, watch hours or subscribers. Results cannot be guaranteed, and YouTube decides approval.'};
 export const monoHours = (m, now = new Date()) => Number(m.newHours) > 0 && m.newDate && now >= new Date(m.newDate + 'T00:00:00') ? Number(m.newHours) : Number(m.hours);
 export function monoQuote(m, haveSubs, haveHours, packagePrice = 0, now) {
@@ -37,6 +38,7 @@ export function monoQuote(m, haveSubs, haveHours, packagePrice = 0, now) {
   return {reqS, reqH, needSubs, needHours, doneSubs, doneHours, done, costSubs: Math.round(costSubs), costHours: Math.round(costHours), regular, price};
 }
 const num = n => n.toLocaleString('en-US');
+const stage = done => done >= 100 ? 'Requirement Met' : done >= 60 ? 'Almost There' : done >= 25 ? 'Building Up' : 'Getting Started';
 
 export const TEN_TARGET = 'Target for each video: 3,000–3,500 views and 20–50 subscribers (a target, not a guarantee).';
 const offer = (id, name, extra) => ({id, name, badge: '', priceLabel: 'Custom quote', oldPrice: '', priceNote: '', description: '', features: [], target: '', ctaLabel: 'Choose this plan', featured: false, published: true, custom: false, tiered: false, category: 'youtube', ...extra});
@@ -95,14 +97,16 @@ export function monoSection(site) {
   const wa = /^https:\/\/wa\.me\//.test(site.contact?.whatsapp || '') ? site.contact.whatsapp : '';
   return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}"><div class="mo-in">
     <div class="mo-head"><div class="mo-ring" data-mo-gauge style="--p:0"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="mo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" style="stop-color:var(--mo-a)"/></linearGradient></defs><circle cx="40" cy="40" r="34" pathLength="100"/><circle class="mo-arc" cx="40" cy="40" r="34" pathLength="100" stroke="url(#mo-g)"/></svg><b data-mo-pct="done">0%</b></div>
-      <div><h3>${esc(m.title)}</h3><p>${esc(m.intro)}</p></div></div>
+      <div><h3>${esc(m.title)}</h3><p>${esc(m.intro)}</p><span class="mo-stage" data-mo-stage>${stage(0)}</span></div></div>
     <div class="mo-chips" role="group" aria-label="Quick examples">${[['Just Started', 0], ['Halfway', 50], ['Almost There', 90]].map(([name, at], i) => `<button type="button" data-mo-set="${at}"${i ? '' : ' class="on"'}>${name}</button>`).join('')}</div>
-    ${field('subs', 'Subscribers', q.reqS, q.needSubs)}${field('hours', 'Watch Hours', q.reqH, q.needHours)}
+    ${field('subs', 'Subscribers', q.reqS, q.needSubs)}
+    ${field('hours', 'Watch Hours', q.reqH, q.needHours)}
     <div class="mo-plaque" aria-live="polite"><div><small>Your Price</small><span class="mo-best" data-mo-best${q.regular > q.price ? '' : ' hidden'}>Full Package Price</span></div>
       <strong data-mo-price><s data-mo-regular${q.regular > q.price ? '' : ' hidden'}>${money(q.regular)}</s> <span>${money(q.price)}</span></strong></div>
     <p class="mo-ready" data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p>
     <div class="mo-acts"><button type="button" class="mo-go" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>WhatsApp</a>` : ''}</div>
     <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="mo-go">Send Request</button><p role="status"></p></form>
+    ${String(m.points || '').trim() ? `<div class="mo-inc"><h4>What Is Included</h4><ul>${String(m.points).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     <p class="mo-rule">Needed: ${num(q.reqS)} subscribers and ${num(q.reqH)} watch hours (last 12 months).${soon ? ` From ${when}: ${num(Number(m.newHours))} watch hours.` : ''}</p>
     <p class="mo-note">${esc(m.note)}</p></div></div>`;
 }
@@ -125,6 +129,7 @@ if (typeof document !== 'undefined') {
       box.querySelector(`[data-mo-range="${k}"]`).style.setProperty('--fill', Math.min(100, (Number(have) || 0) / req * 100) + '%');
     }
     box.querySelector('[data-mo-gauge]').style.setProperty('--p', q.done);
+    put('[data-mo-stage]', stage(q.done));
     roll(box.querySelector('[data-mo-pct="done"]'), q.done, v => v + '%');
     roll(box.querySelector('[data-mo-price] span'), q.price, money);
     put('[data-mo-regular]', money(q.regular));

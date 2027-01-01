@@ -375,14 +375,21 @@ body.ph-grid #app-main#app-main .cr-card .cr-title a{pointer-events:none}
 .mo-form .mo-go,.mo-form p{grid-column:1/-1}.mo-form p{margin:0;text-align:center;font-size:12.5px}
 .mo .mo-rule,.mo .mo-note{margin:10px 0 0;font-size:10.5px;line-height:1.5;text-align:center;color:#858da6}.mo .mo-note{margin-top:4px}
 @media(max-width:600px){.mo{margin-top:26px;border-radius:20px}.mo-in{border-radius:19px;padding:14px}.mo-form{grid-template-columns:1fr}}
-/* computer: as wide as the four packages and short, with everything side by side */
+.mo-stage{display:inline-block;margin-top:6px;padding:2px 11px;border-radius:99px;border:1px solid rgba(232,199,126,.55);color:var(--gold);font-size:10.5px;font-weight:800;letter-spacing:.04em}
+.mo-inc{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.mo .mo-inc h4{margin:0 0 8px;font-size:12px;color:var(--gold)!important;-webkit-text-fill-color:var(--gold);text-align:left}
+.mo-inc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#cfd4e4}
+.mo-inc li::before{content:'✓';margin-right:6px;font-weight:900;color:var(--gold)}
+/* computer: as wide as the four packages; subscribers above watch hours on the left, the price on the right */
 @media(min-width:900px){
 .mo{max-width:none}
-.mo-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;column-gap:28px;align-items:center;padding:20px 26px;
- grid-template-areas:"head head chips" "subs hours plaque" "subs hours acts" "ready ready ready" "form form form" "rule rule rule" "note note note"}
+.mo-in{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:34px;align-items:center;padding:22px 28px;
+ grid-template-areas:"head chips" "subs plaque" "hours acts" "ready ready" "form form" "inc inc" "rule rule" "note note"}
 .mo-head{grid-area:head;margin-bottom:10px}.mo-chips{grid-area:chips}
-.mo-f-subs{grid-area:subs}.mo-f-hours{grid-area:hours}.mo-field{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-.mo-plaque{grid-area:plaque;margin:10px 0 8px}.mo-acts{grid-area:acts}.mo-ready{grid-area:ready;margin:10px 0 0;text-align:center}
-.mo-form{grid-area:form;grid-template-columns:repeat(4,minmax(0,1fr))}.mo .mo-rule{grid-area:rule;margin-top:12px}.mo .mo-note{grid-area:note}
+.mo-f-subs{grid-area:subs}.mo-f-hours{grid-area:hours}
+.mo-plaque{grid-area:plaque;align-self:end;margin:10px 0;padding:18px 20px}.mo-plaque strong{font-size:40px}
+.mo-acts{grid-area:acts;align-self:start;padding-top:2px}.mo-ready{grid-area:ready;margin:10px 0 0;text-align:center}
+.mo-form{grid-area:form;grid-template-columns:repeat(4,minmax(0,1fr))}.mo-inc{grid-area:inc}.mo-inc ul{justify-content:space-between}
+.mo .mo-rule{grid-area:rule;margin-top:12px}.mo .mo-note{grid-area:note}
 }
 @media(prefers-reduced-motion:reduce){.mo,.mo-plaque{animation:none}.mo-ring .mo-arc{transition:none}}
