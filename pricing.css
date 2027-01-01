@@ -375,4 +375,14 @@ body.ph-grid #app-main#app-main .cr-card .cr-title a{pointer-events:none}
 .mo-form .mo-go,.mo-form p{grid-column:1/-1}.mo-form p{margin:0;text-align:center;font-size:12.5px}
 .mo .mo-rule,.mo .mo-note{margin:10px 0 0;font-size:10.5px;line-height:1.5;text-align:center;color:#858da6}.mo .mo-note{margin-top:4px}
 @media(max-width:600px){.mo{margin-top:26px;border-radius:20px}.mo-in{border-radius:19px;padding:14px}.mo-form{grid-template-columns:1fr}}
+/* computer: as wide as the four packages and short, with everything side by side */
+@media(min-width:900px){
+.mo{max-width:none}
+.mo-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;column-gap:28px;align-items:center;padding:20px 26px;
+ grid-template-areas:"head head chips" "subs hours plaque" "subs hours acts" "ready ready ready" "form form form" "rule rule rule" "note note note"}
+.mo-head{grid-area:head;margin-bottom:10px}.mo-chips{grid-area:chips}
+.mo-f-subs{grid-area:subs}.mo-f-hours{grid-area:hours}.mo-field{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.mo-plaque{grid-area:plaque;margin:10px 0 8px}.mo-acts{grid-area:acts}.mo-ready{grid-area:ready;margin:10px 0 0;text-align:center}
+.mo-form{grid-area:form;grid-template-columns:repeat(4,minmax(0,1fr))}.mo .mo-rule{grid-area:rule;margin-top:12px}.mo .mo-note{grid-area:note}
+}
 @media(prefers-reduced-motion:reduce){.mo,.mo-plaque{animation:none}.mo-ring .mo-arc{transition:none}}

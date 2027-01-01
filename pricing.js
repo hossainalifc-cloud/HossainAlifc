@@ -89,7 +89,7 @@ export function monoSection(site) {
   const pack = amount(visibleOffers(site).find(o => o.id === 'mono-full')?.priceLabel) || 0;
   const q = monoQuote(m, 0, 0, pack), soon = Number(m.newHours) > 0 && q.reqH !== Number(m.newHours) && m.newDate;
   const when = soon ? new Date(m.newDate + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
-  const field = (key, label, max, k) => `<div class="mo-field"><div class="mo-top"><label for="mo-${key}">${label}</label><input id="mo-${key}" type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"></div>
+  const field = (key, label, max, k) => `<div class="mo-field mo-f-${key}"><div class="mo-top"><label for="mo-${key}">${label}</label><input id="mo-${key}" type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"></div>
     <input type="range" min="0" max="${max}" step="${key === 'subs' ? 10 : 50}" value="0" data-mo-range="${key}" aria-label="${label}" style="--fill:0%">
     <div class="mo-sub"><span><em data-mo-pct="${key}">0%</em> done · <em data-mo-left="${key}">100%</em> left</span><span><em data-mo-need="${key}">${num(k)}</em> to go · <b data-mo-cost="${key}">${money(key === 'subs' ? q.costSubs : q.costHours)}</b></span></div></div>`;
   const wa = /^https:\/\/wa\.me\//.test(site.contact?.whatsapp || '') ? site.contact.whatsapp : '';
