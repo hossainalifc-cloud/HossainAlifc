@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270405';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270406';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.

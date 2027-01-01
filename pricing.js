@@ -89,49 +89,61 @@ export function monoSection(site) {
   const pack = amount(visibleOffers(site).find(o => o.id === 'mono-full')?.priceLabel) || 0;
   const q = monoQuote(m, 0, 0, pack), soon = Number(m.newHours) > 0 && q.reqH !== Number(m.newHours) && m.newDate;
   const when = soon ? new Date(m.newDate + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
-  const field = (key, label, max) => `<label class="mo-field"><span>${label}</span><input type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"><input type="range" min="0" max="${max}" step="${key === 'subs' ? 10 : 50}" value="0" data-mo-range="${key}" aria-label="${label}"></label>`;
+  const field = (key, label, max, k) => `<div class="mo-field"><div class="mo-top"><label for="mo-${key}">${label}</label><input id="mo-${key}" type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"></div>
+    <input type="range" min="0" max="${max}" step="${key === 'subs' ? 10 : 50}" value="0" data-mo-range="${key}" aria-label="${label}" style="--fill:0%">
+    <div class="mo-sub"><span><em data-mo-pct="${key}">0%</em> done · <em data-mo-left="${key}">100%</em> left</span><span><em data-mo-need="${key}">${num(k)}</em> to go · <b data-mo-cost="${key}">${money(key === 'subs' ? q.costSubs : q.costHours)}</b></span></div></div>`;
   const wa = /^https:\/\/wa\.me\//.test(site.contact?.whatsapp || '') ? site.contact.whatsapp : '';
-  const meter = (key, value, big) => `<div class="mo-meter${big ? ' mo-big' : ''}" role="img" aria-label="Progress"><i data-mo-bar="${key}" style="width:${value}%"></i></div>`;
-  const part = (label, key, k, done, need, cost) => `<div class="mo-part"><div><b>${label}</b><span><em data-mo-pct="${key}">${done}%</em> done · <em data-mo-left="${key}">${100 - done}%</em> left</span></div>${meter(key, done)}<div><span><em data-mo-need="${key}">${num(need)}</em> to go</span><b data-mo-cost="${key}">${money(cost)}</b></div></div>`;
-  return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}">
-    <span class="mo-eyebrow">Instant Estimate</span><h3>${esc(m.title)}</h3><p class="mo-intro">${esc(m.intro)}</p>
-    <div class="mo-grid"><div>${field('subs', 'Your Subscribers Now', q.reqS)}${field('hours', 'Watch Hours (Last 12 Months)', q.reqH)}
-      <p class="mo-rule">Needed: <b>${num(q.reqS)}</b> subscribers and <b>${num(q.reqH)}</b> watch hours.${soon ? ` From ${when}: <b>${num(Number(m.newHours))}</b> watch hours.` : ''}</p></div>
-    <div class="mo-result" aria-live="polite">
-      <div class="mo-gauge" data-mo-gauge style="--p:${q.done}"><div class="mo-dial"><b data-mo-pct="done">${q.done}%</b><span>Completed</span></div></div>
-      ${part('Subscribers', 'subs', 'Subs', q.doneSubs, q.needSubs, q.costSubs)}
-      ${part('Watch Hours', 'hours', 'Hours', q.doneHours, q.needHours, q.costHours)}
-      <div class="mo-plaque"><small class="mo-label">Your Price</small><strong data-mo-price><s data-mo-regular${q.regular > q.price ? '' : ' hidden'}>${money(q.regular)}</s> <span>${money(q.price)}</span></strong>
-      <p data-mo-best${q.regular > q.price ? '' : ' hidden'}>Full Package price applied.</p>
-      <p data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p></div>
-      <button type="button" class="btn" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>Ask On WhatsApp</a>` : ''}</div></div>
-    <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="btn">Send Request</button><p role="status"></p></form>
-    <p class="mo-note">${esc(m.note)}</p></div>`;
+  return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}"><div class="mo-in">
+    <div class="mo-head"><div class="mo-ring" data-mo-gauge style="--p:0"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="mo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" style="stop-color:var(--mo-a)"/></linearGradient></defs><circle cx="40" cy="40" r="34" pathLength="100"/><circle class="mo-arc" cx="40" cy="40" r="34" pathLength="100" stroke="url(#mo-g)"/></svg><b data-mo-pct="done">0%</b></div>
+      <div><h3>${esc(m.title)}</h3><p>${esc(m.intro)}</p></div></div>
+    <div class="mo-chips" role="group" aria-label="Quick examples">${[['Just Started', 0], ['Halfway', 50], ['Almost There', 90]].map(([name, at], i) => `<button type="button" data-mo-set="${at}"${i ? '' : ' class="on"'}>${name}</button>`).join('')}</div>
+    ${field('subs', 'Subscribers', q.reqS, q.needSubs)}${field('hours', 'Watch Hours', q.reqH, q.needHours)}
+    <div class="mo-plaque" aria-live="polite"><div><small>Your Price</small><span class="mo-best" data-mo-best${q.regular > q.price ? '' : ' hidden'}>Full Package Price</span></div>
+      <strong data-mo-price><s data-mo-regular${q.regular > q.price ? '' : ' hidden'}>${money(q.regular)}</s> <span>${money(q.price)}</span></strong></div>
+    <p class="mo-ready" data-mo-ready hidden>Your numbers already meet the requirement. This price covers a channel check and application support.</p>
+    <div class="mo-acts"><button type="button" class="mo-go" data-mo-open>Send Request</button>${wa ? `<a class="mo-wa" target="_blank" rel="noopener" href="${esc(wa)}" data-mo-wa>WhatsApp</a>` : ''}</div>
+    <form class="mo-form" hidden><input name="name" required maxlength="100" placeholder="Your Name" aria-label="Your Name"><input name="email" type="email" required maxlength="254" placeholder="Email Address" aria-label="Email Address"><input name="phone" maxlength="30" placeholder="WhatsApp Number" aria-label="WhatsApp Number"><input name="channel" required maxlength="200" placeholder="Channel Link" aria-label="Channel Link"><button type="submit" class="mo-go">Send Request</button><p role="status"></p></form>
+    <p class="mo-rule">Needed: ${num(q.reqS)} subscribers and ${num(q.reqH)} watch hours (last 12 months).${soon ? ` From ${when}: ${num(Number(m.newHours))} watch hours.` : ''}</p>
+    <p class="mo-note">${esc(m.note)}</p></div></div>`;
 }
 if (typeof document !== 'undefined') {
   const read = box => { const m = JSON.parse(box.dataset.moCfg), have = k => box.querySelector(`[data-mo="${k}"]`).value; return {subs: have('subs'), hours: have('hours'), ...monoQuote(m, have('subs'), have('hours'), Number(box.dataset.pack))}; };
   const summary = q => `Channel monetization\nSubscribers now: ${Number(q.subs) || 0} (${q.doneSubs}% done)\nWatch hours now: ${Number(q.hours) || 0} (${q.doneHours}% done)\nTo go: ${q.needSubs} subscribers, ${q.needHours} watch hours\nPrice shown: ${money(q.price)}`;
+  /* numbers roll to their new value, so a change can be felt */
+  const roll = (el, to, fmt) => {
+    const from = Number(el.dataset.v ?? el.textContent.replace(/[^\d.]/g, '')) || 0; el.dataset.v = to;
+    cancelAnimationFrame(el.raf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 450), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); el.textContent = fmt(v); if (k < 1) el.raf = requestAnimationFrame(step); };
+    el.raf = requestAnimationFrame(step);
+  };
+  const refresh = box => {
+    const q = read(box), put = (sel, v) => { box.querySelector(sel).textContent = v; };
+    for (const [k, done, need, cost, have, req] of [['subs', q.doneSubs, q.needSubs, q.costSubs, q.subs, q.reqS], ['hours', q.doneHours, q.needHours, q.costHours, q.hours, q.reqH]]) {
+      put(`[data-mo-pct="${k}"]`, done + '%'); put(`[data-mo-left="${k}"]`, 100 - done + '%'); put(`[data-mo-need="${k}"]`, num(need)); put(`[data-mo-cost="${k}"]`, money(cost));
+      box.querySelector(`[data-mo-range="${k}"]`).style.setProperty('--fill', Math.min(100, (Number(have) || 0) / req * 100) + '%');
+    }
+    box.querySelector('[data-mo-gauge]').style.setProperty('--p', q.done);
+    roll(box.querySelector('[data-mo-pct="done"]'), q.done, v => v + '%');
+    roll(box.querySelector('[data-mo-price] span'), q.price, money);
+    put('[data-mo-regular]', money(q.regular));
+    box.querySelector('[data-mo-regular]').hidden = box.querySelector('[data-mo-best]').hidden = !(q.regular > q.price);
+    box.querySelector('[data-mo-ready]').hidden = q.needSubs + q.needHours > 0;
+  };
   document.addEventListener('input', e => {
     const box = e.target.closest?.('.mo'), key = e.target.dataset?.mo || e.target.dataset?.moRange; if (!box || !key) return;
     box.querySelector(e.target.dataset.mo ? `[data-mo-range="${key}"]` : `[data-mo="${key}"]`).value = e.target.value;
-    const q = read(box), put = (sel, v) => { box.querySelector(sel).textContent = v; };
-    for (const [k, done, need, cost] of [['subs', q.doneSubs, q.needSubs, q.costSubs], ['hours', q.doneHours, q.needHours, q.costHours]]) {
-      put(`[data-mo-pct="${k}"]`, done + '%'); put(`[data-mo-left="${k}"]`, 100 - done + '%'); put(`[data-mo-need="${k}"]`, num(need)); put(`[data-mo-cost="${k}"]`, money(cost));
-      box.querySelector(`[data-mo-bar="${k}"]`).style.width = done + '%';
-    }
-    put('[data-mo-pct="done"]', q.done + '%'); box.querySelector('[data-mo-gauge]').style.setProperty('--p', q.done);
-    put('[data-mo-price] span', money(q.price)); put('[data-mo-regular]', money(q.regular));
-    box.querySelector('[data-mo-regular]').hidden = box.querySelector('[data-mo-best]').hidden = !(q.regular > q.price);
-    box.querySelector('[data-mo-ready]').hidden = q.needSubs + q.needHours > 0;
+    box.querySelectorAll('[data-mo-set]').forEach(b => b.classList.remove('on'));
+    refresh(box);
   });
-  /* a gentle 3D tilt that follows the mouse; touch screens and reduced motion stay flat */
-  document.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const card = e.target.closest?.('.mo-result'); if (!card) return;
-    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    card.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg)`;
-  }, {passive: true});
-  document.addEventListener('pointerout', e => { const card = e.target.closest?.('.mo-result'); if (card && !card.contains(e.relatedTarget)) card.style.transform = ''; });
+  document.addEventListener('click', e => {
+    const chip = e.target.closest?.('[data-mo-set]'); if (!chip) return;
+    const box = chip.closest('.mo'), m = JSON.parse(box.dataset.moCfg), at = Number(chip.dataset.moSet) / 100;
+    for (const [k, req] of [['subs', Number(m.subs)], ['hours', monoHours(m)]]) box.querySelectorAll(`[data-mo="${k}"],[data-mo-range="${k}"]`).forEach(i => i.value = Math.round(req * at));
+    box.querySelectorAll('[data-mo-set]').forEach(b => b.classList.toggle('on', b === chip));
+    navigator.vibrate?.(12); refresh(box);
+  });
   document.addEventListener('click', e => { if (e.target.closest?.('[data-mo-jump]')) document.getElementById('monetization')?.scrollIntoView({behavior: 'smooth', block: 'start'}); });
   document.addEventListener('click', e => {
     const box = e.target.closest?.('.mo'); if (!box) return;

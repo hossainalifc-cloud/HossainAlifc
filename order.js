@@ -1,4 +1,4 @@
-import {amount, money, quoteFor, clampQty, tiersFor, DEFAULT_PRICING} from './pricing.js?v=20270405';
+import {amount, money, quoteFor, clampQty, tiersFor, DEFAULT_PRICING} from './pricing.js?v=20270406';
 /* Order page (/order?package=…). Packages: site.offers. Payment methods: site.extras.payMethods.
    Niches, add-ons and texts: site.orderForm (Admin -> Order Page). */
 export const DEFAULT_ORDER = {
