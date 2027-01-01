@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<title>Hossain Ali — Live Data Demo (Red &amp; Black)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root,html[data-theme="dark"]{--bg:#0b0b0d;--bg2:#101013;--card:#151518;--card2:#1b1b1f;--line:#27272d;--tx:#f5f5f7;--mut:#9b9ba6;--red:#ff4b44;--red2:#e03a33;--redsoft:rgba(255,75,68,.12);--green:#22c55e;--shadow:0 18px 44px rgba(0,0,0,.45);--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+html[data-theme="light"]{--bg:#fff;--bg2:#f6f6f8;--card:#fff;--card2:#f1f1f4;--line:#e6e6ea;--tx:#121214;--mut:#5d5d68;--red:#ef3b33;--red2:#d62f28;--redsoft:rgba(239,59,51,.08);--shadow:0 18px 44px rgba(20,20,30,.10);color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,"DM Sans",Arial,sans-serif;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}img{display:block;max-width:100%}
+.wrap{width:min(1220px,calc(100% - 48px));margin:auto}
+.prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--red);z-index:120;transition:width .08s linear}
+header{position:fixed;top:0;left:0;right:0;z-index:90;transition:background .3s,border-color .3s;background:transparent;border-bottom:1px solid transparent}
+header.sc{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);border-color:var(--line)}
+.hrow{height:76px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.15)}
+.brand b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.15;display:flex;align-items:center;gap:6px}
+.brand b i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.brand small{display:block;font-size:10.5px;color:var(--mut);line-height:1.2}
+nav.main{display:flex;align-items:center;gap:22px;margin-left:auto;font-size:12.5px;font-weight:600}
+nav.main>a,nav.main>button{position:relative;color:var(--tx);background:none;border:0;padding:8px 0;font:inherit;font-weight:600;white-space:nowrap}
+nav.main>a:hover,nav.main>button:hover{color:var(--red)}
+nav.main>a.active:after,nav.main>a:hover:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--red);border-radius:2px}
+.drop{position:relative}
+.drop-menu{position:absolute;top:100%;left:-16px;min-width:360px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:none;grid-template-columns:1fr 1fr;gap:4px}
+.drop:hover .drop-menu,.drop:focus-within .drop-menu{display:grid}
+.drop-menu a{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;font-size:12px;font-weight:500;color:var(--tx)}
+.drop-menu a:hover{background:var(--card2);color:var(--red)}
+.drop-menu .all{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:10px;color:var(--red);font-weight:700}
+.hacts{display:flex;align-items:center;gap:9px;margin-left:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid transparent;transition:transform .3s var(--ease),background .25s,border-color .25s,box-shadow .3s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-r{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-r:hover{background:var(--red2);box-shadow:0 10px 26px color-mix(in srgb,var(--red) 35%,transparent)}
+.btn-o{background:transparent;color:var(--tx);border-color:var(--line)}
+.btn-o:hover{border-color:var(--red);color:var(--red)}
+.tgl{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;font-size:15px}
+.tgl:hover{border-color:var(--red)}
+.menu-btn{display:none;width:38px;height:38px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:9px;font-size:17px}
+.drawer{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer.open{opacity:1;pointer-events:auto}
+.drawer nav{position:absolute;right:0;top:0;bottom:0;width:min(320px,86vw);background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:66px 22px 30px;transform:translateX(100%);transition:transform .4s var(--ease);overflow:auto}
+.drawer.open nav{transform:none}.drawer nav a{padding:10px 4px;border-bottom:1px solid var(--line);font-weight:600}
+.drawer .x{position:absolute;top:16px;right:16px;background:var(--card);border:1px solid var(--line);color:var(--tx);width:36px;height:36px;border-radius:8px;font-size:20px}
+/* HERO — matches the supplied night-mode screenshot */
+.hero{position:relative;padding:132px 0 70px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.028) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.hero:after{content:"";position:absolute;width:700px;height:640px;right:-180px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(255,75,68,.14),transparent 65%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center;position:relative;z-index:2}
+.byline{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--red);line-height:1.6;max-width:500px}
+.hero h1{font-size:clamp(40px,5.3vw,72px);line-height:1.02;letter-spacing:-.045em;font-weight:900;margin:16px 0 0;color:var(--tx)}
+.hero h1 .acc{display:block;color:var(--red)}
+.lede{font-size:clamp(15px,1.35vw,17px);line-height:1.6;color:var(--tx);max-width:560px;margin:24px 0 0}
+.lede .sub{color:var(--mut);display:block;margin-top:10px;font-size:14.5px}
+.act{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+/* right-side search board */
+.board{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative;z-index:2}
+.searchbox{display:flex;align-items:center;gap:9px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 14px;font-size:12.5px;color:var(--mut)}
+.result{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,var(--redsoft),var(--card2));border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));border-radius:12px;padding:12px;margin-top:12px}
+.play{width:40px;height:40px;border-radius:9px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.result strong{display:block;font-size:13px}.result small{display:block;font-size:10.5px;color:var(--mut)}
+.rank{margin-left:auto;font-size:17px;font-weight:900;color:var(--red)}
+.meters{margin-top:18px;display:grid;gap:10px}
+.meter-top{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:5px}
+.meter-top span{color:var(--mut);font-weight:600}.meter-top b{color:var(--tx);font-family:ui-monospace,monospace;font-size:11px}
+.meter{height:7px;border-radius:99px;background:var(--card2);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--red2),var(--red));transition:width 1.1s var(--ease)}
+.steps{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.steps button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;transition:.25s}
+.steps button.on,.steps button:hover{border-color:var(--red);color:var(--red);background:var(--redsoft)}
+.vidcard{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px;border-radius:12px;background:linear-gradient(110deg,#0a3c70,#0a2b52);border:1px solid rgba(255,255,255,.16);color:#fff;width:100%;text-align:left}
+.vidcard img{width:110px;height:64px;object-fit:cover;border-radius:7px;flex:none}
+.vidcard .playmini{position:relative;width:110px;height:64px;flex:none}
+.vidcard .playmini b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.28);font-size:20px}
+.vidcard .k{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a6d4ff}
+.vidcard strong{display:block;font-size:12.5px;line-height:1.3}
+.vidcard small{display:block;font-size:10.5px;color:#b6d8ff;margin-top:3px}
+/* background video tiles + stats bar */
+.videorow{display:flex;gap:10px;overflow:hidden;opacity:.22;filter:saturate(.5);margin:44px 0 -22px;position:relative;z-index:1}
+.videorow div{flex:1;height:96px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:22px;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;z-index:2}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px 14px;display:flex;align-items:center;gap:11px}
+.stat .si{width:34px;height:34px;border-radius:9px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));color:var(--red);display:grid;place-items:center;font-size:15px;flex:none}
+.stat b{display:block;font-size:17px;letter-spacing:-.03em;line-height:1.15}
+.stat span{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}
+/* shared sections */
+section{padding:90px 0;border-top:1px solid var(--line)}
+.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.eyebrow:before{content:"";width:18px;height:2px;background:var(--red)}
+h2,h3{font-family:Inter,Manrope,sans-serif;letter-spacing:-.035em;line-height:1.12;margin:0;font-weight:800;color:var(--tx)}
+h2{font-size:clamp(27px,3.6vw,44px)}h3{font-size:19px;letter-spacing:-.025em}
+.sh{margin-bottom:36px;max-width:760px}.sh p{color:var(--mut);margin:12px 0 0;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;transition:border-color .3s,transform .35s var(--ease),box-shadow .35s}
+.card:hover{border-color:var(--red);box-shadow:var(--shadow)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+/* marquee */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;background:var(--bg2)}
+.marquee .track{display:flex;gap:14px;width:max-content;animation:slide 34s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.tool{display:flex;align-items:center;gap:10px;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 15px}
+.tool b{font-size:12.5px}.tool small{color:var(--mut);font-size:10.5px}
+/* grids */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.icard{padding:24px}.icard .n{font-size:10.5px;font-weight:800;color:var(--red);letter-spacing:.12em}
+.icard h3{margin:10px 0 7px;font-size:18px}.icard p{color:var(--mut);font-size:13px;margin:0}
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:center}
+.prose p{color:var(--mut);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:99px;font-size:11.5px;font-weight:600}
+/* services */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 17px;border-radius:9px;font-size:12.5px;font-weight:700;transition:.25s}
+.tab.on{background:var(--red);border-color:var(--red);color:#fff}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scard{padding:24px;cursor:pointer}
+.scard .ico{width:42px;height:42px;border-radius:11px;background:var(--card2);border:1px solid var(--line);color:var(--red);display:grid;place-items:center;font-size:19px;margin-bottom:14px}
+.scard p{color:var(--mut);font-size:12.5px;margin:8px 0 0}
+.scard .more{display:inline-block;margin-top:14px;color:var(--red);font-size:12px;font-weight:700}
+.scard .subs{margin-top:12px;border-top:1px solid var(--line);padding-top:9px;display:grid;gap:4px}
+.scard .subs a{font-size:11px;color:var(--mut)}.scard .subs a:hover{color:var(--red)}
+/* pricing tabs — matches the live site's cr-tabs */
+.ptabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:24px 0 26px;overflow-x:auto}
+.ptab{position:relative;border:0;background:none;color:var(--mut);padding:12px 18px;font-size:13px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:color .25s}
+.ptab:hover{color:var(--tx)}
+.ptab.on{color:var(--tx)}
+.ptab.on:after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--red);border-radius:2px}
+.ptab em{font-style:normal;font-size:10px;font-weight:800;color:var(--red);background:var(--redsoft);padding:2px 7px;border-radius:99px}
+.ppanel{display:none}.ppanel.on{display:block}
+.adminhint{margin-top:20px;padding:11px 15px;border:1px dashed color-mix(in srgb,var(--red) 45%,var(--line));border-radius:10px;background:var(--redsoft);font-size:11.5px;color:var(--mut)}
+.adminhint b{color:var(--red)}
+/* NEW monetization */
+.money{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.mtier{padding:28px 24px;display:flex;flex-direction:column;position:relative}
+.mtier.feat{border-color:var(--red);background:linear-gradient(160deg,color-mix(in srgb,var(--red) 11%,var(--card)),var(--card) 60%)}
+.mtier .pop{position:absolute;top:16px;right:16px;background:var(--red);color:#fff;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.mtier .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:800}
+.mtier h3{font-size:22px;margin:11px 0 6px}.mtier .d{color:var(--mut);font-size:12.5px;margin:0;min-height:54px}
+.mtier .price{font-size:40px;font-weight:800;letter-spacing:-.05em;margin:16px 0 2px;line-height:1}
+.mtier .price small{font-size:11.5px;font-weight:500;color:var(--mut);letter-spacing:0}
+.mtier ul{list-style:none;padding:18px 0;margin:16px 0 20px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:12px}
+.mtier ul li{display:flex;gap:8px}.mtier ul li:before{content:"✓";color:var(--red);font-weight:800}
+.mtier .btn{margin-top:auto;width:100%}
+.readiness{margin-top:28px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;border-color:var(--red)}
+.readiness h3{font-size:24px;margin:10px 0 6px}.readiness p{color:var(--mut);font-size:12.5px;margin:0}
+.slider{margin-top:18px}.slider label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px}
+.slider label b{color:var(--red);font-family:ui-monospace,monospace}
+.slider input[type=range]{width:100%;accent-color:var(--red);cursor:pointer}
+.rpct{font-size:58px;font-weight:900;letter-spacing:-.05em;color:var(--red);line-height:1}
+.rmeter{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:13px 0 16px}
+.rmeter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--red2),var(--red));transition:width .5s var(--ease)}
+.rsplit{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.rsplit div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);font-size:11px;color:var(--mut)}
+.rsplit b{display:block;font-size:15px;color:var(--tx);font-family:ui-monospace,monospace}
+.rrec{font-size:11.5px;color:var(--mut);margin-bottom:12px}.rrec b{display:block;color:var(--tx);font-size:16px;margin-top:3px}
+.rgap{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px;font-size:12px;font-weight:700;color:var(--red)}
+.rcosts{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.rcostrow{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:12.5px;color:var(--mut)}
+.rcostrow b{color:var(--tx);white-space:nowrap}
+.rcostrow.rtot{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;color:var(--tx);font-weight:700}
+.rtot strong{font-size:22px;color:var(--red);white-space:nowrap}
+.rnote{font-size:11px;line-height:1.55;color:var(--mut);margin:8px 0 0}
+.rpack{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;padding:12px 15px;border:1px solid var(--red);border-radius:12px;background:var(--card)}
+.rpack b{font-size:13.5px;color:var(--tx);display:block}
+.rpack span{font-size:11.5px;color:var(--mut)}
+.rpack strong{font-size:22px;color:var(--red);white-space:nowrap}
+.more-list{display:none}.offer.open .more-list{display:block}
+.more-btn{align-self:flex-start;background:none;border:0;color:var(--red);font:800 12px Inter,sans-serif;cursor:pointer;padding:0;margin-top:10px}
+.more-btn:hover{text-decoration:underline}
+.offer .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:781px){.offers .offer{min-height:470px}}
+.rready{font-size:12.5px;font-weight:700;color:var(--tx);margin:0 0 4px}
+.rformula{font-size:11.5px;font-weight:700;color:var(--tx);margin:8px 0 0}
+.qbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:20px;padding:15px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:12px}
+.qbar b{color:var(--red)}
+/* existing offers */
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.offer{padding:24px;display:flex;flex-direction:column}
+.offer.feat{border-color:var(--red)}
+.offer .badge{display:inline-block;align-self:flex-start;background:var(--redsoft);color:var(--red);font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+.offer h3{font-size:19px;margin:4px 0 8px}
+.offer .op{font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--red)}
+.offer .op small{font-size:11.5px;font-weight:500;color:var(--mut);letter-spacing:0}
+.offer p{color:var(--mut);font-size:12.5px;margin:8px 0 14px}
+.offer ul{list-style:none;padding:15px 0;margin:0 0 16px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:11.5px;color:var(--mut)}
+.offer ul li:before{content:"•";color:var(--red);margin-right:6px;font-weight:800}
+.offer .btn{margin-top:auto;width:100%}
+.disc{margin-top:20px;padding:14px 18px;border-left:3px solid var(--red);background:var(--card);font-size:12.5px;color:var(--mut)}
+/* portfolio */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.fbtn{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 14px;border-radius:99px;font-size:11.5px;font-weight:700}
+.fbtn.on{background:var(--red);border-color:var(--red);color:#fff}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcard{overflow:hidden;cursor:pointer}
+.pcard img{width:100%;height:180px;object-fit:cover;border-bottom:1px solid var(--line)}
+.pcard .pt{padding:17px}.pc{color:var(--red);font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.pcard h3{font-size:16px;margin:6px 0 5px}.pcard p{color:var(--mut);font-size:11.5px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* reviews / faq / contact */
+.empty{border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mut);background:var(--card)}
+.faq{max-width:840px;margin:auto}.f{border-bottom:1px solid var(--line)}
+.f button{width:100%;background:none;border:0;color:var(--tx);text-align:left;padding:19px 0;display:flex;justify-content:space-between;gap:18px;font-size:14.5px;font-weight:700}
+.f button span{color:var(--red);font-size:18px;transition:transform .3s}.f.open button span{transform:rotate(45deg)}
+.f .a{max-height:0;overflow:hidden;transition:max-height .35s var(--ease)}.f .a p{color:var(--mut);font-size:13px;margin:0 0 18px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.contact-card{padding:26px}.socials{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}
+.socials a{border:1px solid var(--line);background:var(--card2);padding:7px 12px;border-radius:8px;font-size:11.5px;font-weight:700;text-transform:capitalize}
+.socials a:hover{border-color:var(--red);color:var(--red)}
+.cform{display:grid;gap:11px;margin-top:14px}
+.cform input,.cform select,.cform textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:10px 12px;font:inherit;font-size:12.5px}
+.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--red)}
+footer{background:var(--bg2);border-top:1px solid var(--line);padding:50px 0 26px;font-size:12.5px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
+footer h4{font-size:12.5px;margin-bottom:12px}footer p,footer a,footer li{color:var(--mut)}footer a:hover{color:var(--red)}
+.flist{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.fbot{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:11.5px}
+/* floating like the screenshot */
+.fab{position:fixed;right:18px;bottom:18px;z-index:95;width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--red);color:var(--red);display:grid;place-items:center;box-shadow:var(--shadow);font-size:19px}
+.wafab{position:fixed;right:18px;bottom:72px;z-index:95;background:#25d366;color:#052e16;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:800;box-shadow:var(--shadow)}
+/* demo toolbar */
+.demobar{position:fixed;left:14px;bottom:14px;z-index:100;background:rgba(12,12,15,.94);border:1px solid rgba(255,75,68,.55);backdrop-filter:blur(12px);border-radius:11px;padding:8px 10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10.5px;font-family:ui-monospace,monospace;color:#ddd}
+.demobar i{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+.demobar button,.demobar a{background:#1c1c22;border:1px solid #33333c;color:#eee;border-radius:6px;padding:4px 8px;font-size:10px;font-family:inherit}
+.demobar button:hover,.demobar a:hover{border-color:var(--red);color:var(--red)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.mbox{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:min(720px,100%);max-height:86vh;overflow:auto;padding:26px;position:relative}
+.mbox .mx{position:absolute;top:15px;right:15px;background:var(--card);border:1px solid var(--line);color:var(--tx);width:32px;height:32px;border-radius:8px;font-size:18px}
+.optgroup{margin-top:18px}.optgroup h4{color:var(--red);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
+.optlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 11px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.opt em{font-style:normal;color:var(--mut);font-size:10px}.opt.new{border-color:var(--red);background:var(--redsoft)}
+.opt .cnt{background:var(--card2);border:1px solid var(--line);color:var(--red);font-size:9.5px;padding:2px 6px;border-radius:99px;font-weight:800}
+.toast{position:fixed;bottom:64px;right:20px;z-index:140;background:var(--card2);border:1px solid var(--red);border-radius:10px;padding:12px 16px;font-size:12px;max-width:340px;transform:translateY(14px);opacity:0;pointer-events:none;transition:.3s var(--ease)}
+.toast.on{transform:none;opacity:1}
+@media(max-width:1050px){nav.main,.hrow>.btn-r{display:none}.menu-btn{display:grid;place-items:center}.stats{grid-template-columns:repeat(3,1fr)}.sgrid,.pgrid,.cards3,.offers,.tiers{grid-template-columns:repeat(2,1fr)}.cards4{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){.hero-grid,.about-grid,.readiness,.contact-grid{grid-template-columns:1fr}.hero{padding-top:108px}section{padding:66px 0}.sgrid,.pgrid,.cards3,.offers,.tiers,.cards4,.fgrid{grid-template-columns:1fr}.optlist{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.drop-menu{min-width:0;left:0;right:0;grid-template-columns:1fr}.demobar{left:10px;right:10px;bottom:10px}.fab,.wafab{display:none}}
+@media(max-width:480px){.wrap{width:calc(100% - 32px)}.hero h1{font-size:36px}.stat{padding:12px 10px}.stat b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header id="hdr"><div class="wrap hrow" id="hrow"></div></header>
+<div class="drawer" id="drawer"><button class="x" id="dx">×</button><nav id="dnav"></nav></div>
+<main id="app"></main>
+<footer id="footer"></footer>
+<button class="fab" id="fab" title="AI assistant (live site)">💬</button>
+<a class="wafab" id="wafab" target="_blank" rel="noopener">WhatsApp</a>
+<div class="demobar">
+  <i></i><span id="src">DEMO · BUILT-IN DATA</span>
+  <button id="syncBtn">↻ Sync</button>
+  <button id="draftBtn">Draft</button>
+  <button id="optsBtn">38 admin options</button>
+  <button id="notesBtn">কী নতুন / কাজের বিবরণ</button>
+</div>
+<div class="modal" id="modal"><div class="mbox"><button class="mx" id="mx">×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="application/json" id="embedded-site">__SITE_DATA__</script>
+<script type="application/json" id="embedded-config">__SITE_CONFIG__</script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const asset=u=>{const s=String(u||'').trim();if(!s)return '';if(/^(https?:|data:|\/)/i.test(s))return s;return '/'+s;};
+const safeUrl=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+const paras=a=>(a||[]).map(x=>`<p>${esc(x)}</p>`).join('');
+let SITE=JSON.parse($('#embedded-site').textContent);
+const CFG=JSON.parse($('#embedded-config').textContent);
+const HERO=SITE.extras&&SITE.extras.hero||{};
+const C=SITE.copy||{};
+const MONETIZATION={
+  eyebrow:'YouTube Monetization',
+  title:'A clear path from eligible to earning.',
+  intro:'One-time and ongoing monetization support, built on YouTube’s policies. Approval, eligibility and earnings are decided by YouTube and are never guaranteed.',
+  tiers:[
+    {id:'mono-full',name:'Full Monetization Package',priceLabel:'$750',oldPrice:'$800',priceNote:'per channel',badge:'Best value',featured:true,description:'Subscribers and watch hours together, from audit to application. Save $50.',features:['Channel audit and growth plan','YouTube SEO for your videos','Content and topic strategy','Organic promotion campaigns','Progress report on subscribers and watch hours','Application check and support']},
+    {id:'mono-hours',name:'Watch Hours Growth',priceLabel:'$500',priceNote:'per channel',description:'For channels that have subscribers but need more watch time.',features:['Retention and watch time review','Long video topic plan','Titles, thumbnails and playlists','Organic promotion of your videos','Watch hours progress report']},
+    {id:'mono-subs',name:'Subscriber Growth',priceLabel:'$300',priceNote:'per channel',description:'For channels that have watch time but need more subscribers.',features:['Channel page and branding check','Video ideas that bring subscribers','End screen and call to action plan','Organic social media promotion','Subscriber progress report']},
+    {id:'mono-check',name:'Monetization Readiness Check',priceLabel:'$120',priceNote:'per channel',description:'Find out what stands between your channel and approval.',features:['Policy and content review','Requirement progress check','List of risks to fix','Written action plan']}
+  ],
+  addons:[['Channel Branding','$79'],['Ad-Safety Cleanup','$69'],['Shorts Monetization Setup','$59'],['Revenue Diversification','$99']]
+};
+const ADMIN_OPTIONS=[
+ ['Start',[['Dashboard','overview'],['Orders & messages (Inbox)','leads / bookings / reviews']]],
+ ['Orders & money',[['Prices & packages','offers'],['Order page & niches','orderForm'],['Payment methods','payment']]],
+ ['Home page',[['Homepage text','home'],['Name, photo & menu','brand / nav'],['Open for Work badge','openForWork'],['Tools I use','tools'],['Slider speed','speed'],['Arrange sections','sections'],['Your own sections','customSections']]],
+ ['My work',[['About me','about'],['Services','services'],['Portfolio','portfolio'],['Client reviews','testimonials'],['Certificates & experience','credentials'],['Blog','blog'],['FAQ','faq'],['Courses','courses']]],
+ ['Contact',[['Contact & social','contact / social'],['Booking times','booking'],['Email notifications','notify']]],
+ ['Text & design',[['Edit any text','copy (168)'],['Button texts','buttons'],['Fonts & sizes','typography'],['Colours & design','extras / theme'],['Uploaded images','media']]],
+ ['Settings',[['Google SEO & legal','seo / legal'],['New pages','customPages'],['Publish & history','versions'],['Language & account','account']]]
+];
+const vis=k=>!SITE.homeVisibility||SITE.homeVisibility[k]!==false;
+const iconMap={calendar:'▦',play:'▶',shield:'◈',award:'★',globe:'◎'};
+function toast(msg){const t=$('#toast');t.textContent=msg||'Demo preview — your live website has not been changed.';t.classList.add('on');clearTimeout(window.__tt);window.__tt=setTimeout(()=>t.classList.remove('on'),3200);}
+function renderHeader(){
+  const b=SITE.brand||{},n=SITE.nav||{},v=SITE.navVisibility||{},ofw=(SITE.extras||{}).openForWork||{};
+  const tops=(SITE.services||[]).filter(x=>x.published!==false&&!x.parentId);
+  const drop=list=>list.map(s=>`<a href="#services" data-detail="service" data-id="${esc(s.id)}"><span style="color:var(--red)">${esc(s.icon||'↗')}</span>${esc(s.name)}</a>`).join('');
+  const links=[
+    v.home!==false?`<a href="#top" class="active">${esc(n.home||'Home')}</a>`:'',
+    v.about!==false?`<a href="#about">${esc(n.about||'About Me')}</a>`:'',
+    `<div class="drop"><button type="button">${esc(n.services||'Services')} ▾</button><div class="drop-menu">${drop(tops.filter(x=>x.category==='youtube'))}${drop(tops.filter(x=>x.category!=='youtube'))}<a class="all" href="#services">${esc(C.dropdownAll||'View all services')} →</a></div></div>`,
+    v.portfolio!==false?`<a href="#portfolio">${esc(n.portfolio||'Portfolio')}</a>`:'',
+    v.testimonials!==false?`<a href="#testimonials">${esc(n.testimonials||'Testimonials')}</a>`:'',
+    v.pricing!==false?`<a href="#pricing">${esc(n.pricing||'Pricing')}</a>`:'',
+    v.blog!==false?`<a href="#blog">${esc(n.blog||'Blog')}</a>`:'',
+    v.contact!==false?`<a href="#contact">${esc(n.contact||'Contact')}</a>`:''
+  ].join('');
+  const theme=document.documentElement.dataset.theme==='light'?'☾':'☀';
+  $('#hrow').innerHTML=`<a class="brand" href="#top"><img src="${esc(asset(b.logoUrl))}" alt="${esc(b.name)}"><span><b>${esc(b.name)}${ofw.enabled!==false?'<i style="background:'+esc(ofw.color||'#22c55e')+'"></i>':''}</b><small>${esc(b.tagline)}</small></span></a>
+    <nav class="main">${links}</nav>
+    <div class="hacts"><button class="tgl" id="themeBtn" title="Theme">${theme}</button><a class="btn btn-r" href="#contact"><span>➤</span> ${esc(n.headerCta||'Free Channel Audit')}</a><button class="menu-btn" id="menuBtn">☰</button></div>`;
+  $('#dnav').innerHTML=links;
+  $('#themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('ha-theme',t)}catch(e){}renderHeader();};
+  $('#menuBtn').onclick=()=>$('#drawer').classList.add('open');
+}
+function renderHero(){
+  const h=SITE.home||{},hero=HERO,n=SITE.nav||{},vid=asset(h.videoSpotlight&&h.videoSpotlight.thumbnailUrl)||'https://i.ytimg.com/vi/tg1Dp1m6Nb8/hqdefault.jpg';
+  const meters=(hero.meters||[]).map((label,i)=>`<div><div class="meter-top">${esc(label)}<b>${(hero.meterValues||[])[i]||0}%</b></div><div class="meter"><i class="hm" data-w="${(hero.meterValues||[])[i]||0}"></i></div></div>`).join('');
+  const stats=(h.stats||[]).map(s=>`<a class="stat reveal" href="#contact"><span class="si">${esc(iconMap[s.icon]||'◈')}</span><span><b>${esc(s.value)}</b><span>${esc(s.label)}</span></span></a>`).join('');
+  return `<section class="hero" id="top"><div class="wrap hero-grid">
+    <div class="reveal">
+      <div class="byline">${esc(hero.byline||h.badge||'')}</div>
+      <h1>${esc(hero.title||h.headline||'')}${hero.titleAccent||h.highlight?`<span class="acc">${esc(hero.titleAccent||h.highlight)}</span>`:''}</h1>
+      <p class="lede">${esc((hero.lede||h.intro||'').split('\n')[0])}${(hero.lede||'').includes('\n')?`<span class="sub">${esc(hero.lede.split('\n').slice(1).join(' '))}</span>`:''}</p>
+      <div class="act"><a class="btn btn-r" href="#contact">${esc(h.primaryCta||'Get a Free Consultation')} →</a>
+        <a class="btn btn-o" href="#contact">${esc(n.hire||'Hire Me')} ↗</a></div>
+    </div>
+    <div class="board reveal">
+      <div class="searchbox"><span>⌕</span><span>${esc((hero.keywords||[])[2]||'why are my views dropping')}</span></div>
+      <div class="result"><span class="play">▶</span><span><strong>${esc(hero.resultTitle||'Your video, optimized')}</strong><small>${esc(hero.resultMeta||'Title · Thumbnail · Description · Tags')}</small></span><span class="rank">${esc(hero.rank||'#1')}</span></div>
+      <div class="meters">${meters}</div>
+      <div class="steps">${(hero.steps||['Audit','Keywords','Optimize','Grow']).map((s,i)=>`<button type="button" class="${i===1?'on':''}" data-step="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <button type="button" class="vidcard" data-cta><span class="playmini"><img src="${esc(vid)}" alt=""><b>▶</b></span><span><span class="k">WATCH A CLIENT REVIEW ON YOUTUBE</span><strong>${esc(h.videoSpotlight?.title||'Client Video Review')}</strong><small>Play on this website ↗</small></span></button>
+    </div>
+  </div>
+  <div class="wrap"><div class="videorow"><div>▶</div><div>▶</div><div>▶</div><div>▶</div><div>▶</div><div>▶</div></div><div class="stats">${stats}</div></div></section>`;
+}
+function renderAbout(){
+  const a=SITE.about||{},h=SITE.home||{},c=C;
+  return `<section id="about"><div class="wrap about-grid"><div class="reveal"><span class="eyebrow">${esc(a.eyebrow||h.aboutEyebrow||'About Me')}</span><h2 style="margin:14px 0 16px">${esc(a.title||h.aboutTitle||'')}</h2>
+    <div class="prose">${paras(a.paragraphs&&a.paragraphs.length?a.paragraphs:[h.aboutText||''])}</div>
+    <div class="chips">${(a.credentials||[]).concat(a.approach||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+    <div class="act"><a class="btn btn-o" href="#contact">${esc(h.aboutButton||c.aboutPrimary||'Learn More About Me')} →</a></div></div>
+    <div class="card reveal" style="padding:26px"><h3>${esc(c.aboutCredentials||'Credentials')}</h3><ul style="list-style:none;padding:0;margin:14px 0;display:grid;gap:9px;color:var(--mut);font-size:13px">${(a.credentials||[]).map(x=>`<li><span class="red" style="color:var(--red)">✓</span> ${esc(x)}</li>`).join('')}</ul>
+    <h3 style="margin-top:22px">${esc(c.aboutApproach||'Approach')}</h3><ul style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:9px;color:var(--mut);font-size:13px">${(a.approach||[]).map(x=>`<li><span style="color:var(--red)">→</span> ${esc(x)}</li>`).join('')}</ul></div></div></section>`;
+}
+function renderServices(){
+  const tops=(SITE.services||[]).filter(x=>x.published!==false&&!x.parentId);
+  const card=s=>{const kids=(SITE.services||[]).filter(x=>x.parentId===s.id&&x.published!==false);
+    return `<article class="card scard reveal" data-detail="service" data-id="${esc(s.id)}" tabindex="0"><div class="ico">${esc(s.icon||'↗')}</div><h3>${esc(s.name)}</h3><p>${esc(s.summary||'')}</p>
+      ${kids.length?`<div class="subs">${kids.map(k=>`<a href="#services" data-detail="service" data-id="${esc(k.id)}">↳ ${esc(k.name)}</a>`).join('')}</div>`:''}<span class="more">${esc(C.learnMore||'Learn More')} →</span></article>`;};
+  return `<section id="services"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(C.homeServicesEyebrow||'Services')}</span><h2 style="margin-top:12px">${esc(C.homeServicesTitle||'My All Services')}</h2><p>${esc(C.homeServicesIntro||'')}</p></div>
+    <div class="tabs reveal"><button class="tab on" data-stab="youtube">${esc(C.dropdownYoutubeTitle||'YouTube Growth & SEO')}</button><button class="tab" data-stab="digital">${esc(C.dropdownDigitalTitle||'Digital Marketing')}</button><button class="tab" data-stab="all">All (${tops.length})</button></div>
+    <div class="sgrid" id="svcGrid">${tops.filter(x=>x.category==='youtube').map(card).join('')}</div></div></section>`;
+}
+function renderExtras(){
+  const e=SITE.extras||{},w=e.whyCards||[],p=e.howItWorks||{},tools=e.tools||{},tips=e.tips||{};
+  const toolsHtml=(tools.items||[]).map(t=>`<div class="tool"><b>${esc(t.name)}</b>${t.note?`<small>${esc(t.note)}</small>`:''}</div>`).join('');
+  const proc=[1,2,3,4].map(i=>`<div class="card icard reveal"><div class="n">0${i}</div><h3>${esc(C['process'+i+'Title']||'')}</h3><p>${esc(C['process'+i+'Text']||'')}</p></div>`).join('');
+  return `${vis('why')?`<section id="why"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(C.whyEyebrow||'Why Choose Me')}</span><h2 style="margin-top:12px">${esc(C.whyTitle||'')}</h2><p>${esc(C.whyIntro||'')}</p></div><div class="cards3">${w.map((x,i)=>`<div class="card icard reveal"><div class="n">0${i+1}</div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join('')}</div></div></section>`:''}
+  ${toolsHtml?`<div class="marquee"><div class="track">${toolsHtml}${toolsHtml}</div></div>`:''}
+  ${vis('process')?`<section id="process"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(C.processEyebrow||'How I Work')}</span><h2 style="margin-top:12px">${esc(C.processTitle||'')}</h2></div><div class="cards4">${proc}</div></div></section>`:''}
+  ${p.enabled!==false?`<section id="how"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(p.eyebrow||'How I work')}</span><h2 style="margin-top:12px">${esc(p.title||'')}</h2><p>${esc(p.intro||'')}</p></div><div class="cards4">${(p.steps||[]).map((s,i)=>`<div class="card icard reveal"><div class="n">0${i+1}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div></div></section>`:''}
+  ${tips.enabled!==false?`<section id="tips"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(tips.eyebrow||'YouTube tips')}</span><h2 style="margin-top:12px">${esc(tips.title||'')}</h2><p>${esc(tips.intro||'')}</p></div><div class="cards3">${(tips.items||[]).slice(0,6).map(t=>`<div class="card icard reveal"><h3>${esc(t.text)}</h3><p>${esc(t.detail||'')}</p></div>`).join('')}</div></div></section>`:''}`;
+}
+/* NEW monetization + readiness % */
+function renderMonetization(){
+  const M=SITE.monetization&&SITE.monetization.enabled!==false?(SITE.monetization||MONETIZATION):MONETIZATION;
+  const tiers=M.tiers||MONETIZATION.tiers,addons=M.addons||MONETIZATION.addons;
+  return `<section class="money" id="monetization"><div class="wrap">
+    <div class="sh reveal"><span class="eyebrow">NEW · ${esc(M.eyebrow||MONETIZATION.eyebrow)}</span><h2 style="margin-top:12px">${esc(M.title||MONETIZATION.title)}</h2><p>${esc(M.intro||MONETIZATION.intro)}</p></div>
+    <div class="tiers">${tiers.map((t,i)=>`<article class="card mtier reveal ${t.featured?'feat':''}">${t.featured?'<span class="pop">Most Chosen</span>':''}
+      <div class="k">0${i+1} · Monetization</div><h3>${esc(t.name)}</h3><p class="d">${esc(t.description||'')}</p>
+      <div class="price">${esc(t.priceLabel)}<small> / ${esc(t.priceNote||'')}</small></div>
+      <ul>${(t.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+      <button class="btn ${t.featured?'btn-r':'btn-o'}" data-cta>${esc((SITE.copy||{}).hireButton||'Hire Me')} →</button></article>`).join('')}</div>
+    <div class="card readiness reveal"><div>
+      <span class="eyebrow">NEW · READINESS %</span><h3>${esc(M.readinessTitle||'Monetization Readiness')}</h3>
+      <p>${esc(M.readinessNote||'Move the sliders to your channel’s current numbers. This measures eligibility progress only — not an income projection or a guarantee.')}</p>
+      <div class="slider"><label>Public subscribers <b id="mSubsV">420</b></label><input id="mSubs" type="range" min="0" max="2000" value="420" step="10"></div>
+      <div class="slider"><label>Valid public watch hours (12 months) <b id="mHrsV">1,200 h</b></label><input id="mHrs" type="range" min="0" max="6000" value="1200" step="100"></div>
+    </div><div><div style="font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.12em">TOTAL ELIGIBILITY PROGRESS</div>
+      <div class="rpct" id="mPct">0%</div><div class="rmeter"><i id="mBar"></i></div>
+      <div class="rsplit"><div>Subscribers / 1,000<b id="mSubPct">0%</b></div><div>Watch hours / 4,000<b id="mHrPct">0%</b></div></div>
+      <div class="rrec">Suggested starting point<b id="mRec">—</b></div>
+      <button class="btn btn-r" data-cta>${esc((SITE.nav||{}).consultation||'Get a Free Consultation')} →</button></div></div>
+    ${addons.length?`<div class="qbar"><b>Add-ons:</b>${addons.map(a=>`<span class="chip">${esc(a[0])} <b style="color:var(--red)">${esc(a[1])}</b></span>`).join('')}</div>`:''}
+  </div></section>`;
+}
+function renderOffers(){
+  const p=SITE.pricing||{},offers=(SITE.offers||[]).filter(x=>x.published!==false);
+  if(p.enabled===false)return '';
+  const M=SITE.monetization&&SITE.monetization.enabled!==false?SITE.monetization:MONETIZATION;
+  const mo=p.mono||{};
+  const moOffers=offers.filter(o=>o.category==='monetization');
+  const mtiers=moOffers.length?moOffers:MONETIZATION.tiers;
+  const amt=v=>{const mm=/^\$\s*([\d,]+(?:\.\d+)?)/.exec(String(v||''));return mm?Number(mm[1].replace(/,/g,'')):null;};
+  const tFull=mtiers.find(t=>t.id==='mono-full')||mtiers[0],tCheck=mtiers.find(t=>t.id==='mono-check');
+  const mPack=amt(tFull?.priceLabel)||750,mSubB=Number(mo.priceSubs)||300,mHrB=Number(mo.priceHours)||500,mMin=Number(mo.minPrice)||amt(tCheck?.priceLabel)||120;
+  const tabs=[['youtube',p.tabYoutube||'YouTube SEO'],['strategy',p.tabStrategy||'Content Strategy'],...(mo.enabled===false?[]:[['monetization',mo.tab||'Monetization']]),...(String(p.tabThird||'').trim()? [['third',p.tabThird]]:[])];
+  const tiers=(p.tiers||[]).map(x=>String(x).split('=').map(Number)).filter(([n,q])=>n>1&&q>0).sort((a,b)=>a[0]-b[0]);
+  const featHTML=fs=>{fs=fs||[];return `<ul>${fs.slice(0,5).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${fs.length>5?`<div class="more-list"><ul>${fs.slice(5).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div><button type="button" class="more-btn" data-moredetails aria-expanded="false">See Details</button>`:''}`;};
+  const offerCard=o=>`<article class="card offer reveal ${o.featured?'feat':''}">${o.badge?`<span class="badge">${esc(o.badge)}</span>`:''}<h3>${esc(o.name)}</h3>
+    <div class="op">${o.oldPrice?`<s style="color:var(--mut);font-size:13px">${esc(o.oldPrice)}</s> `:''}${esc(o.priceLabel)} <small>${esc(o.priceNote||'')}</small></div><p class="desc">${esc(o.description||'')}</p>
+    ${featHTML(o.features)}
+    <button class="btn ${o.featured?'btn-r':'btn-o'}" data-cta>${esc(o.ctaLabel||C.hireButton||'Choose this plan')} →</button></article>`;
+  const yt=offers.filter(o=>!['strategy','monetization','third'].includes(o.category||'youtube'));
+  const st=offers.filter(o=>o.category==='strategy');
+  const th3=offers.filter(o=>o.category==='third');
+  const readinessHTML=`<div class="card readiness reveal" style="margin-top:18px" data-mfull="${mSubB+mHrB}" data-msub="${mSubB}" data-mhr="${mHrB}" data-mpack="${mPack}" data-mmin="${mMin}" data-maudit="${mMin}" data-name-audit="${esc(tCheck?.name||'Monetization Readiness Check')}" data-name-full="${esc(tFull?.name||'Full Channel Monetization')}"><div>
+        <span class="eyebrow">MONETIZATION READINESS %</span><h3>${esc(mo.title||p.readinessTitle||M.readinessTitle||'Monetization Price Calculator')}</h3>
+        <p>${esc(mo.intro||p.readinessNote||M.readinessNote||'Enter what your channel has now and see your price.')}</p>
+        <div class="rpack"><div><b>${esc(tFull?.name||'Full Channel Monetization')}</b><span>$${mSubB.toLocaleString('en-US')} subscribers + $${mHrB.toLocaleString('en-US')} watch hours</span></div><strong>${tFull?.oldPrice?`<s style="font-size:13px;color:var(--mut);margin-right:6px">${esc(tFull.oldPrice)}</s>`:''}$${mPack.toLocaleString('en-US')}</strong></div>
+        <div class="slider"><label>Public subscribers <b class="m-sub-v">420</b></label><input class="mslider" data-mk="s" type="range" min="0" max="2000" value="420" step="10"></div>
+        <div class="slider"><label>Valid public watch hours (12 months) <b class="m-hr-v">1,200 h</b></label><input class="mslider" data-mk="h" type="range" min="0" max="6000" value="1200" step="100"></div>
+      </div><div><div style="font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.12em">YOUR CHANNEL PROGRESS</div>
+        <div class="rpct m-pct">34%</div><div class="rmeter"><i class="m-bar-i" style="width:34%"></i></div>
+        <p class="rready m-ready">Your channel is 34% ready — 66% work remaining.</p>
+        <div class="rsplit"><div>Subscribers / 1,000<b class="m-sub-pct">42% done</b><div class="rmeter" style="margin:6px 0 0;height:6px"><i class="m-sub-bar" style="width:42%"></i></div></div><div>Watch hours / 4,000<b class="m-hr-pct">30% done</b><div class="rmeter" style="margin:6px 0 0;height:6px"><i class="m-hr-bar" style="width:30%"></i></div></div></div>
+        <div class="rgap"><span class="m-gap-sub">580 subscribers to go</span><span class="m-gap-hr">2,800 hours to go</span></div>
+        <div class="rcosts">
+          <div class="rcostrow"><span>Subscribers still needed</span><b class="m-sub-cost">$174</b></div>
+          <div class="rcostrow"><span>Watch hours still needed</span><b class="m-hr-cost">$350</b></div>
+          <div class="rcostrow rtot"><span>Estimated investment to monetize</span><strong class="m-total">$525</strong></div>
+          <p class="rformula m-formula"></p>
+          <p class="rnote m-note"></p>
+        </div>
+        <div class="rrec">Suggested starting point<b class="m-rec">—</b></div>
+        <button class="btn btn-r" data-cta>${esc((SITE.nav||{}).consultation||'Get a Free Consultation')} →</button></div></div>`;
+  const panelMap={
+    youtube: yt.map(offerCard).join('')+readinessHTML,
+    strategy: st.map(offerCard).join('')+(tiers.length?`<div class="qbar"><b>Quantity discount (per video):</b>${tiers.map(([n,q])=>`<span class="chip">${n} videos = $${q}/video</span>`).join('')}</div>`:'')+readinessHTML,
+    monetization: `<div class="offers" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${mtiers.map(t=>offerCard(t)).join('')}</div>`+readinessHTML+`<div class="adminhint"><b>Admin control:</b> Admin → Pricing &amp; Offers → Monetization calculator settings (subscriber price, watch-hours price, minimum price, targets, on/off) and the Monetization packages in the Offers list.</div>`,
+    third: th3.map(offerCard).join('')+readinessHTML
+  };
+  const counts={youtube:yt.length,strategy:st.length,monetization:mtiers.length,third:th3.length};
+  const tabs2=tabs.filter(([k])=>counts[k]>0);
+  const panels=tabs2.map(([k])=>[k,panelMap[k]]);
+  return `<section id="pricing"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(p.eyebrow||'Pricing Plan')}</span><h2 style="margin-top:12px">${esc(p.title||'Pricing Plan')}</h2><p>${esc(p.intro||'')}</p></div>
+    <div class="ptabs reveal" role="tablist">${tabs2.map(([k,name],i)=>`<button type="button" class="ptab ${i===0?'on':''}" data-ptab="${k}" role="tab"><span>${esc(name)}</span><em>${(panels[i][1].match(/class="card offer/g)||[]).length}</em></button>`).join('')}</div>
+    ${panels.map(([k,html],i)=>`<div class="ppanel ${i===0?'on':''}" data-ppanel="${k}" role="tabpanel">${html}</div>`).join('')}
+    ${p.channelPrice?`<div class="qbar"><b>${esc(p.channelLabel||'Channel edit')}:</b> <span class="chip">${esc(p.channelPrice)}</span></div>`:''}
+    ${(p.steps||[]).length?`<div class="cards4">${p.steps.map((s,i)=>`<div class="card icard reveal"><div class="n">0${i+1}</div><p>${esc(s)}</p></div>`).join('')}</div>`:''}
+    ${p.disclaimer?`<div class="disc">${esc(p.disclaimer)}</div>`:''}</div></section>`;
+}
+function renderPortfolio(){
+  const items=(SITE.portfolio||[]).filter(x=>x.published!==false),cats=[...new Set(items.map(x=>x.category).filter(Boolean))];
+  return `<section id="portfolio"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(C.portfolioEyebrow||'Portfolio')}</span><h2 style="margin-top:12px">${esc(C.portfolioTitle||'Selected Work')}</h2><p>${esc(C.portfolioIntro||'')}</p></div>
+    <div class="filters reveal"><button class="fbtn on" data-filter="all">All (${items.length})</button>${cats.map(x=>`<button class="fbtn" data-filter="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="pgrid">${items.map(x=>`<article class="card pcard reveal" data-cat="${esc(x.category||'')}" data-detail="project" data-id="${esc(x.id)}" tabindex="0">
+      <img src="${esc(asset(x.imageUrl))}" alt="${esc(x.title)}" loading="lazy"><div class="pt"><div class="pc">${esc(x.category||'Project')}</div><h3>${esc(x.title)}</h3><p>${esc(x.overview||'')}</p></div></article>`).join('')}</div></div></section>`;
+}
+function renderCredentials(){
+  const cr=SITE.credentials||{};if(cr.enabled===false)return '';
+  const all=[].concat((cr.certifications||[]).map(x=>['Certification',x]),(cr.employment||[]).map(x=>['Employment',x]),(cr.other||[]).map(x=>['Experience',x]));
+  return `<section id="credentials"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(cr.eyebrow||'Certifications & Experience')}</span><h2 style="margin-top:12px">${esc(cr.title||'')}</h2><p>${esc(cr.intro||'')}</p></div>
+    <div class="cards3">${all.map(([k,x])=>`<div class="card icard reveal"><div class="n">${esc(k)}</div><h3>${esc(x.title||x.name||'')}</h3><p>${esc([x.provider,x.company,x.period,x.issuer].filter(Boolean).join(' · '))}</p>${x.link?`<a style="color:var(--red);font-size:11.5px;font-weight:700" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(cr.viewCertificateLabel||'View certificate')} ↗</a>`:''}</div>`).join('')}</div></div></section>`;
+}
+function renderTestimonials(){
+  const ts=(SITE.testimonials||[]).filter(x=>x.status==='published'&&x.isSample!==true&&x.enabled!==false&&x.client&&x.text);
+  const rated=ts.filter(x=>Number.isInteger(x.rating)&&x.rating>=1&&x.rating<=5);
+  const avg=rated.length?(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1):'';
+  return `<section id="testimonials"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(C.testimonialEyebrow||'Client Feedback')}</span><h2 style="margin-top:12px">${esc(C.testimonialsPageTitle||'Client Feedback')}</h2>
+    <p>${rated.length?`★ ${avg}/5 · ${rated.length} reviews`:esc(C.testimonialEmptyText||'Verified client reviews will appear here once published.')}</p></div>
+    ${ts.length?`<div class="cards3">${ts.map(t=>`<div class="card icard reveal"><div style="color:var(--red);letter-spacing:3px;font-size:11px">${'★'.repeat(t.rating||5)}</div><p style="color:var(--tx);font-size:13.5px;margin:12px 0">${esc(t.text)}</p><b>${esc(t.client)}</b><p>${esc(t.project||'')}</p></div>`).join('')}</div>`
+    :`<div class="empty">${esc(C.testimonialEmptyTitle||'No Ratings Yet')} — ${esc(C.testimonialEmptyText||'Your published reviews from Admin → Client Reviews appear here automatically.')}</div>`}</div></section>`;
+}
+function renderFaqContact(){
+  const faq=(SITE.faq||[]).filter(x=>x.published!==false),ct=SITE.contact||{},so=SITE.social||{};
+  const socials=Object.entries(so).filter(([k,v])=>safeUrl(v)).map(([k,v])=>`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('');
+  return `${vis('faq')&&faq.length?`<section id="faq"><div class="wrap"><div class="sh reveal"><span class="eyebrow">${esc(C.homeFaqEyebrow||'FAQ')}</span><h2 style="margin-top:12px">${esc(C.homeFaqTitle||'Frequently Asked Questions')}</h2></div><div class="faq">
+    ${faq.map(f=>`<div class="f reveal"><button type="button">${esc(f.q||f.question)} <span>+</span></button><div class="a"><p>${esc(f.a||f.answer)}</p></div></div>`).join('')}</div></div></section>`:''}
+  <section id="blog"></section>
+  <section id="contact"><div class="wrap contact-grid">
+    <div class="card contact-card reveal"><span class="eyebrow">${esc(C.contactInfoTitle||'Get in Touch')}</span><h2 style="margin:14px 0 10px">${esc(ct.formTitle||'Tell me about your project')}</h2><p class="muted" style="font-size:13px">${esc(ct.formIntro||'')}</p>
+      <div style="margin-top:18px;display:grid;gap:7px;font-size:13px">${ct.phone?`<div>☏ ${esc(ct.phone)}</div>`:''}${ct.email?`<div>✉ ${esc(ct.email)}</div>`:''}${ct.location?`<div>⌖ ${esc(ct.location)}</div>`:''}</div>
+      <div class="socials">${socials}</div>${ct.replyTimeNote?`<p class="muted" style="font-size:11.5px;margin-top:16px">${esc(ct.replyTimeNote)}</p>`:''}</div>
+    <div class="card contact-card reveal"><h3>${esc(ct.formTitle||'Send a message')}</h3><form class="cform" id="demoForm">
+      <input name="name" placeholder="Your name" required><input name="email" placeholder="Email or WhatsApp" required>
+      <select name="budget"><option value="">Budget (optional)</option>${(ct.budgetOptions||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+      <textarea name="msg" rows="4" placeholder="Tell me about your channel or project" required></textarea>
+      <button class="btn btn-r" type="submit">${esc(C.hireSubmitButton||'Send message')} →</button>
+      <small class="muted">${esc(ct.spamNote||'')}</small></form></div>
+  </div></section>`;
+}
+function renderFooter(){
+  const b=SITE.brand||{},n=SITE.nav||{},c=C,ct=SITE.contact||{},tops=(SITE.services||[]).filter(x=>x.published!==false&&!x.parentId).slice(0,4);
+  $('#footer').innerHTML=`<div class="wrap"><div class="fgrid">
+    <div><div class="brand" style="margin-bottom:12px"><img src="${esc(asset(b.logoUrl))}" alt=""><span><b>${esc(b.name)}</b><small>${esc(b.tagline)}</small></span></div><p>${esc(b.footerIntro||'')}</p></div>
+    <div><h4>${esc(c.footerExplore||'Explore')}</h4><ul class="flist"><li><a href="#about">${esc(n.about||'About Me')}</a></li><li><a href="#services">${esc(n.services||'Services')}</a></li><li><a href="#portfolio">${esc(n.portfolio||'Portfolio')}</a></li><li><a href="#pricing">Monetization</a></li></ul></div>
+    <div><h4>${esc(c.footerYoutube||'YouTube Services')}</h4><ul class="flist">${tops.map(s=>`<li><a href="#services" data-detail="service" data-id="${esc(s.id)}">${esc(s.name)}</a></li>`).join('')}</ul></div>
+    <div><h4>${esc(c.footerGetInTouch||'Get in Touch')}</h4><ul class="flist"><li>${esc(ct.phone||'')}</li><li>${esc(ct.location||'')}</li><li><a href="#contact">${esc(c.footerBooking||'Book a consultation')} ↗</a></li></ul></div>
+  </div><div class="fbot"><span>${esc(String(b.copyright||'').replaceAll('{year}',new Date().getFullYear()))}</span><span>Data-driven demo · Red &amp; Black · Live site unchanged</span></div></div>`;
+}
+function bind(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.07});
+  document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+  setTimeout(()=>document.querySelectorAll('.hm').forEach(m=>m.style.width=m.dataset.w+'%'),250);
+  const tops=(SITE.services||[]).filter(x=>x.published!==false&&!x.parentId);
+  const card=s=>{const kids=(SITE.services||[]).filter(x=>x.parentId===s.id&&x.published!==false);
+    return `<article class="card scard reveal" data-detail="service" data-id="${esc(s.id)}" tabindex="0"><div class="ico">${esc(s.icon||'↗')}</div><h3>${esc(s.name)}</h3><p>${esc(s.summary||'')}</p>${kids.length?`<div class="subs">${kids.map(k=>`<a href="#services" data-detail="service" data-id="${esc(k.id)}">↳ ${esc(k.name)}</a>`).join('')}</div>`:''}<span class="more">${esc(C.learnMore||'Learn More')} →</span></article>`;};
+  document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-stab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.stab,list=k==='all'?tops:tops.filter(x=>k==='youtube'?x.category==='youtube':x.category!=='youtube');$('#svcGrid').innerHTML=list.map(card).join('');$('#svcGrid').querySelectorAll('.reveal').forEach(e=>io.observe(e));});
+  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-step]').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
+  const calcBox=b=>{if(!b)return;const s=+b.querySelector('[data-mk="s"]').value,h=+b.querySelector('[data-mk="h"]').value;
+    const sB=Number(b.dataset.msub||300),hB=Number(b.dataset.mhr||500),mn=Number(b.dataset.mmin||120),pk=Number(b.dataset.mpack||750),usd=n=>'$'+n.toLocaleString('en-US');
+    const sp=Math.min(s/1000,1),hp=Math.min(h/4000,1),pp=Math.floor((sB*sp+hB*hp)/(sB+hB)*100);
+    const sGap=Math.max(0,1000-s),hGap=Math.max(0,4000-h),sCost=Math.round(sGap/1000*sB),hCost=Math.round(hGap/4000*hB);
+    const regular=Math.min(sB+hB,Math.max(mn,Math.round((sCost+hCost)/5)*5)),est=pk>0?Math.min(regular,pk):regular,elig=!sGap&&!hGap;
+    const set=(sel,v)=>{const el=b.querySelector(sel);if(el)el.textContent=v;},wid=(sel,v)=>{const el=b.querySelector(sel);if(el)el.style.width=v;};
+    set('.m-sub-v',s.toLocaleString());set('.m-hr-v',h.toLocaleString()+' h');set('.m-pct',pp+'%');wid('.m-bar-i',pp+'%');set('.m-sub-pct',Math.floor(sp*100)+'% done');set('.m-hr-pct',Math.floor(hp*100)+'% done');wid('.m-sub-bar',Math.floor(sp*100)+'%');wid('.m-hr-bar',Math.floor(hp*100)+'%');
+    set('.m-ready',elig?'Both targets reached — your channel is ready to apply.':`Your channel is ${pp}% ready — ${100-pp}% work remaining.`);
+    set('.m-gap-sub',sGap?`${sGap.toLocaleString()} subscribers to go`:'Subscriber target reached');
+    set('.m-gap-hr',hGap?`${hGap.toLocaleString()} hours to go`:'Watch-hours target reached');
+    set('.m-sub-cost',usd(sCost));set('.m-hr-cost',usd(hCost));set('.m-total',usd(est));
+    const rate=n=>{let x=n.toFixed(3);if(x.endsWith('0'))x=x.slice(0,-1);return x;};
+    set('.m-formula',elig?'No gap work needed — both numeric targets are reached.':`$${rate(sB/1000)} × ${sGap.toLocaleString()} subscribers  +  $${rate(hB/4000)} × ${hGap.toLocaleString()} hours`);
+    const aN=b.dataset.nameAudit||'Monetization Readiness Check',fN=b.dataset.nameFull||'Full Monetization Package';
+    set('.m-note',elig?`Numeric targets met. This price covers a channel check and application support (${usd(mn)}). Final approval is YouTube’s decision.`:`Based on ${usd(sB)} for subscribers + ${usd(hB)} for watch hours. Nobody pays more than the ${usd(pk)} full package. Organic work only — no bought views, watch hours or subscribers, and no approval guarantee.`);
+    set('.m-rec',elig?`${aN} — ${usd(mn)}`:`${fN} — ${usd(est)}`);};
+  document.querySelectorAll('.mslider').forEach(inp=>inp.oninput=()=>calcBox(inp.closest('[data-mfull]')));
+  document.querySelectorAll('[data-mfull]').forEach(calcBox);
+  document.querySelectorAll('[data-moredetails]').forEach(b=>b.onclick=()=>{const c=b.closest('.offer'),open=c.classList.toggle('open');b.textContent=open?'See Less':'See Details';b.setAttribute('aria-expanded',String(open));});
+  document.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{const k=b.dataset.ptab;
+    document.querySelectorAll('[data-ptab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    document.querySelectorAll('[data-ppanel]').forEach(p=>p.classList.toggle('on',p.dataset.ppanel===k));
+    document.querySelectorAll('.ppanel.on .reveal').forEach(e=>io.observe(e));});
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.filter;document.querySelectorAll('.pcard').forEach(c=>c.style.display=(k==='all'||c.dataset.cat===k)?'':'none');});
+  document.querySelectorAll('.f button').forEach(b=>b.onclick=()=>{const f=b.parentElement,o=f.classList.contains('open');document.querySelectorAll('.f').forEach(x=>{x.classList.remove('open');x.querySelector('.a').style.maxHeight=0});if(!o){f.classList.add('open');f.querySelector('.a').style.maxHeight=f.querySelector('.a').scrollHeight+'px';}});
+  document.querySelectorAll('[data-detail]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();detail(el.dataset.detail,el.dataset.id);});
+  document.querySelectorAll('[data-cta]').forEach(b=>b.onclick=()=>toast());
+  $('#demoForm').onsubmit=e=>{e.preventDefault();toast('Demo preview — your real contact form is on the live website.');};
+  $('#fab').onclick=()=>toast('AI chat runs on the live website (/api/chat).');
+  addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?scrollY/h*100:0)+'%';$('#hdr').classList.toggle('sc',scrollY>40);},{passive:true});
+}
+function detail(type,id){
+  const list=type==='service'?SITE.services:type==='project'?SITE.portfolio:SITE.blog||[];
+  const x=(list||[]).find(i=>i.id===id);if(!x)return;
+  show(type==='service'?`<span class="eyebrow">${esc(x.category||'Service')}</span><h2 style="margin:10px 0">${esc(x.name)}</h2><p class="muted">${esc(x.detail||x.summary||'')}</p>
+    ${(x.deliverables||[]).length?`<h3 style="margin:20px 0 8px">${esc(C.serviceDeliverables||'What is included')}</h3><ul style="color:var(--mut);font-size:13px">${x.deliverables.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}
+    <button class="btn btn-r" data-cta>${esc(C.discussService||'Discuss this service')} →</button>`
+    :`<span class="eyebrow">${esc(x.category||'Project')}</span><h2 style="margin:10px 0">${esc(x.title)}</h2><img src="${esc(asset(x.imageUrl))}" alt="" style="border-radius:12px;margin:14px 0;border:1px solid var(--line)"><p class="muted">${esc(x.overview||'')}</p>${x.results?`<h3 style="margin:16px 0 6px">Results</h3><p class="muted">${esc(x.results)}</p>`:''}`);
+}
+function show(html){$('#mbody').innerHTML=html;$('#modal').classList.add('open');$('#mbody').querySelectorAll('[data-cta]').forEach(b=>b.onclick=()=>toast());}
+function close(){$('#modal').classList.remove('open');}
+function optionsMap(){
+  const cnt={services:(SITE.services||[]).length,portfolio:(SITE.portfolio||[]).length,offers:(SITE.offers||[]).length,faq:(SITE.faq||[]).length,copy:Object.keys(SITE.copy||{}).length,certs:(SITE.credentials?.certifications||[]).length,tools:(SITE.extras?.tools?.items||[]).length,posts:(SITE.blog||[]).length,custom:(SITE.customSections||[]).length+(SITE.customPages||[]).length};
+  show(`<span class="eyebrow">ANALYSIS · YOUR LIVE ADMIN</span><h2 style="margin:10px 0">38 admin options — all preserved</h2><p class="muted" style="font-size:12.5px">This demo reads the same data object as your website. The red rows are the two proposed additions.</p>
+    ${ADMIN_OPTIONS.map(([g,items])=>`<div class="optgroup"><h4>${esc(g)}</h4><div class="optlist">${items.map(([n,k])=>`<div class="opt"><span>${esc(n)}</span><em>${esc(k)}</em></div>`).join('')}</div></div>`).join('')}
+    <div class="optgroup"><h4>PROPOSED ADDITIONS</h4><div class="optlist"><div class="opt new"><span>Monetization pricing tiers + add-ons</span><span class="cnt">NEW</span></div><div class="opt new"><span>Monetization readiness % widget</span><span class="cnt">NEW</span></div></div></div>`);
+}
+function render(){renderHeader();$('#app').innerHTML=[renderHero(),vis('about')?renderAbout():'',renderServices(),renderExtras(),renderOffers(),vis('portfolio')?renderPortfolio():'',renderCredentials(),vis('testimonials')?renderTestimonials():'',renderFaqContact()].join('');renderFooter();bind();
+  const w=CFG.whatsapp||(SITE.contact||{}).whatsapp||'';if(w){$('#wafab').href=w;}
+}
+async function sync(){
+  if(!CFG.SUPABASE_URL||!CFG.SUPABASE_ANON_KEY){$('#src').textContent='DEMO · BUILT-IN DATA';toast('Showing embedded real data. Sync with Supabase works when hosted with network access.');return;}
+  try{
+    const url=CFG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/site_content?id=eq.'+(new URLSearchParams(location.search).get('preview')==='draft'?'draft':'main')+'&select=content';
+    const r=await fetch(url,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const rows=await r.json(),live=rows[0]&&rows[0].content;
+    if(!live||!Object.keys(live).length){toast('No published content found; keeping built-in data.');return;}
+    SITE=Object.assign({},SITE,live);
+    $('#src').textContent='DEMO · LIVE SUPABASE';render();toast('Synced with your live website content.');
+  }catch(e){$('#src').textContent='DEMO · BUILT-IN DATA';toast('Using embedded real data (live sync unavailable here).');}
+}
+$('#dx').onclick=()=>$('#drawer').classList.remove('open');$('#mx').onclick=close;
+$('#modal').onclick=e=>{if(e.target.id==='modal')close();};
+addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('#drawer').classList.remove('open');}});
+$('#optsBtn').onclick=optionsMap;$('#syncBtn').onclick=sync;
+$('#notesBtn').onclick=()=>show(`<span class="eyebrow">UPDATE NOTES · কী কাজ করা হয়েছে</span><h2 style="margin:10px 0">এই ডেমোতে কী আছে</h2>
+  <div style="color:var(--mut);font-size:13px;line-height:1.8">
+    <p><b style="color:var(--tx)">১. আপনার আসল ডাটা:</b> <code>site-data.js</code> থেকে ৪১টি ডাটা কী, ২৮টি সার্ভিস, ২২টি পোর্টফোলিও, ৭টি অফার, ১৬৮টি কপি স্ট্রিং এম্বেড করা হয়েছে। স্ক্রিনশটের “Rank higher on YouTube. Grow with real viewers.” হিরো, সার্চ বোর্ড, Client Video Review কার্ড ও ৫টি স্ট্যাট হুবহু রাখা হয়েছে।</p>
+    <p><b style="color:var(--tx)">২. রেড অ্যান্ড ব্ল্যাক স্টাইল:</b> আপনার থিমের <code>#0b0b0d</code> + <code>#ff4b44</code> টোকেন, লাইট/ডার্ক টগল, স্মুথ রিভিল ও মার্কি।</p>
+    <p><b style="color:var(--tx)">৩. Pricing-এ আলাদা Monetization ট্যাব:</b> Full Monetization Package <b>$750</b> (আগে $800 — Save $50), Watch Hours Growth $500, Subscriber Growth $300, Readiness Check $120।</p>
+    <p><b style="color:var(--tx)">৪. ক্যালকুলেটর সব ট্যাবের নিচে:</b> Monetization price calculator এখন <b>YouTube SEO</b>, <b>Content Strategy</b> ও <b>Monetization</b> — প্রতি ট্যাবের প্যাকেজের নিচেই আছে: কত % হয়েছে/বাকি, stage, আর বাকি অংশের দাম ($300 subscribers + $500 watch hours, minimum $120, সর্বোচ্চ full package $750; যেমন 420 subs + 1,200h → <b>$525</b>)। সব কার্ড একই সাইজে; লম্বা ফিচার <b>See Details</b>-এর পেছনে।</p>
+    <p><b style="color:var(--tx)">৫. অ্যাডমিন কন্ট্রোল:</b> Admin → Pricing &amp; Offers থেকে calculator-এর দাম, minimum, target ও on/off এবং Offers লিস্ট থেকে প্যাকেজগুলো বদলানো যাবে।</p>
+    <p><b style="color:var(--tx)">৬. সিঙ্ক:</b> <code>↻ Sync</code> চাপলে লাইভ Supabase <code>site_content</code> থেকে নতুন ডাটা আনে; <code>Draft</code> দিয়ে ড্রাফট প্রিভিউ।</p>
+    <p><b style="color:var(--red)">কাজটি ওয়ার্ক ব্রাঞ্চে করা হয়েছে — লাইভ সাইট অপরিবর্তিত।</b> “আপলোড করো” বললে main-এ পুশ করে Vercel-এর ধাপ বলব।</p>
+  </div>`);
+$('#draftBtn').onclick=()=>{const u=new URL(location.href);if(u.searchParams.get('preview')==='draft')u.searchParams.delete('preview');else u.searchParams.set('preview','draft');location.href=u.toString();};
+try{document.documentElement.dataset.theme=localStorage.getItem('ha-theme')||'dark'}catch(e){}
+render();sync();
+})();
+</script>
+</body>
+</html>

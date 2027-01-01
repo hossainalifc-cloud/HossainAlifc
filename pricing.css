@@ -15,6 +15,17 @@
 .pr-target{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--card2);color:var(--muted);font-size:12.5px;line-height:1.5}
 .pr-cta{margin-top:auto;justify-content:center;text-align:center;width:100%;border-radius:12px}
 .pr-note{max-width:720px;margin:24px auto 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+/* Pricing tabs: every package card the same size as the Monetization cards.
+   Long feature lists show the first five; the rest sit behind "See Details". */
+.pr-tabbed .pr-grid{align-items:stretch}
+.pr-tabbed .pr-card{height:100%}
+.pr-tabbed .pr-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr-more-list{display:none}
+.pr-card.pr-open .pr-more-list,.pr-card.ph-open .pr-more-list{display:block}
+.pr-more-btn{align-self:flex-start;margin:-4px 0 14px;padding:0;border:0;background:none;color:var(--accent);font:800 12px Inter,sans-serif;cursor:pointer}
+.pr-more-btn:hover{text-decoration:underline}
+@media(min-width:601px){.pr-tabbed .pr-card{min-height:500px}}
+@media(max-width:600px){body.ph-grid .pr-more-btn{display:none}}
 @media(max-width:600px){.pr-grid{gap:16px}.pr-card{padding:20px 18px}.pr-price{margin:12px 0;padding-bottom:12px}.pr-price strong{font-size:28px}.pr-card ul{gap:6px;font-size:13.5px}}
 
 /* ---------- order page (two steps) ---------- */

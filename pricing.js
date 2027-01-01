@@ -85,18 +85,18 @@ export const clampQty = n => Math.min(200, Math.max(1, Math.round(Number(n)) || 
 const tierText = tiers => tierList(tiers).map(([n, p]) => `${n}+ videos: ${money(p)} each`).join(' · ');
 export function quoteFor(base, qty, tiers) { const unit = unitPrice(base, qty, tiers); return {unit, total: unit * qty, save: (base - unit) * qty}; }
 
-export function monoSection(site) {
+export function monoSection(site, uid = '') {
   const p = {...DEFAULT_PRICING, ...(site.pricing || {})}, m = {...DEFAULT_MONO, ...(p.mono || {})};
   if (p.enabled === false || m.enabled === false) return '';
   const pack = amount(visibleOffers(site).find(o => o.id === 'mono-full')?.priceLabel) || 0;
   const q = monoQuote(m, 0, 0, pack), soon = Number(m.newHours) > 0 && q.reqH !== Number(m.newHours) && m.newDate;
   const when = soon ? new Date(m.newDate + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
-  const field = (key, label, max, k) => `<div class="mo-field mo-f-${key}"><div class="mo-top"><label for="mo-${key}">${label}</label><input id="mo-${key}" type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"></div>
+  const field = (key, label, max, k) => `<div class="mo-field mo-f-${key}"><div class="mo-top"><label for="mo-${key}${uid ? '-'+uid : ''}">${label}</label><input id="mo-${key}${uid ? '-'+uid : ''}" type="number" min="0" max="10000000" value="0" inputmode="numeric" data-mo="${key}"></div>
     <input type="range" min="0" max="${max}" step="${key === 'subs' ? 10 : 50}" value="0" data-mo-range="${key}" aria-label="${label}" style="--fill:0%">
     <div class="mo-sub"><span><em data-mo-pct="${key}">0%</em> done · <em data-mo-left="${key}">100%</em> left</span><span><em data-mo-need="${key}">${num(k)}</em> to go · <b data-mo-cost="${key}">${money(key === 'subs' ? q.costSubs : q.costHours)}</b></span></div></div>`;
   const wa = /^https:\/\/wa\.me\//.test(site.contact?.whatsapp || '') ? site.contact.whatsapp : '';
-  return `<div class="mo" id="monetization" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}"><div class="mo-in">
-    <div class="mo-head"><div class="mo-ring" data-mo-gauge style="--p:0"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="mo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" style="stop-color:var(--mo-a)"/></linearGradient></defs><circle cx="40" cy="40" r="34" pathLength="100"/><circle class="mo-arc" cx="40" cy="40" r="34" pathLength="100" stroke="url(#mo-g)"/></svg><b data-mo-pct="done">0%</b></div>
+  return `<div class="mo" id="${uid === 'monetization' || !uid ? 'monetization' : 'monetization-'+uid}" data-mo-cfg="${esc(JSON.stringify(m))}" data-pack="${pack}" data-wa="${esc(wa)}"><div class="mo-in">
+    <div class="mo-head"><div class="mo-ring" data-mo-gauge style="--p:0"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="mo-g${uid ? '-'+uid : ''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" style="stop-color:var(--mo-a)"/></linearGradient></defs><circle cx="40" cy="40" r="34" pathLength="100"/><circle class="mo-arc" cx="40" cy="40" r="34" pathLength="100" stroke="url(#mo-g${uid ? '-'+uid : ''})"/></svg><b data-mo-pct="done">0%</b></div>
       <div><h3>${esc(m.title)}</h3><p>${esc(m.intro)}</p><span class="mo-stage" data-mo-stage>${stage(0)}</span></div></div>
     <div class="mo-chips" role="group" aria-label="Quick examples">${[['Just Started', 0], ['Halfway', 50], ['Almost There', 90]].map(([name, at], i) => `<button type="button" data-mo-set="${at}"${i ? '' : ' class="on"'}>${name}</button>`).join('')}</div>
     ${field('subs', 'Subscribers', q.reqS, q.needSubs)}
@@ -183,7 +183,8 @@ export function pricingSection(site) {
     <h3>${esc(o.name)}</h3>${o.description ? `<p class="pr-desc">${esc(o.description)}</p>` : ''}
     <div class="pr-price">${o.oldPrice ? `<s>${esc(o.oldPrice)}</s> ` : ''}<strong>${esc(o.priceLabel)}</strong>${o.priceNote ? `<small>${esc(o.priceNote)}</small>` : ''}</div>
     ${picker(o)}
-    <ul>${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    <ul>${(o.features || []).slice(0, 5).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    ${(o.features || []).length > 5 ? `<div class="pr-more-list"><ul>${o.features.slice(5).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div><button type="button" class="pr-more-btn" data-pr-more aria-expanded="false">See Details</button>` : ''}
     ${o.target ? `<p class="pr-target">${esc(o.target)}</p>` : ''}
     <a class="btn pr-cta" href="/order?package=${encodeURIComponent(o.id)}${o.custom ? '&qty=2' : ''}">${esc(o.ctaLabel || 'Choose this plan')}</a>
   </article>`;
@@ -191,8 +192,8 @@ export function pricingSection(site) {
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
-  const plans = groups.length < 2 ? grid(list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' && p.mono?.enabled !== false ? '<button type="button" class="mo-jump" data-mo-jump>Calculate Your Own Price ↓</button>' : ''}${grid(items)}${k === 'monetization' ? monoSection(site) : ''}</div>`).join('')}</div></div>`;
-  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${groups.some(g => g[0] === 'monetization') ? '' : monoSection(site)}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
+  const plans = groups.length < 2 ? grid(list) + monoSection(site, 'only') : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${k === 'monetization' && p.mono?.enabled !== false ? '<button type="button" class="mo-jump" data-mo-jump>Calculate Your Own Price ↓</button>' : ''}${grid(items)}${monoSection(site, k)}</div>`).join('')}</div></div>`;
+  return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
 
 /* The quantity picker on the custom card, and the steps appearing one after another. */
@@ -211,6 +212,8 @@ if (typeof document !== 'undefined') {
     const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
   }, {passive: true});
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input[type=number]'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
+  /* "See Details" reveals the rest of a long feature list; the card grows only while open */
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-more]'); if (!b) return; const card = b.closest('.pr-card'), open = card?.classList.toggle('pr-open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'See Less' : 'See Details'; });
   document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box && e.target.type === 'number') redraw(box, e.target.value); });
   document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (!box) return; const input = box.querySelector('input[type=number]'); input.value = redraw(box, input.value); });
   const seen = 'IntersectionObserver' in window && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('go'); seen.unobserve(x.target); } }), {threshold: .3});

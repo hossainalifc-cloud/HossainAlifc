@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" class="booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<title>HA / Core — Red &amp; Black | Data-Driven Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("ha-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="demo-4.css">
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="sync"><div class="wrap sync-in">
+  <div class="sync-left"><i class="dot local" id="sdot"></i><span>DATA: <b id="source">LOADING…</b></span><span class="dm" id="synced">·</span></div>
+  <div class="sync-right">
+    <button type="button" id="syncBtn">↻ Sync now</button>
+    <button type="button" id="draftBtn">Preview draft</button>
+    <button type="button" id="optsBtn">Admin options map</button>
+    <a href="index.html">← Gallery</a>
+  </div>
+</div></div>
+<header id="hdr"><div class="wrap hrow" id="header-row"></div></header>
+<div class="drawer" id="drawer"><button class="x" id="dx" aria-label="Close">×</button><nav id="drawer-nav"></nav></div>
+<main id="app"><div style="padding:180px 0;text-align:center;color:var(--mut)">Loading your website data…</div></main>
+<footer id="footer"></footer>
+<div class="demo-tag">DATA-DRIVEN DEMO · RED &amp; BLACK · LIVE SITE UNCHANGED</div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"><button class="mx" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast">Demo mode — actions are preview only; your live website has not been changed.</div>
+<script src="../../config.js"></script>
+<script type="module" src="demo-4.js"></script>
+</body>
+</html>

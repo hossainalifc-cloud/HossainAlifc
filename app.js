@@ -1,4 +1,4 @@
-import {pricingSection} from './pricing.js?v=20270408';
+import {pricingSection} from './pricing.js?v=20270409';
 import {orderPage,bindOrderPage} from './order.js?v=20270408';
 import {pageSeo,structuredData} from './seo-pages.js?v=20270101';
 import './carousel-drag.js?v=20261228';
