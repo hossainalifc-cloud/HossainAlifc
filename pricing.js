@@ -146,7 +146,8 @@ export function pricingSection(site) {
     <h3>${esc(o.name)}</h3>${o.description ? `<p class="pr-desc">${esc(o.description)}</p>` : ''}
     <div class="pr-price">${o.oldPrice ? `<s>${esc(o.oldPrice)}</s> ` : ''}<strong>${esc(o.priceLabel)}</strong>${o.priceNote ? `<small>${esc(o.priceNote)}</small>` : ''}</div>
     ${picker(o)}
-    <ul>${(o.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    <ul>${(o.features || []).slice(0, 5).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    ${(o.features || []).length > 5 ? `<div class="pr-more-list"><ul>${o.features.slice(5).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div><button type="button" class="pr-more-btn" data-pr-more aria-expanded="false">See Details</button>` : ''}
     ${o.target ? `<p class="pr-target">${esc(o.target)}</p>` : ''}
     <a class="btn pr-cta" href="/order?package=${encodeURIComponent(o.id)}${o.custom ? '&qty=2' : ''}">${esc(o.ctaLabel || 'Choose this plan')}</a>
   </article>`;
@@ -154,7 +155,9 @@ export function pricingSection(site) {
   /* two tabs, the same control as "All Services"; with only one kind of package there are no tabs */
   const groups = pricingTabs(p).map(([id, name]) => [id, name, list.filter(o => tabOf(o, p) === id)]).filter(g => g[2].length);
   const grid = items => `<div class="pr-grid">${items.map(card).join('')}</div>`;
-  const panelExtra = (id, items) => id === 'third' ? readinessBlock(p, items) : '';
+  /* The monetization price calculator sits under every tab (SEO, Content Strategy, Monetization),
+     always priced from the monetization packages in the full offers list. */
+  const panelExtra = () => readinessBlock(p, list);
   const plans = groups.length < 2 ? grid(list) + panelExtra(groups[0]?.[0], groups[0]?.[2] || list) : `<div class="svc-wrap pr-tabbed" data-svc-root><div class="cr-tabs svc-tabs" role="tablist" aria-label="Packages"><span class="cr-ind" aria-hidden="true"></span>${groups.map(([k, name, items]) => `<button type="button" class="cr-tab" role="tab" data-svc-tab="${k}"><span class="cr-tab-label">${esc(name)}</span><em>${items.length}</em></button>`).join('')}</div><div class="svc-panels">${groups.map(([k, , items]) => `<div class="svc-panel" role="tabpanel" data-svc-panel="${k}">${grid(items)}${panelExtra(k, items)}</div>`).join('')}</div></div>`;
   return `<section class="section pr-section" id="home-pricing"><div class="container"><div class="section-head">${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>${plans}${steps.length ? `<ol class="pr-steps">${steps.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : ''}${p.disclaimer ? `<p class="pr-note">${esc(p.disclaimer)}</p>` : ''}</div></section>`;
 }
@@ -175,6 +178,8 @@ if (typeof document !== 'undefined') {
     const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
   }, {passive: true});
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-step]'); if (!b) return; const box = b.closest('.pr-picker'), input = box.querySelector('input[type=number]'); input.value = redraw(box, Number(input.value) + Number(b.dataset.prStep)); });
+  /* "See Details" reveals the rest of a long feature list; the card grows only while open */
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-pr-more]'); if (!b) return; const card = b.closest('.pr-card'), open = card?.classList.toggle('pr-open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'See Less' : 'See Details'; });
   document.addEventListener('input', e => { const box = e.target.closest?.('.pr-picker'); if (box && e.target.type === 'number') redraw(box, e.target.value); });
   document.addEventListener('change', e => { const box = e.target.closest?.('.pr-picker'); if (!box) return; const input = box.querySelector('input[type=number]'); input.value = redraw(box, input.value); });
   /* Monetization Readiness % sliders: eligibility progress only, not an income projection */
