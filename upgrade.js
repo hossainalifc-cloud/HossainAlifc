@@ -1,5 +1,5 @@
 import {normalizeTestimonial} from './testimonials-core.js?v=20261215';
-import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270129';
+import {TEN_TARGET, DEFAULT_OFFERS} from './pricing.js?v=20270408';
 import {UPWORK_REVIEWS} from './testimonials-seed.js?v=20261215';
 
 /* Converts content saved by older versions (payments, tools) into the new editable lists.
@@ -28,46 +28,10 @@ export function upgradeContent(raw) {
     c.offers.push(...DEFAULT_OFFERS.filter(o => o.category === 'strategy' && !c.offers.some(x => x.id === o.id)).map(o => ({...o, features: [...o.features]})));
     c.meta = {...(c.meta || {}), strategyOffers: 1};
   }
-  /* Monetization is the third pricing tab. Sites saved before it existed have no tab name
-     and no packages; add both once. Clearing the tab name or deleting a package in Admin sticks. */
-  if (!c.meta?.monetizationTab) {
-    c.pricing = c.pricing || {};
-    if (!String(c.pricing.tabThird || '').trim()) c.pricing.tabThird = 'Monetization';
-    if (c.pricing.monetizationReadiness === undefined) c.pricing.monetizationReadiness = true;
-    c.meta = {...(c.meta || {}), monetizationTab: 1};
-  }
-  if (c.offers?.length && !c.meta?.monetizationOffers) {
-    c.offers.push(...DEFAULT_OFFERS.filter(o => o.category === 'third' && !c.offers.some(x => x.id === o.id)).map(o => ({...o, features: [...o.features]})));
-    c.meta = {...(c.meta || {}), monetizationOffers: 1};
-  }
-  /* $800 Full Channel Monetization joins the tab once; the Launch plan becomes gap-priced
-     ("starting at" $149) instead of a fixed 60-day package. Edited packages are left alone. */
-  if (!c.meta?.monetizationV2) {
-    const launch = (c.offers || []).find(o => o.id === 'ypp-launch');
-    if (launch && launch.priceLabel === '$149' && launch.priceNote === '60 days') { launch.priceNote = 'starting at'; launch.featured = false; if (launch.badge === 'Most Chosen') launch.badge = ''; }
-    if (c.offers?.length) {
-      /* place Full Channel Monetization right before Revenue Partner, whatever order earlier steps left it in */
-      let fi = c.offers.findIndex(o => o.id === 'full-monetization');
-      const copy = fi >= 0 ? c.offers.splice(fi, 1)[0] : {...DEFAULT_OFFERS.find(o => o.id === 'full-monetization'), features: [...DEFAULT_OFFERS.find(o => o.id === 'full-monetization').features]};
-      const at = c.offers.findIndex(o => o.id === 'revenue-partner');
-      if (at >= 0) c.offers.splice(at, 0, copy); else c.offers.push(copy);
-    }
-    c.pricing = c.pricing || {};
-    if (c.pricing.monetizationFullPrice === undefined) c.pricing.monetizationFullPrice = '$800';
-    if (c.pricing.monetizationMinPrice === undefined) c.pricing.monetizationMinPrice = '$149';
-    c.meta = {...(c.meta || {}), monetizationV2: 1};
-  }
-  /* The $800 total is budgeted as $300 toward subscribers + $500 toward watch hours.
-     Sites saved with only a full price keep the same 37.5% / 62.5% split. */
-  if (!c.meta?.monetizationV3) {
-    c.pricing = c.pricing || {};
-    if (c.pricing.monetizationSubPrice === undefined || c.pricing.monetizationHourPrice === undefined) {
-      const fullAmt = Number(String(c.pricing.monetizationFullPrice || '$800').replace(/[$,\s]/g, '')) || 800;
-      const subAmt = Math.round(fullAmt * 300 / 800) || 300;
-      if (c.pricing.monetizationSubPrice === undefined) c.pricing.monetizationSubPrice = '$' + subAmt;
-      if (c.pricing.monetizationHourPrice === undefined) c.pricing.monetizationHourPrice = '$' + Math.max(0, fullAmt - subAmt);
-    }
-    c.meta = {...(c.meta || {}), monetizationV3: 1};
+  /* The monetization packages are added once to an already saved list; deleting them later sticks */
+  if (c.offers?.length && !c.meta?.monoOffers) {
+    c.offers.push(...DEFAULT_OFFERS.filter(o => o.category === 'monetization' && !c.offers.some(x => x.id === o.id)).map(o => ({...o, features: [...o.features]})));
+    c.meta = {...(c.meta || {}), monoOffers: 1};
   }
   /* The research points added to the strategy packages; a list you have edited yourself is left alone */
   const OLD_STRATEGY = {'strategy-single': ['Topic and keyword research', 'Title and thumbnail concept', 'Opening hook ideas', 'Video outline with talking points', 'Call to action and end screen plan'],
