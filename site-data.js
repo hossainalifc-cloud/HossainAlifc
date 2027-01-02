@@ -330,7 +330,7 @@ export const DEFAULT_SITE = {
       social:{tabLabel:"Digital Marketing", eyebrow:"Digital Marketing", title:"Digital Marketing Services", intro:"Social media management and marketing strategy to grow your brand."},
       ads:{sourceId:"paid-advertising", tabLabel:"Paid Advertisement Management", eyebrow:"Paid Advertising", title:"Paid Advertisement Management", intro:"Campaign planning, setup and optimization across YouTube, Google, Facebook and Instagram."},
       editing:{sourceId:"basic-video-editing", tabLabel:"Video Editing", eyebrow:"Video Editing", title:"Video Editing Services", intro:"Clean, platform-ready editing for long-form videos, Shorts, Reels and captions."}},
-    portfolioList: {initialCount:6, viewMore:"View More", viewLess:"Show Less", problemLabel:"Problem", strategyLabel:"Strategy", resultLabel:"Result"},
+    portfolioList: {sameSize:true, initialCount:6, viewMore:"View More", viewLess:"Show Less", problemLabel:"Problem", strategyLabel:"Strategy", resultLabel:"Result"},
     portfolioHead: {eyebrow:"Portfolio", title:"Selected work.", intro:"Real channels, real results. Tap any image to enlarge."},
     serviceChips: {enabled:true, label:"Services you need", customPlaceholder:"Or type a service you need…", groups:[
       {title:"YouTube", items:["Channel SEO & Optimization","Titles, Tags & Descriptions","Thumbnail Design","Video Editing","Scripting","Niche Research","Content Research","Competitor Analysis","Analytics & Reporting","Channel Audit","Channel Management & Uploads","Growth Strategy","Views & Subscribers Growth","Monetization (1K subs / 4K hours)"]},

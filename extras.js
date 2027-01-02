@@ -239,11 +239,12 @@ export function projectCard(s, p, cover) {
 /* Portfolio grid: 3 per row, first N shown, "View More" reveals the next batch (also works with category filters). */
 export function portfolioGrid(s, cards, id) {
   site = s; const pl = ex(s).portfolioList || {};
-  const init = Math.max(3, Number(pl.initialCount) || 6);
+  const same = pl.sameSize !== false, init = initCount();
   const html = cards.map((c, i) => i >= init ? c.replace('class="project-card pc"', 'class="project-card pc is-more-hidden"') : c).join('');
-  return `<div class="project-grid" id="${id}" data-shown="${init}" data-step="${Math.max(3, Number(pl.step) || 6)}" data-filter-value="all">${html}</div><div class="more-wrap" data-more-for="${id}" ${cards.length <= init ? 'hidden' : ''}><button type="button" class="btn btn-outline more-btn" data-more="${id}" data-mode="more">${esc(pl.viewMore || 'View More')} <span>↓</span></button></div>`;
+  return `<div class="project-grid${same ? ' pg-same' : ''}" id="${id}" data-shown="${init}" data-step="${Math.max(3, Number(pl.step) || 6)}" data-filter-value="all">${html}</div><div class="more-wrap" data-more-for="${id}" ${cards.length <= init ? 'hidden' : ''}><button type="button" class="btn btn-outline more-btn" data-more="${id}" data-mode="more">${esc(pl.viewMore || 'View More')} <span>↓</span></button></div>`;
 }
-const initCount = () => Math.max(3, Number((ex(site).portfolioList || {}).initialCount) || 6);
+/* Equal size cards sit four to a row, so the first batch is rounded up to full rows. */
+const initCount = () => { const pl = ex(site).portfolioList || {}, n = Math.max(3, Number(pl.initialCount) || 6); return pl.sameSize === false ? n : Math.ceil(n / 4) * 4; };
 export function refreshGrid(grid) {
   if (!grid) return;
   const f = grid.dataset.filterValue || 'all', shown = Number(grid.dataset.shown) || initCount();
